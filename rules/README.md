@@ -4,7 +4,7 @@
 
 | 分组 | 文件 | 动作 | 条数 |
 |---|---|---|---|
-| 全球直连 | groups/global-direct.txt | DIRECT | 84 |
+| 全球直连 | groups/global-direct.txt | DIRECT | 117 |
 | 全球拦截 | groups/global-reject.txt | REJECT | 16 |
 | 应用净化 | groups/app-purify.txt | REJECT | 15 |
 | 谷歌FCM | groups/google-fcm.txt | 谷歌FCM | 7 |

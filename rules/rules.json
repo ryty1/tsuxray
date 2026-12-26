@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updated": "2026-12-26",
   "groups": [
     {
@@ -9,7 +9,7 @@
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/global-direct.txt",
       "behavior": "domain",
       "action": "DIRECT",
-      "count": 84,
+      "count": 117,
       "selectable": false
     },
     {
