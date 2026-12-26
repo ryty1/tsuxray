@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "updated": "2026-12-26",
   "groups": [
     {
@@ -131,16 +131,6 @@
       "action": "国外媒体",
       "count": 43,
       "selectable": true
-    },
-    {
-      "name": "漏网之鱼",
-      "slug": "final",
-      "file": null,
-      "url": null,
-      "behavior": "match",
-      "action": "漏网之鱼",
-      "count": 0,
-      "selectable": true
     }
   ],
   "order": [
@@ -156,8 +146,7 @@
     "油管视频",
     "奈飞视频",
     "TikTok",
-    "国外媒体",
-    "漏网之鱼"
+    "国外媒体"
   ],
   "sources": [
     "https://github.com/blackmatrix7/ios_rule_script",
@@ -179,8 +168,9 @@
     "GEOSITE,category-ads-all": "-> groups/global-reject.txt",
     "GEOSITE,cn": "-> groups/global-direct.txt",
     "GEOIP,cn": "已在 groups/global-direct.txt",
-    "MATCH,PROXY": "-> 漏网之鱼分组 (可选节点, 默认当前节点)"
+    "MATCH,PROXY": "-> 无兜底组 (v10 去掉漏网之鱼): 未命中任何分组走首页选中的节点"
   },
   "ip_rules": "同名组补 IP-CIDR,no-resolve (Telegram/YouTube/FCM/Netflix/TikTok/Microsoft/Apple/国外媒体/Antigravity); GEOIP 仅 CN 直连, 其他 GEOIP 会误伤不加; OpenAI 走共享 CDN 无专属段不加",
-  "removed_groups": "v9 去掉 IP检测(ip-check 14条) 与 节点选择(node-select 110条); 其域名/IP 不再单独分组, 未被其他组覆盖的落漏网之鱼(MATCH)"
+  "removed_groups": "v9 去掉 IP检测(ip-check 14条) 与 节点选择(node-select 110条); v10 去掉漏网之鱼兜底组(MATCH): 未被其他组覆盖的流量走首页选中的节点, 不再单独选节点",
+  "fallback": "无兜底组: 13 张分组表从上往下先命中先用, 都没命中走首页选中的节点 (自动分流的国内直连/局域网直连仍在分组规则与模式默认里先判)"
 }
