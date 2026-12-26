@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updated": "2026-12-26",
   "groups": [
     {
@@ -123,13 +123,23 @@
       "selectable": true
     },
     {
+      "name": "TikTok",
+      "slug": "tiktok",
+      "file": "groups/tiktok.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/tiktok.txt",
+      "behavior": "domain",
+      "action": "TikTok",
+      "count": 52,
+      "selectable": true
+    },
+    {
       "name": "国外媒体",
       "slug": "foreign-media",
       "file": "groups/foreign-media.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/foreign-media.txt",
       "behavior": "domain",
       "action": "国外媒体",
-      "count": 62,
+      "count": 37,
       "selectable": true
     },
     {
@@ -166,6 +176,7 @@
     "油管视频",
     "IP检测",
     "奈飞视频",
+    "TikTok",
     "国外媒体",
     "节点选择",
     "漏网之鱼"
@@ -173,7 +184,8 @@
   "sources": [
     "https://github.com/blackmatrix7/ios_rule_script",
     "https://github.com/Loyalsoldier/clash-rules",
-    "https://github.com/ACL4SSR/ACL4SSR"
+    "https://github.com/ACL4SSR/ACL4SSR",
+    "https://github.com/SynlenceLab/SynlenceRule"
   ],
   "legacy": {
     "proxy": "proxy.txt",
