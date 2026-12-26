@@ -15,5 +15,17 @@ jobs:
           git config user.email ryty1@users.noreply.github.com
           git remote add upstream https://github.com/pingmike2/tsuxray.git
           git fetch upstream main
-          git merge -X ours upstream/main -m "Merge upstream main, keep 0.4.2 build65"
+          git merge -X ours upstream/main -m "Merge upstream main, keep 0.4.2 build65" || true
+          git diff --name-only --diff-filter=U > /tmp/conflicts.txt
+          cat /tmp/conflicts.txt
+          while IFS= read -r f; do
+            if git ls-tree HEAD -- "$f" | grep -q .; then
+              git checkout --ours -- "$f"
+              git add -- "$f"
+            else
+              git rm -f -- "$f" || true
+            fi
+          done < /tmp/conflicts.txt
+          test -z "$(git diff --name-only --diff-filter=U)"
+          if [ -f .git/MERGE_HEAD ]; then git commit -m "Merge upstream main, keep 0.4.2 build65"; fi
           git push origin HEAD:ios-0.4.2
