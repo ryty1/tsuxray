@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "updated": "2026-12-26",
   "groups": [
     {
@@ -7,9 +7,9 @@
       "slug": "global-direct",
       "file": "groups/global-direct.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/global-direct.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "DIRECT",
-      "count": 117,
+      "count": 125,
       "selectable": false
     },
     {
@@ -149,7 +149,7 @@
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/node-select.txt",
       "behavior": "domain",
       "action": "节点选择",
-      "count": 107,
+      "count": 105,
       "selectable": true
     },
     {
