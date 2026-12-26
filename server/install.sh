@@ -28,8 +28,6 @@ listen_addr(){ if [ -n "${PORT_END:-}" ]; then echo ":$PORT-$PORT_END"; else ech
 flags(){ local f="-mode server -listen $(listen_addr) -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec -streams -multi -transport auto"
   if [ -n "${LOOK:-}" ]; then
     f="$f -look $LOOK"
-    # 服务端是 -look-site host:port（探活转发到真站）；-look-name 是客户端参数
-    [ -n "${LOOK_NAME:-}" ] && f="$f -look-site $LOOK_NAME:443"
   else
     f="$f -obfs -obfs-prefix tls"
   fi
