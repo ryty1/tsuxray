@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "updated": "2026-12-26",
   "groups": [
     {
@@ -9,7 +9,7 @@
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/global-direct.txt",
       "behavior": "classical",
       "action": "DIRECT",
-      "count": 125,
+      "count": 147,
       "selectable": false
     },
     {
@@ -19,7 +19,7 @@
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/global-reject.txt",
       "behavior": "classical",
       "action": "REJECT",
-      "count": 16,
+      "count": 17,
       "selectable": false
     },
     {
@@ -59,7 +59,7 @@
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/apple.txt",
       "behavior": "domain",
       "action": "苹果服务",
-      "count": 9,
+      "count": 225,
       "selectable": true
     },
     {
@@ -164,9 +164,9 @@
     }
   ],
   "order": [
-    "全球直连",
     "全球拦截",
     "应用净化",
+    "全球直连",
     "谷歌FCM",
     "微软服务",
     "苹果服务",
@@ -191,5 +191,16 @@
     "proxy": "proxy.txt",
     "direct": "direct.txt",
     "reject": "reject.txt"
+  },
+  "merged_legacy_online": {
+    "source": "Loyalsoldier/clash-rules release (原 IPA 默认预设四表 + GEOSITE 行)",
+    "apple.txt": "165 条 -> groups/apple.txt (苹果服务, 默认直连)",
+    "icloud.txt": "53 条 -> groups/apple.txt (去重后苹果服务共 225 条)",
+    "lancidr.txt": "28 条 -> groups/global-direct.txt (与原局域网 CIDR 去重, 新增 21 条)",
+    "cncidr.txt": "5404 条不逐条嵌入: groups/global-direct.txt 的 GEOIP,CN + tsubasa 核心 domestic=cn 内置约5500条CN网段为等价表; 逐条展开会重复占 50MB 扩展内存",
+    "GEOSITE,category-ads-all": "-> groups/global-reject.txt",
+    "GEOSITE,cn": "-> groups/global-direct.txt",
+    "GEOIP,cn": "已在 groups/global-direct.txt",
+    "MATCH,PROXY": "-> 漏网之鱼分组 (可选节点, 默认当前节点)"
   }
 }

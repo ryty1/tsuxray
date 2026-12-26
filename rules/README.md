@@ -4,12 +4,12 @@
 
 | 分组 | 文件 | 动作 | 条数 |
 |---|---|---|---|
-| 全球直连 | groups/global-direct.txt | DIRECT | 125 |
-| 全球拦截 | groups/global-reject.txt | REJECT | 16 |
+| 全球直连 | groups/global-direct.txt | DIRECT | 147 |
+| 全球拦截 | groups/global-reject.txt | REJECT | 17 |
 | 应用净化 | groups/app-purify.txt | REJECT | 15 |
 | 谷歌FCM | groups/google-fcm.txt | 谷歌FCM | 7 |
 | 微软服务 | groups/microsoft.txt | 微软服务 | 18 |
-| 苹果服务 | groups/apple.txt | 苹果服务 | 9 |
+| 苹果服务 | groups/apple.txt | 苹果服务 | 225 |
 | 电报信息 | groups/telegram.txt | 电报信息 | 22 |
 | OpenAI | groups/openai.txt | OpenAI | 8 |
 | Antigravity | groups/antigravity.txt | Antigravity | 6 |
@@ -23,5 +23,7 @@
 
 顺序：全球拦截→应用净化→全球直连→谷歌FCM→微软服务→苹果服务→电报信息→OpenAI→Antigravity→油管视频→IP检测→奈飞视频→TikTok→国外媒体→节点选择→漏网之鱼(MATCH)。
 可选节点分组在 App「分组」页选节点（也可直连）；全球直连/拦截/净化固定动作。
-旧版 proxy.txt/direct.txt/reject.txt 保留兼容（domain 格式，不含局域网/GEOIP）。
+旧版 proxy.txt/direct.txt/reject.txt 保留兼容（domain 格式，不含局域网/GEOIP；direct.txt 已含 apple/icloud 域名表，共 334 条）。
 IPA 原内置规则已合并：国内直连后缀 83 条进全球直连（snssdk.com 在 TikTok 组，避免抢匹配）、局域网/保留 CIDR 7 条与 GEOIP,CN 进全球直连（classical 格式）；App 内保留同一名单作离线兜底，在线规则下载成功后不重复写。DNS/IPv6 处理是机制不是规则，仍在 App 内。来源：blackmatrix7/ios_rule_script、Loyalsoldier/clash-rules、ACL4SSR、SynlenceLab/SynlenceRule 公开规则精选。
+
+原默认在线规则（Loyalsoldier/clash-rules 精简预设）已合并（v7）：apple.txt 165 条 + icloud.txt 53 条进苹果服务（去重后 225 条，默认直连）；lancidr.txt 28 条进全球直连（与原局域网 CIDR 去重，新增 21 条）；预设的 GEOSITE,category-ads-all 进全球拦截、GEOSITE,cn 进全球直连、GEOIP,cn 已在全球直连、MATCH,PROXY 由漏网之鱼分组承接。cncidr.txt 5404 条不逐条嵌入：全球直连的 GEOIP,CN（Xray）与 tsubasa 核心 domestic=cn 内置约 5500 条 CN 网段就是同一张表的等价实现，逐条展开进 iOS 50MB 扩展只会重复占内存、有 jetsam 风险；分组规则总计 699 条，远低于单表 8000/总 20000 上限。
