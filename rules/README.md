@@ -7,21 +7,19 @@
 | 全球直连 | groups/global-direct.txt | DIRECT | 147 |
 | 全球拦截 | groups/global-reject.txt | REJECT | 17 |
 | 应用净化 | groups/app-purify.txt | REJECT | 15 |
-| 谷歌FCM | groups/google-fcm.txt | 谷歌FCM | 7 |
-| 微软服务 | groups/microsoft.txt | 微软服务 | 18 |
-| 苹果服务 | groups/apple.txt | 苹果服务 | 225 |
-| 电报信息 | groups/telegram.txt | 电报信息 | 22 |
+| 谷歌FCM | groups/google-fcm.txt | 谷歌FCM | 10 |
+| 微软服务 | groups/microsoft.txt | 微软服务 | 27 |
+| 苹果服务 | groups/apple.txt | 苹果服务 | 226 |
+| 电报信息 | groups/telegram.txt | 电报信息 | 28 |
 | OpenAI | groups/openai.txt | OpenAI | 8 |
-| Antigravity | groups/antigravity.txt | Antigravity | 6 |
-| 油管视频 | groups/youtube.txt | 油管视频 | 19 |
-| IP检测 | groups/ip-check.txt | IP检测 | 14 |
-| 奈飞视频 | groups/netflix.txt | 奈飞视频 | 7 |
-| TikTok | groups/tiktok.txt | TikTok | 52 |
-| 国外媒体 | groups/foreign-media.txt | 国外媒体 | 37 |
-| 节点选择 | groups/node-select.txt | 节点选择 | 105 |
+| Antigravity | groups/antigravity.txt | Antigravity | 7 |
+| 油管视频 | groups/youtube.txt | 油管视频 | 25 |
+| 奈飞视频 | groups/netflix.txt | 奈飞视频 | 17 |
+| TikTok | groups/tiktok.txt | TikTok | 57 |
+| 国外媒体 | groups/foreign-media.txt | 国外媒体 | 43 |
 | 漏网之鱼 | MATCH | 漏网之鱼 | 0 |
 
-顺序：全球拦截→应用净化→全球直连→谷歌FCM→微软服务→苹果服务→电报信息→OpenAI→Antigravity→油管视频→IP检测→奈飞视频→TikTok→国外媒体→节点选择→漏网之鱼(MATCH)。
+顺序：全球拦截→应用净化→全球直连→谷歌FCM→微软服务→苹果服务→电报信息→OpenAI→Antigravity→油管视频→奈飞视频→TikTok→国外媒体→漏网之鱼(MATCH)。
 可选节点分组在 App「分组」页选节点（也可直连）；全球直连/拦截/净化固定动作。
 旧版 proxy.txt/direct.txt/reject.txt 保留兼容（domain 格式，不含局域网/GEOIP；direct.txt 已含 apple/icloud 域名表，共 334 条）。
 IPA 原内置规则已合并：国内直连后缀 83 条进全球直连（snssdk.com 在 TikTok 组，避免抢匹配）、局域网/保留 CIDR 7 条与 GEOIP,CN 进全球直连（classical 格式）；App 内保留同一名单作离线兜底，在线规则下载成功后不重复写。DNS/IPv6 处理是机制不是规则，仍在 App 内。来源：blackmatrix7/ios_rule_script、Loyalsoldier/clash-rules、ACL4SSR、SynlenceLab/SynlenceRule 公开规则精选。
@@ -30,4 +28,7 @@ IPA 原内置规则已合并：国内直连后缀 83 条进全球直连（snssdk
 
 
 ## v8 IP 规则
-同名组补 IP-CIDR,no-resolve（Telegram/YouTube/FCM/Netflix/TikTok/Microsoft/Apple/国外媒体/节点选择/Antigravity），分组表转 classical。GEOIP 仅 CN 直连；OpenAI/IP检测走共享 CDN 无专属段不加。
+同名组补 IP-CIDR,no-resolve（Telegram/YouTube/FCM/Netflix/TikTok/Microsoft/Apple/国外媒体/Antigravity），分组表转 classical。GEOIP 仅 CN 直连；OpenAI 走共享 CDN 无专属段不加。
+
+## v9 去掉两组
+去掉 IP检测（groups/ip-check.txt，14 条）与 节点选择（groups/node-select.txt，110 条）；其域名/IP 不再单独分组，未被其他组覆盖的落漏网之鱼（MATCH）。分组表共 13 张 + MATCH，总计 627 条。
