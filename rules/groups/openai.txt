@@ -1,10 +1,10 @@
 # TsuXray 在线分流 - OpenAI (OpenAI)
-# 格式: +.域名=后缀匹配; 裸域名=精确匹配
-+.openai.com
-+.chatgpt.com
-+.oaistatic.com
-+.oaiusercontent.com
-+.ai.com
-chat.openai.com.cdn.cloudflare.net
-openai-api.arkoselabs.com
-client-api.arkoselabs.com
+# 格式: classical (DOMAIN-SUFFIX/DOMAIN/IP-CIDR,no-resolve)
+DOMAIN-SUFFIX,openai.com
+DOMAIN-SUFFIX,chatgpt.com
+DOMAIN-SUFFIX,oaistatic.com
+DOMAIN-SUFFIX,oaiusercontent.com
+DOMAIN-SUFFIX,ai.com
+DOMAIN,chat.openai.com.cdn.cloudflare.net
+DOMAIN,openai-api.arkoselabs.com
+DOMAIN,client-api.arkoselabs.com
