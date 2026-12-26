@@ -1,0 +1,20 @@
+# TsuXray 在线分流 - 微软服务 (微软服务)
+# 格式: +.域名=后缀匹配; 裸域名=精确匹配
++.microsoft.com
++.windows.net
++.azure.com
++.azureedge.net
++.office.com
++.office365.com
++.outlook.com
++.live.com
++.hotmail.com
++.bing.com
++.msn.com
++.skype.com
++.linkedin.com
++.visualstudio.com
++.vscode.dev
++.msedge.net
++.onedrive.com
++.sharepoint.com

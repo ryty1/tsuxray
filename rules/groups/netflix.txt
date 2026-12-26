@@ -1,0 +1,9 @@
+# TsuXray 在线分流 - 奈飞视频 (奈飞视频)
+# 格式: +.域名=后缀匹配; 裸域名=精确匹配
++.netflix.com
++.nflxvideo.net
++.nflximg.net
++.nflxext.com
++.netflix.net
++.netflixdnstest0.com
++.netflixdnstest1.com

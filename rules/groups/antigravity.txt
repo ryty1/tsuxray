@@ -1,0 +1,8 @@
+# TsuXray 在线分流 - Antigravity (Antigravity)
+# 格式: +.域名=后缀匹配; 裸域名=精确匹配
++.antigravity.google
++.antigravity.google.com
++.cloudcode-pa.googleapis.com
++.daily-cloudcode-pa.googleapis.com
++.antigravity-unleash.goog
++.generativelanguage.googleapis.com

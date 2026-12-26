@@ -1,0 +1,9 @@
+# TsuXray 在线分流 - 谷歌FCM (谷歌FCM)
+# 格式: +.域名=后缀匹配; 裸域名=精确匹配
++.mtalk.google.com
++.fcm.googleapis.com
++.fcm-xmpp.googleapis.com
++.android.googleapis.com
++.gcm.googleapis.com
++.firebaseinstallations.googleapis.com
++.firebase-settings.crashlytics.com

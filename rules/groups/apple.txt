@@ -1,0 +1,11 @@
+# TsuXray 在线分流 - 苹果服务 (苹果服务)
+# 格式: +.域名=后缀匹配; 裸域名=精确匹配
++.apple.com
++.icloud.com
++.apple-cloudkit.com
++.cdn-apple.com
++.apple.news
++.applesyndication.com
++.tv.apple.com
++.music.apple.com
++.podcasts.apple.com

@@ -1,0 +1,24 @@
+# TsuXray 在线分流 - 电报信息 (电报信息)
+# 格式: +.域名=后缀匹配; 裸域名=精确匹配
++.telegram.org
++.telegram.me
++.telegram.dog
++.telegram.space
++.telegram-cdn.org
++.cdn-telegram.org
++.telegramdownload.com
++.t.me
++.tx.me
++.tg.dev
++.tdesktop.com
++.telegra.ph
++.legra.ph
++.graph.org
++.telesco.pe
++.comments.app
++.contest.com
++.quiz.directory
++.stel.com
++.telega.one
++.mbrx.app
++.usercontent.dev
