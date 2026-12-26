@@ -7,7 +7,6 @@
 | 全球直连 | groups/global-direct.txt | DIRECT | 147 |
 | 全球拦截 | groups/global-reject.txt | REJECT | 17 |
 | 应用净化 | groups/app-purify.txt | REJECT | 15 |
-| 谷歌FCM | groups/google-fcm.txt | 谷歌FCM | 10 |
 | 微软服务 | groups/microsoft.txt | 微软服务 | 27 |
 | 苹果服务 | groups/apple.txt | 苹果服务 | 226 |
 | 电报信息 | groups/telegram.txt | 电报信息 | 28 |
@@ -18,7 +17,7 @@
 | TikTok | groups/tiktok.txt | TikTok | 57 |
 | 国外媒体 | groups/foreign-media.txt | 国外媒体 | 43 |
 
-顺序：全球拦截→应用净化→全球直连→谷歌FCM→微软服务→苹果服务→电报信息→OpenAI→Antigravity→油管视频→奈飞视频→TikTok→国外媒体。
+顺序：全球拦截→应用净化→全球直连→微软服务→苹果服务→电报信息→OpenAI→Antigravity→油管视频→奈飞视频→TikTok→国外媒体。
 没有兜底组（v10 去掉漏网之鱼）：都没命中的流量走首页选中的节点。
 可选节点分组在 App「分组」页选节点（也可直连）；全球直连/拦截/净化固定动作。
 旧版 proxy.txt/direct.txt/reject.txt 保留兼容（domain 格式，不含局域网/GEOIP；direct.txt 已含 apple/icloud 域名表，共 334 条）。
@@ -35,3 +34,6 @@ IPA 原内置规则已合并：国内直连后缀 83 条进全球直连（snssdk
 
 ## v10 去掉兜底组
 去掉漏网之鱼（原 MATCH 兜底分组）：分组页不再有这一组，在线规则不再带 MATCH 行；未命中任何分组的流量直接走首页选中的节点，不存在兜底选的节点与首页节点冲突。旧版 App 升级后自动清掉 MATCH,漏网之鱼 行与同名组。
+
+## v11 去掉谷歌FCM
+去掉谷歌FCM（groups/google-fcm.txt，10 条）：iOS 推送走 APNs，FCM 在 iOS 上没必要；其域名/IP 未被其他组覆盖的走首页节点。分组表共 12 张，总计 617 条。旧版 App 升级后自动清掉 tsuxray-google-fcm provider、规则行与同名组。
