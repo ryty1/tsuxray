@@ -29,9 +29,28 @@ struct Node: Codable, Identifiable, Hashable {
     // 之前默认成"开"，服务端开的是 look，收到带混淆的握手就不认——连不上。
     var obfs: Bool = false
     var cc: Bool = false
+    /// Copa 档位：auto / on / off。auto 存 params["ccMode"]（不加新字段，
+    /// 旧版存下的节点 JSON 照样能解），此时 cc 本身保持 false（默认关），
+    /// 真开不开由 ConfigBuilder 按上次实测丢包决定。on/off 不留 ccMode。
+    var ccMode: String {
+        get { params["ccMode"] == "auto" ? "auto" : (cc ? "on" : "off") }
+        set {
+            switch newValue {
+            case "auto":
+                params["ccMode"] = "auto"
+                cc = false
+            case "on":
+                params.removeValue(forKey: "ccMode")
+                cc = true
+            default:
+                params.removeValue(forKey: "ccMode")
+                cc = false
+            }
+        }
+    }
     var streams: Bool = true
-    var transport: String = "auto"     // auto / udp / tcp
-    var paths: Int = 4
+    var transport: String = "auto"     // auto / udp / tcp / faketcp / faketcp-auto
+    var paths: Int = 4 // 旧字段仅兼容解码/导入迁移，实际由 Settings.paths 全局控制
     // rc.3 / 300.04 服务端的参数（核心 300.04 起支持）
     var look: String = ""              // "" / quic / tls：QUIC(TLS) 伪装；开着时 obfs 不生效
     var via: String = ""               // 中转链密码：有它时 server 是第一跳中转
@@ -76,10 +95,11 @@ struct Node: Codable, Identifiable, Hashable {
         let lk = look == "none" ? "" : look
         if !lk.isEmpty {
             if sni.isEmpty { return "look 节点缺 sni（伪装域名）" }
-            if lk == "quic" && transport == "tcp" { return "look=quic 只能走 udp" }
-            if lk == "tls" && transport != "tcp" { return "look=tls 只能走 tcp" }
+            // 核心 subscribe 的搭配：quic 走 udp/faketcp-auto，tls 走 tcp/faketcp
+            if lk == "quic" && !["udp", "auto", "faketcp-auto"].contains(transport) { return "look=quic 只能走 udp" }
+            if lk == "tls" && !["tcp", "faketcp"].contains(transport) { return "look=tls 只能走 faketcp" }
         }
-        if !via.isEmpty && transport == "tcp" { return "via 中转只能走 udp" }
+        if !via.isEmpty && ["tcp", "faketcp"].contains(transport) { return "via 中转只能走 udp" }
         return nil
     }
 
@@ -87,7 +107,7 @@ struct Node: Codable, Identifiable, Hashable {
     var fingerprintKey: String {
         [type, endpoint, password, uuid, String(alterId), method, username, security, sni,
          network, path, host, flow, publicKey, shortId, fingerprint,
-         String(fec), String(obfs), String(cc), String(streams), transport, String(paths),
+         String(fec), String(obfs), String(cc), ccMode, String(streams), transport,
          look, via, hop, maxRate]
             .joined(separator: "|")
     }
@@ -102,17 +122,18 @@ struct Settings: Codable {
     var dnsDirect: String = "https://223.5.5.5/dns-query"
     var dnsProxy: String = "https://1.1.1.1/dns-query"
     var fecTarget: String = "0.0005"
+    var paths: Int = 4           // 全局多路径并发 1...8，所有节点共用
     var logLevel: Int = 1        // 0 info / 1 warning / 2 error
     var providers: [RuleProvider] = []   // Clash rule-providers
 
     static let ruleModes = ["国内直连", "全局代理", "全局直连"]
-    static let ipv6Modes = ["自动 (逼回 IPv4)", "禁止 (全部逼回 IPv4)", "允许 (直连)",
-                            "隧道内 IPv6 (需 300.04 核心与服务端)"]
+    static let ipv6Modes = ["自动 (省电, v6 直连)", "禁止 (逼回 IPv4, 较耗电)", "允许 (直连)",
+                            "隧道内 IPv6"]
 
     init() {}
 
     enum CodingKeys: String, CodingKey {
-        case ruleMode, ipv6Mode, manualRules, dnsDirect, dnsProxy, fecTarget, logLevel, providers
+        case ruleMode, ipv6Mode, manualRules, dnsDirect, dnsProxy, fecTarget, paths, logLevel, providers
     }
 
     // 旧版本存下的 JSON 没有 providers 字段，缺的键用默认值
@@ -124,6 +145,7 @@ struct Settings: Codable {
         dnsDirect = try c.decodeIfPresent(String.self, forKey: .dnsDirect) ?? "https://223.5.5.5/dns-query"
         dnsProxy = try c.decodeIfPresent(String.self, forKey: .dnsProxy) ?? "https://1.1.1.1/dns-query"
         fecTarget = try c.decodeIfPresent(String.self, forKey: .fecTarget) ?? "0.0005"
+        paths = max(1, min(8, try c.decodeIfPresent(Int.self, forKey: .paths) ?? 4))
         logLevel = try c.decodeIfPresent(Int.self, forKey: .logLevel) ?? 1
         providers = try c.decodeIfPresent([RuleProvider].self, forKey: .providers) ?? []
     }
@@ -411,6 +433,7 @@ enum RuleProviderStore {
     static func write(_ name: String, _ content: String) throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try content.write(to: file(name), atomically: true, encoding: .utf8)
+        SharedDirectory.protect(file(name))
     }
 
     static func remove(_ name: String) {
@@ -611,18 +634,30 @@ enum LinkCodec {
             // 旧单端口节点的混淆被丢掉，服务端开着 obfs 的从此连不上）。
             let obfsValue = (q["obfs"] ?? "").lowercased()
             node.obfs = !obfsValue.isEmpty && !["0", "false", "off", "no"].contains(obfsValue)
-            node.cc = flag(q["cc"], default: false)
+            // cc=auto：存 ccMode=auto、cc 保持 false（默认关），连接时按上次
+            // 实测丢包（lastLossPct）决定开不开；cc=1/on 开、0/off/没写 关。
+            if (q["cc"] ?? "").lowercased() == "auto" {
+                node.cc = false
+                node.params["ccMode"] = "auto"
+            } else {
+                node.cc = flag(q["cc"], default: false)
+                node.params.removeValue(forKey: "ccMode")
+            }
             node.streams = flag(q["streams"], default: true)
             // 官方格式用 transport；安卓版导出 auto 时写成 x-transport（官方没有 auto 这档）
             let transport = (q["transport"] ?? q["x-transport"] ?? "auto").lowercased()
-            node.transport = ["auto", "udp", "tcp"].contains(transport) ? transport : "auto"
-            node.paths = max(1, min(16, Int(q["paths"] ?? "") ?? 4))
+            node.transport = transport == "tcp" ? "faketcp" : (["auto", "udp", "faketcp", "faketcp-auto"].contains(transport) ? transport : "auto")
+            node.paths = max(1, min(8, Int(q["paths"] ?? "") ?? 4))
             let look = (q["look"] ?? "").lowercased()
             node.look = ["quic", "tls", "none"].contains(look) ? look : ""
             // look 节点的伪装域名：核心要求 look 必须带 sni，URI 里没有就直接拒绝整份配置
             // （"look=quic needs sni"）。之前这里没读 sni，导入后字段是空的。
             node.sni = q["sni"] ?? q["look-name"] ?? ""
             node.via = q["via"] ?? ""
+            // 310.34 的 ip=：服务端给这个客户端绑定的隧道内地址（形如 10.9.0.5/24）。
+            // 存 params 不加新字段，免得旧版存下的节点 JSON 解不出来整表清空。
+            if let ip = q["ip"], !ip.isEmpty { node.params["ip"] = ip }
+            if let also = q["also"], !also.isEmpty { node.params["also"] = also }
             node.hop = q["hop"] ?? ""
             node.maxRate = q["max-rate"] ?? ""
         case "vless", "trojan":
@@ -729,7 +764,10 @@ extension Node {
     var tsubasaCoreURI: String {
         let credential = password.addingPercentEncoding(withAllowedCharacters: .urlUserAllowed) ?? password
         var query: [String] = []
-        if transport == "tcp" { query.append("transport=tcp") }
+        // 312: auto=x-transport 语义 = faketcp-auto (UDP优先/faketcp回退)，旧 tcp=faketcp。
+        // 以前 auto 不写 transport，核心默认 udp，UDP 被封时回退直接丢了。
+        let coreTransport = transport == "auto" ? "faketcp-auto" : (transport == "tcp" ? "faketcp" : transport)
+        if coreTransport != "udp" { query.append("transport=\(coreTransport)") }
         // look 开着时混淆不共用（核心也是这么定的），只发 look
         if !look.isEmpty, look != "none" {
             query.append("look=\(look)")
@@ -744,7 +782,13 @@ extension Node {
             let value = via.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? via
             query.append("via=\(value)")
         }
-        query.append("paths=\(paths)")
+        if let ip = params["ip"], !ip.isEmpty {
+            query.append("ip=\(ip.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ip)")
+        }
+        if let also = params["also"], !also.isEmpty {
+            query.append("also=\(also.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? also)")
+        }
+        // paths 全局设置在顶层配置写，不再进节点 URI
         let hash = name.addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed) ?? name
         return "tsubasa://\(credential)@\(endpoint)"
             + (query.isEmpty ? "" : "?" + query.joined(separator: "&")) + "#\(hash)"
@@ -756,11 +800,17 @@ extension Node {
         switch type {
         case "tsubasa":
             let credential = password.addingPercentEncoding(withAllowedCharacters: .urlUserAllowed) ?? password
-            var out = "tsubasa://\(credential)@\(endpoint)?fec=\(fec ? 1 : 0)&obfs=\(obfs ? 1 : 0)"
-                + "&transport=\(transport)&cc=\(cc ? 1 : 0)&streams=\(streams ? 1 : 0)&paths=\(paths)"
-            if !look.isEmpty { out += "&look=\(look)" }
-            if !via.isEmpty { out += "&via=\(via.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? via)" }
+            // 分享链接字段对齐：x-transport / look / sni / fec / cc / streams / hop。
+            // paths 是本机客户端参数，不进分享链接（核心 URI 里照样带，见 tsubasaCoreURI）。
+            var out = "tsubasa://\(credential)@\(endpoint)?x-transport=\(transport == "tcp" ? "faketcp" : transport)"
+            if !look.isEmpty, look != "none" {
+                out += "&look=\(look)"
+            } else if obfs { out += "&obfs=tls" }
+            if !sni.isEmpty { out += "&sni=\(sni.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? sni)" }
+            out += "&fec=\(fec ? 1 : 0)&cc=\(ccMode == "auto" ? "auto" : (cc ? "1" : "0"))&streams=\(streams ? 1 : 0)"
             if !hop.isEmpty { out += "&hop=\(hop)" }
+            if let also = params["also"], !also.isEmpty { out += "&also=\(also)" }
+            if !via.isEmpty { out += "&via=\(via.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? via)" }
             if !maxRate.isEmpty { out += "&max-rate=\(maxRate)" }
             return out + "#\(hash)"
         case "vless", "trojan":
