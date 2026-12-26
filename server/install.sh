@@ -11,7 +11,7 @@ die(){ echo "错误: $*" >&2; exit 1; }
 need_root(){ [ "$(id -u)" = 0 ] || die "请用 root 运行 (sudo bash $0)"; }
 arch(){ case "$(uname -m)" in x86_64|amd64) echo amd64;; aarch64|arm64) echo arm64;; *) die "不支持架构 $(uname -m)";; esac; }
 init_sys(){ if command -v systemctl >/dev/null 2>&1; then echo systemd; elif command -v rc-service >/dev/null 2>&1; then echo openrc; else die "未找到 systemd/OpenRC"; fi; }
-load_conf(){ PORT=15300; PORT_END=""; PASSWORD=""; LOOK=""; LOOK_NAME=""; NAME="tsubasa"; PATHS=3; CC=1
+load_conf(){ PORT=15300; PORT_END=""; PASSWORD=""; LOOK=""; LOOK_NAME=""; NAME="tsubasa"; PATHS=3; CC=auto
   [ -f "$CONF" ] && . "$CONF"; }
 save_conf(){ mkdir -p "$DIR"; umask 077; cat >"$CONF" <<EOF
 PORT=$PORT
@@ -100,7 +100,8 @@ show_link(){
     [ -z "$LOOK" ] && link="$link&obfs=tls"
     [ -n "$LOOK" ] && link="$link&look=$LOOK"
     [ -n "$LOOK_NAME" ] && link="$link&sni=$LOOK_NAME"
-    link="$link&fec=1&cc=$CC&streams=1&hop=10m"
+    ccv=$CC; if [ "$CC" = auto ]; then loss=$(ping -c 20 -i 0.2 -W 2 1.1.1.1 2>/dev/null | sed -n "s/.*\([0-9]*\)% packet loss.*/\1/p"); [ "${loss:-0}" -ge 2 ] && ccv=1 || ccv=0; echo "线路丢包 ${loss:-?}% -> cc=$ccv"; fi
+    link="$link&fec=1&cc=$ccv&streams=1&hop=10m"
     link="$link#$NAME"
   fi
   echo "节点链接: $link"
@@ -116,7 +117,7 @@ do_install(){
   local lk; lk=$(ask "look quic 伪装? y/N" "n")
   if [ "$lk" = y ] || [ "$lk" = Y ]; then LOOK=quic; LOOK_NAME=$(ask "look-name (支持HTTP/3的域名)" "${LOOK_NAME:-www.google.com}"); else LOOK=""; LOOK_NAME=""; fi
   PATHS=$(ask "客户端并发 paths" "$PATHS")
-  CC=$(ask "Copa cc(1开0关)" "$CC")
+  CC=$(ask "Copa cc(auto自动/1开/0关)" "$CC")
   NAME=$(ask "节点名" "$NAME")
   download; save_conf; write_service; svc restart || svc start
   sleep 1; do_status; show_link
@@ -135,7 +136,7 @@ do_config(){ need_root; [ -f "$CONF" ] || { echo "尚未安装，先选安装"; 
   [ "$PORT_END" = "-" ] && PORT_END=""
   PASSWORD=$(ask "密码" "$PASSWORD")
   PATHS=$(ask "客户端并发 paths" "$PATHS")
-  CC=$(ask "Copa cc(1开0关)" "$CC")
+  CC=$(ask "Copa cc(auto自动/1开/0关)" "$CC")
   local lk; lk=$(ask "look quic 伪装? y/N" "$([ -n "$LOOK" ] && echo y || echo n)")
   if [ "$lk" = y ] || [ "$lk" = Y ]; then LOOK=quic; LOOK_NAME=$(ask "sni 域名" "${LOOK_NAME:-www.google.com}"); else LOOK=""; LOOK_NAME=""; fi
   NAME=$(ask "节点名" "$NAME")
