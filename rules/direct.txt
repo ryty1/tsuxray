@@ -1,0 +1,16 @@
++.cn
++.baidu.com
++.qq.com
++.weixin.qq.com
++.taobao.com
++.tmall.com
++.jd.com
++.bilibili.com
++.douyin.com
++.alipay.com
++.163.com
++.126.com
++.sina.com.cn
++.weibo.com
++.zhihu.com
++.apple.com.cn
