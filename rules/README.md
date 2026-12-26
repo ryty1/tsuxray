@@ -27,3 +27,7 @@
 IPA 原内置规则已合并：国内直连后缀 83 条进全球直连（snssdk.com 在 TikTok 组，避免抢匹配）、局域网/保留 CIDR 7 条与 GEOIP,CN 进全球直连（classical 格式）；App 内保留同一名单作离线兜底，在线规则下载成功后不重复写。DNS/IPv6 处理是机制不是规则，仍在 App 内。来源：blackmatrix7/ios_rule_script、Loyalsoldier/clash-rules、ACL4SSR、SynlenceLab/SynlenceRule 公开规则精选。
 
 原默认在线规则（Loyalsoldier/clash-rules 精简预设）已合并（v7）：apple.txt 165 条 + icloud.txt 53 条进苹果服务（去重后 225 条，默认直连）；lancidr.txt 28 条进全球直连（与原局域网 CIDR 去重，新增 21 条）；预设的 GEOSITE,category-ads-all 进全球拦截、GEOSITE,cn 进全球直连、GEOIP,cn 已在全球直连、MATCH,PROXY 由漏网之鱼分组承接。cncidr.txt 5404 条不逐条嵌入：全球直连的 GEOIP,CN（Xray）与 tsubasa 核心 domestic=cn 内置约 5500 条 CN 网段就是同一张表的等价实现，逐条展开进 iOS 50MB 扩展只会重复占内存、有 jetsam 风险；分组规则总计 699 条，远低于单表 8000/总 20000 上限。
+
+
+## v8 IP 规则
+同名组补 IP-CIDR,no-resolve（Telegram/YouTube/FCM/Netflix/TikTok/Microsoft/Apple/国外媒体/节点选择/Antigravity），分组表转 classical。GEOIP 仅 CN 直连；OpenAI/IP检测走共享 CDN 无专属段不加。

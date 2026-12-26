@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "updated": "2026-12-26",
   "groups": [
     {
@@ -37,9 +37,9 @@
       "slug": "google-fcm",
       "file": "groups/google-fcm.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/google-fcm.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "谷歌FCM",
-      "count": 7,
+      "count": 10,
       "selectable": true
     },
     {
@@ -47,9 +47,9 @@
       "slug": "microsoft",
       "file": "groups/microsoft.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/microsoft.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "微软服务",
-      "count": 18,
+      "count": 27,
       "selectable": true
     },
     {
@@ -57,9 +57,9 @@
       "slug": "apple",
       "file": "groups/apple.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/apple.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "苹果服务",
-      "count": 225,
+      "count": 226,
       "selectable": true
     },
     {
@@ -67,9 +67,9 @@
       "slug": "telegram",
       "file": "groups/telegram.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/telegram.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "电报信息",
-      "count": 22,
+      "count": 28,
       "selectable": true
     },
     {
@@ -77,7 +77,7 @@
       "slug": "openai",
       "file": "groups/openai.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/openai.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "OpenAI",
       "count": 8,
       "selectable": true
@@ -87,9 +87,9 @@
       "slug": "antigravity",
       "file": "groups/antigravity.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/antigravity.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "Antigravity",
-      "count": 6,
+      "count": 7,
       "selectable": true
     },
     {
@@ -97,9 +97,9 @@
       "slug": "youtube",
       "file": "groups/youtube.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/youtube.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "油管视频",
-      "count": 19,
+      "count": 25,
       "selectable": true
     },
     {
@@ -107,7 +107,7 @@
       "slug": "ip-check",
       "file": "groups/ip-check.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/ip-check.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "IP检测",
       "count": 14,
       "selectable": true
@@ -117,9 +117,9 @@
       "slug": "netflix",
       "file": "groups/netflix.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/netflix.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "奈飞视频",
-      "count": 7,
+      "count": 17,
       "selectable": true
     },
     {
@@ -127,9 +127,9 @@
       "slug": "tiktok",
       "file": "groups/tiktok.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/tiktok.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "TikTok",
-      "count": 52,
+      "count": 57,
       "selectable": true
     },
     {
@@ -137,9 +137,9 @@
       "slug": "foreign-media",
       "file": "groups/foreign-media.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/foreign-media.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "国外媒体",
-      "count": 37,
+      "count": 43,
       "selectable": true
     },
     {
@@ -147,9 +147,9 @@
       "slug": "node-select",
       "file": "groups/node-select.txt",
       "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/node-select.txt",
-      "behavior": "domain",
+      "behavior": "classical",
       "action": "节点选择",
-      "count": 105,
+      "count": 110,
       "selectable": true
     },
     {
@@ -202,5 +202,6 @@
     "GEOSITE,cn": "-> groups/global-direct.txt",
     "GEOIP,cn": "已在 groups/global-direct.txt",
     "MATCH,PROXY": "-> 漏网之鱼分组 (可选节点, 默认当前节点)"
-  }
+  },
+  "ip_rules": "同名组补 IP-CIDR,no-resolve (Telegram/YouTube/FCM/Netflix/TikTok/Microsoft/Apple/国外媒体/节点选择/Antigravity); GEOIP 仅 CN 直连, 其他 GEOIP 会误伤不加; OpenAI/IP检测 走共享 CDN 无专属段不加"
 }
