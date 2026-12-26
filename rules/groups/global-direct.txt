@@ -1,6 +1,9 @@
 # TsuXray 在线分流 - 全球直连 (DIRECT)
 # 格式: classical (DOMAIN-SUFFIX/DOMAIN/IP-CIDR/GEOIP)
 # 含 IPA 原内置规则合并: 国内直连后缀 83 条(snssdk.com 在 TikTok 组)、局域网 CIDR、GEOIP,CN
+# 含原默认在线规则合并: Loyalsoldier lancidr.txt 28 条(与局域网 CIDR 去重)、GEOSITE,cn;
+# cncidr.txt 5404 条不逐条嵌入: GEOIP,CN + 核心 domestic=cn 内置约 5500 条 CN 网段即等价表,
+# 逐条展开进 50MB 扩展只会重复占内存(见 README)
 DOMAIN-SUFFIX,cn
 DOMAIN-SUFFIX,com.cn
 DOMAIN-SUFFIX,net.cn
@@ -128,3 +131,26 @@ IP-CIDR,192.168.0.0/16,no-resolve
 IP-CIDR,198.18.0.0/15,no-resolve
 # 国内 IP (原 IPA Xray geoip:cn / 核心 domestic=cn 内置的在线等价)
 GEOIP,CN,no-resolve
+# Loyalsoldier lancidr 合并 (原默认在线规则)
+IP-CIDR,0.0.0.0/8,no-resolve
+IP-CIDR,127.0.0.0/8,no-resolve
+IP-CIDR,192.0.2.0/24,no-resolve
+IP-CIDR,192.31.196.0/24,no-resolve
+IP-CIDR,192.52.193.0/24,no-resolve
+IP-CIDR,192.88.99.0/24,no-resolve
+IP-CIDR,198.51.100.0/24,no-resolve
+IP-CIDR,203.0.113.0/24,no-resolve
+IP-CIDR,224.0.0.0/3,no-resolve
+IP-CIDR6,::/127,no-resolve
+IP-CIDR6,64:ff9b::/96,no-resolve
+IP-CIDR6,64:ff9b:1::/48,no-resolve
+IP-CIDR6,100::/64,no-resolve
+IP-CIDR6,2001::/23,no-resolve
+IP-CIDR6,2001:db8::/32,no-resolve
+IP-CIDR6,2620:4f:8000::/48,no-resolve
+IP-CIDR6,3fff::/20,no-resolve
+IP-CIDR6,5f00::/16,no-resolve
+IP-CIDR6,fc00::/7,no-resolve
+IP-CIDR6,fe80::/10,no-resolve
+IP-CIDR6,ff00::/8,no-resolve
+GEOSITE,cn

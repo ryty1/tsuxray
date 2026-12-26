@@ -16,3 +16,5 @@ DOMAIN-SUFFIX,outbrain.com
 DOMAIN-KEYWORD,doubleclick
 DOMAIN-KEYWORD,googlesyndication
 DOMAIN-KEYWORD,adservice
+# 原默认预设 GEOSITE 广告拦截合并
+GEOSITE,category-ads-all
