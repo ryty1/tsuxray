@@ -1,1 +1,34 @@
-{"version":1,"updated":"2026-12-26","providers":[{"name":"tsuxray-proxy","url":"https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/proxy.txt","behavior":"domain","action":"PROXY"},{"name":"tsuxray-direct","url":"https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/direct.txt","behavior":"domain","action":"DIRECT"},{"name":"tsuxray-reject","url":"https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/reject.txt","behavior":"classical","action":"REJECT"}]}
+{
+  "version": 2,
+  "updated": "2026-12-26",
+  "counts": {
+    "proxy": 245,
+    "direct": 84,
+    "reject": 16
+  },
+  "sources": [
+    "https://github.com/blackmatrix7/ios_rule_script",
+    "https://github.com/Loyalsoldier/clash-rules",
+    "https://github.com/ACL4SSR/ACL4SSR"
+  ],
+  "providers": [
+    {
+      "name": "tsuxray-proxy",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/proxy.txt",
+      "behavior": "domain",
+      "action": "PROXY"
+    },
+    {
+      "name": "tsuxray-direct",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/direct.txt",
+      "behavior": "domain",
+      "action": "DIRECT"
+    },
+    {
+      "name": "tsuxray-reject",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/reject.txt",
+      "behavior": "classical",
+      "action": "REJECT"
+    }
+  ]
+}
