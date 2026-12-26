@@ -11,7 +11,7 @@ die(){ echo "错误: $*" >&2; exit 1; }
 need_root(){ [ "$(id -u)" = 0 ] || die "请用 root 运行 (sudo bash $0)"; }
 arch(){ case "$(uname -m)" in x86_64|amd64) echo amd64;; aarch64|arm64) echo arm64;; *) die "不支持架构 $(uname -m)";; esac; }
 init_sys(){ if command -v systemctl >/dev/null 2>&1; then echo systemd; elif command -v rc-service >/dev/null 2>&1; then echo openrc; else die "未找到 systemd/OpenRC"; fi; }
-load_conf(){ PORT=15300; PORT_END=""; PASSWORD=""; LOOK=""; LOOK_NAME=""; NAME="tsubasa"; PATHS=3
+load_conf(){ PORT=15300; PORT_END=""; PASSWORD=""; LOOK=""; LOOK_NAME=""; NAME="tsubasa"; PATHS=3; CC=1
   [ -f "$CONF" ] && . "$CONF"; }
 save_conf(){ mkdir -p "$DIR"; umask 077; cat >"$CONF" <<EOF
 PORT=$PORT
@@ -21,6 +21,7 @@ LOOK=$LOOK
 LOOK_NAME='$LOOK_NAME'
 NAME='$NAME'
 PATHS=$PATHS
+CC=$CC
 EOF
 }
 listen_addr(){ if [ -n "${PORT_END:-}" ]; then echo ":$PORT-$PORT_END"; else echo ":$PORT"; fi; }
@@ -34,6 +35,7 @@ flags(){ local f="-mode server -listen $(listen_addr) -tun-addr 10.9.0.1/24,fd09
   fi
   # warp 网卡 MTU 1400 时降 tun-mtu 防大包 DF 丢弃
   ip link show warp >/dev/null 2>&1 && f="$f -tun-mtu 1280"
+  [ "${CC:-1}" = 1 ] && f="$f"
   echo "$f"; }
 download(){
   local a tar sums url tmp
@@ -98,7 +100,7 @@ show_link(){
     [ -z "$LOOK" ] && link="$link&obfs=tls"
     [ -n "$LOOK" ] && link="$link&look=$LOOK"
     [ -n "$LOOK_NAME" ] && link="$link&sni=$LOOK_NAME"
-    link="$link&fec=1&cc=0&streams=1&hop=10m"
+    link="$link&fec=1&cc=$CC&streams=1&hop=10m&paths=$PATHS"
     link="$link#$NAME"
   fi
   echo "节点链接: $link"
@@ -113,6 +115,8 @@ do_install(){
   PASSWORD=$(ask "密码" "$PASSWORD")
   local lk; lk=$(ask "look quic 伪装? y/N" "n")
   if [ "$lk" = y ] || [ "$lk" = Y ]; then LOOK=quic; LOOK_NAME=$(ask "look-name (支持HTTP/3的域名)" "${LOOK_NAME:-www.google.com}"); else LOOK=""; LOOK_NAME=""; fi
+  PATHS=$(ask "客户端并发 paths" "$PATHS")
+  CC=$(ask "Copa cc(1开0关)" "$CC")
   NAME=$(ask "节点名" "$NAME")
   download; save_conf; write_service; svc restart || svc start
   sleep 1; do_status; show_link
@@ -124,6 +128,19 @@ do_status(){ load_conf; echo "版本目标 $VERSION 端口 $(listen_addr) look=$
 do_logs(){ if [ "$(init_sys)" = systemd ]; then journalctl -u tsubasa-onekey -n 50 --no-pager; else tail -n 50 "$LOG"; fi; }
 do_password(){ need_root; load_conf; PASSWORD=$(ask "新密码" "$PASSWORD"); save_conf; write_service; svc restart; show_link; }
 do_port(){ need_root; load_conf; PORT=$(ask "新端口" "$PORT"); PORT_END=$(ask "多端口结束(留空单)" "${PORT_END:-}"); save_conf; write_service; svc restart; show_link; }
+do_config(){ need_root; [ -f "$CONF" ] || { echo "尚未安装，先选安装"; do_install; return; }; load_conf
+  echo "当前: 端口 $(listen_addr) paths=$PATHS cc=$CC look=${LOOK:-无} sni=${LOOK_NAME:-无} 名=$NAME"
+  PORT=$(ask "监听端口" "$PORT")
+  PORT_END=$(ask "多端口结束(留空单端口, 输入 - 清除)" "${PORT_END:-}")
+  [ "$PORT_END" = "-" ] && PORT_END=""
+  PASSWORD=$(ask "密码" "$PASSWORD")
+  PATHS=$(ask "客户端并发 paths" "$PATHS")
+  CC=$(ask "Copa cc(1开0关)" "$CC")
+  local lk; lk=$(ask "look quic 伪装? y/N" "$([ -n "$LOOK" ] && echo y || echo n)")
+  if [ "$lk" = y ] || [ "$lk" = Y ]; then LOOK=quic; LOOK_NAME=$(ask "sni 域名" "${LOOK_NAME:-www.google.com}"); else LOOK=""; LOOK_NAME=""; fi
+  NAME=$(ask "节点名" "$NAME")
+  save_conf; write_service; svc restart || svc start; sleep 1; do_status; show_link
+  echo "防火墙请放行 UDP/TCP $PORT${PORT_END:+-$PORT_END}。"; }
 do_uninstall(){ need_root; svc stop || true
   if [ "$(init_sys)" = systemd ]; then systemctl disable tsubasa-onekey >/dev/null 2>&1; rm -f /etc/systemd/system/tsubasa-onekey.service; systemctl daemon-reload
   else rc-update del tsubasa-onekey default >/dev/null 2>&1; rm -f /etc/init.d/tsubasa-onekey; fi
@@ -140,16 +157,17 @@ menu(){
   echo "  6) 改端口"
   echo "  7) 重启"
   echo "  8) 日志"
-  echo "  9) 卸载"
+  echo "  9) 修改配置"
+  echo " 10) 卸载"
   echo "  0) 退出"
   echo "--------------------------------------"
   read -r -p "选择: " c
   case $c in 1) do_install;; 2) do_update;; 3) do_status;; 4) show_link;; 5) do_password;;
-    6) do_port;; 7) need_root; svc restart;; 8) do_logs;; 9) do_uninstall;; 0) exit 0;; *) echo "无效";; esac
+    6) do_port;; 7) need_root; svc restart;; 8) do_logs;; 9) do_config;; 10) do_uninstall;; 0) exit 0;; *) echo "无效";; esac
 }
 case "${1:-menu}" in
   install) do_install;; update) do_update;; status) do_status;; link) show_link;;
   password) do_password;; port) do_port;; restart) need_root; svc restart;;
-  logs) do_logs;; uninstall) do_uninstall;; menu) while true; do menu; done;;
-  *) echo "用法: $0 [install|update|status|link|password|port|restart|logs|uninstall]"; exit 1;;
+  logs) do_logs;; config) do_config;; uninstall) do_uninstall;; menu) while true; do menu; done;;
+  *) echo "用法: $0 [install|update|status|link|password|port|restart|logs|config|uninstall]"; exit 1;;
 esac
