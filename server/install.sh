@@ -100,7 +100,7 @@ show_link(){
     [ -z "$LOOK" ] && link="$link&obfs=tls"
     [ -n "$LOOK" ] && link="$link&look=$LOOK"
     [ -n "$LOOK_NAME" ] && link="$link&sni=$LOOK_NAME"
-    link="$link&fec=1&cc=$CC&streams=1&hop=10m&paths=$PATHS"
+    link="$link&fec=1&cc=$CC&streams=1&hop=10m"
     link="$link#$NAME"
   fi
   echo "节点链接: $link"
