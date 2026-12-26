@@ -1,34 +1,183 @@
 {
-  "version": 2,
+  "version": 3,
   "updated": "2026-12-26",
-  "counts": {
-    "proxy": 245,
-    "direct": 84,
-    "reject": 16
-  },
+  "groups": [
+    {
+      "name": "全球直连",
+      "slug": "global-direct",
+      "file": "groups/global-direct.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/global-direct.txt",
+      "behavior": "domain",
+      "action": "DIRECT",
+      "count": 84,
+      "selectable": false
+    },
+    {
+      "name": "全球拦截",
+      "slug": "global-reject",
+      "file": "groups/global-reject.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/global-reject.txt",
+      "behavior": "classical",
+      "action": "REJECT",
+      "count": 16,
+      "selectable": false
+    },
+    {
+      "name": "应用净化",
+      "slug": "app-purify",
+      "file": "groups/app-purify.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/app-purify.txt",
+      "behavior": "classical",
+      "action": "REJECT",
+      "count": 15,
+      "selectable": false
+    },
+    {
+      "name": "谷歌FCM",
+      "slug": "google-fcm",
+      "file": "groups/google-fcm.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/google-fcm.txt",
+      "behavior": "domain",
+      "action": "谷歌FCM",
+      "count": 7,
+      "selectable": true
+    },
+    {
+      "name": "微软服务",
+      "slug": "microsoft",
+      "file": "groups/microsoft.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/microsoft.txt",
+      "behavior": "domain",
+      "action": "微软服务",
+      "count": 18,
+      "selectable": true
+    },
+    {
+      "name": "苹果服务",
+      "slug": "apple",
+      "file": "groups/apple.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/apple.txt",
+      "behavior": "domain",
+      "action": "苹果服务",
+      "count": 9,
+      "selectable": true
+    },
+    {
+      "name": "电报信息",
+      "slug": "telegram",
+      "file": "groups/telegram.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/telegram.txt",
+      "behavior": "domain",
+      "action": "电报信息",
+      "count": 22,
+      "selectable": true
+    },
+    {
+      "name": "OpenAI",
+      "slug": "openai",
+      "file": "groups/openai.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/openai.txt",
+      "behavior": "domain",
+      "action": "OpenAI",
+      "count": 8,
+      "selectable": true
+    },
+    {
+      "name": "Antigravity",
+      "slug": "antigravity",
+      "file": "groups/antigravity.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/antigravity.txt",
+      "behavior": "domain",
+      "action": "Antigravity",
+      "count": 6,
+      "selectable": true
+    },
+    {
+      "name": "油管视频",
+      "slug": "youtube",
+      "file": "groups/youtube.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/youtube.txt",
+      "behavior": "domain",
+      "action": "油管视频",
+      "count": 19,
+      "selectable": true
+    },
+    {
+      "name": "IP检测",
+      "slug": "ip-check",
+      "file": "groups/ip-check.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/ip-check.txt",
+      "behavior": "domain",
+      "action": "IP检测",
+      "count": 14,
+      "selectable": true
+    },
+    {
+      "name": "奈飞视频",
+      "slug": "netflix",
+      "file": "groups/netflix.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/netflix.txt",
+      "behavior": "domain",
+      "action": "奈飞视频",
+      "count": 7,
+      "selectable": true
+    },
+    {
+      "name": "国外媒体",
+      "slug": "foreign-media",
+      "file": "groups/foreign-media.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/foreign-media.txt",
+      "behavior": "domain",
+      "action": "国外媒体",
+      "count": 62,
+      "selectable": true
+    },
+    {
+      "name": "节点选择",
+      "slug": "node-select",
+      "file": "groups/node-select.txt",
+      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/groups/node-select.txt",
+      "behavior": "domain",
+      "action": "节点选择",
+      "count": 107,
+      "selectable": true
+    },
+    {
+      "name": "漏网之鱼",
+      "slug": "final",
+      "file": null,
+      "url": null,
+      "behavior": "match",
+      "action": "漏网之鱼",
+      "count": 0,
+      "selectable": true
+    }
+  ],
+  "order": [
+    "全球直连",
+    "全球拦截",
+    "应用净化",
+    "谷歌FCM",
+    "微软服务",
+    "苹果服务",
+    "电报信息",
+    "OpenAI",
+    "Antigravity",
+    "油管视频",
+    "IP检测",
+    "奈飞视频",
+    "国外媒体",
+    "节点选择",
+    "漏网之鱼"
+  ],
   "sources": [
     "https://github.com/blackmatrix7/ios_rule_script",
     "https://github.com/Loyalsoldier/clash-rules",
     "https://github.com/ACL4SSR/ACL4SSR"
   ],
-  "providers": [
-    {
-      "name": "tsuxray-proxy",
-      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/proxy.txt",
-      "behavior": "domain",
-      "action": "PROXY"
-    },
-    {
-      "name": "tsuxray-direct",
-      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/direct.txt",
-      "behavior": "domain",
-      "action": "DIRECT"
-    },
-    {
-      "name": "tsuxray-reject",
-      "url": "https://raw.githubusercontent.com/ryty1/tsuxray/main/rules/reject.txt",
-      "behavior": "classical",
-      "action": "REJECT"
-    }
-  ]
+  "legacy": {
+    "proxy": "proxy.txt",
+    "direct": "direct.txt",
+    "reject": "reject.txt"
+  }
 }

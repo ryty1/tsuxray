@@ -1,21 +1,25 @@
 # TsuXray 在线分流规则
 
-IPA 连接前自动拉取 proxy/direct/reject，失败用本地缓存，不阻断连接。rules.json 为索引。
+按策略组分类（类似 Clash 配置）：
 
-## 文件与条数 (2026-12-26)
-- `proxy.txt` — 245 条，domain 行为。分类：YouTube、Telegram、TikTok、Google、AI (OpenAI/Claude/Gemini 等)、GitHub/开发、Microsoft、社交、流媒体、其他常用。
-- `direct.txt` — 84 条，domain 行为。国内直连：`.cn`、腾讯/微信、阿里/淘宝/支付宝、百度、京东/拼多多/美团/滴滴、B站/抖音/小红书/快手/爱奇艺等、微博/知乎/网易、Apple 与微软国内 CDN。
-- `reject.txt` — 16 条，classical 行为。广告/追踪域名。
+| 分组 | 文件 | 动作 | 条数 |
+|---|---|---|---|
+| 全球直连 | groups/global-direct.txt | DIRECT | 84 |
+| 全球拦截 | groups/global-reject.txt | REJECT | 16 |
+| 应用净化 | groups/app-purify.txt | REJECT | 15 |
+| 谷歌FCM | groups/google-fcm.txt | 谷歌FCM | 7 |
+| 微软服务 | groups/microsoft.txt | 微软服务 | 18 |
+| 苹果服务 | groups/apple.txt | 苹果服务 | 9 |
+| 电报信息 | groups/telegram.txt | 电报信息 | 22 |
+| OpenAI | groups/openai.txt | OpenAI | 8 |
+| Antigravity | groups/antigravity.txt | Antigravity | 6 |
+| 油管视频 | groups/youtube.txt | 油管视频 | 19 |
+| IP检测 | groups/ip-check.txt | IP检测 | 14 |
+| 奈飞视频 | groups/netflix.txt | 奈飞视频 | 7 |
+| 国外媒体 | groups/foreign-media.txt | 国外媒体 | 62 |
+| 节点选择 | groups/node-select.txt | 节点选择 | 107 |
+| 漏网之鱼 | MATCH | 漏网之鱼 | 0 |
 
-## 格式
-- proxy/direct：`+.example.com` = 后缀匹配（含子域名）；裸域名 = 精确匹配；`#` 开头为注释（IPA 解析时跳过）。
-- reject：`DOMAIN-SUFFIX,域名` / `DOMAIN-KEYWORD,关键词`。
-- IPA 默认顺序：REJECT → DIRECT → PROXY → MATCH,PROXY（直连优先于代理，如微软国内 CDN 直连、其余 microsoft.com 走代理）。
-- 单 provider 上限 8000 条、总上限 20000 条（IPA RuleExpander），当前远低于上限，避免扩展内存压力；因此只精选核心域名，未整表复制上游数千条 ccTLD 变体。
-
-## 来源 (公开规则，精选整理)
-- blackmatrix7/ios_rule_script — YouTube / Telegram / TikTok / GitHub / Google / OpenAI / Claude / Gemini 的 Clash 规则：https://github.com/blackmatrix7/ios_rule_script
-- Loyalsoldier/clash-rules — proxy/direct/reject 分工参考：https://github.com/Loyalsoldier/clash-rules
-- ACL4SSR/ACL4SSR — 分流分类参考：https://github.com/ACL4SSR/ACL4SSR
-
-注：Telegram 的 IP-CIDR 段（如 149.154.160.0/20、91.108.0.0/16）未放入 domain 行为的 proxy.txt（会被解析器跳过）；如需 IP 直连/代理，需 IPA 增加 ipcidr/classical provider 后再加文件。
+顺序：全球拦截→应用净化→全球直连→谷歌FCM→微软服务→苹果服务→电报信息→OpenAI→Antigravity→油管视频→IP检测→奈飞视频→国外媒体→节点选择→漏网之鱼(MATCH)。
+可选节点分组在 App「分组」页选节点（也可直连）；全球直连/拦截/净化固定动作。
+旧版 proxy.txt/direct.txt/reject.txt 保留兼容。来源：blackmatrix7/ios_rule_script、Loyalsoldier/clash-rules、ACL4SSR 公开规则精选。
