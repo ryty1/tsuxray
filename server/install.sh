@@ -98,8 +98,7 @@ show_link(){
     [ -z "$LOOK" ] && link="$link&obfs=tls"
     [ -n "$LOOK" ] && link="$link&look=$LOOK"
     [ -n "$LOOK_NAME" ] && link="$link&sni=$LOOK_NAME"
-    ccv=$CC; if [ "$CC" = auto ]; then loss=$(ping -c 20 -i 0.2 -W 2 1.1.1.1 2>/dev/null | sed -n "s/.*\([0-9]*\)% packet loss.*/\1/p"); [ "${loss:-0}" -ge 2 ] && ccv=1 || ccv=0; echo "线路丢包 ${loss:-?}% -> cc=$ccv"; fi
-    link="$link&fec=1&cc=$ccv&streams=1&hop=10m"
+    link="$link&fec=1&cc=$CC&streams=1&hop=10m"
     link="$link#$NAME"
   fi
   echo "节点链接: $link"
@@ -117,7 +116,7 @@ do_install(){
   PATHS=$(ask "客户端并发 paths" "$PATHS")
   CC=$(ask "Copa cc(auto自动/1开/0关)" "$CC")
   NAME=$(ask "节点名" "$NAME")
-  download; save_conf; write_service; svc restart || svc start
+  download; systemctl disable --now tsubasa 2>/dev/null || true; save_conf; write_service; svc restart || svc start
   sleep 1; do_status; show_link
   echo "防火墙请放行 UDP/TCP $PORT${PORT_END:+-$PORT_END} (云安全组+本机)。"
 }
