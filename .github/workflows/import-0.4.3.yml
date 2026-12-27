@@ -22,10 +22,15 @@ jobs:
           test -d /tmp/src/.github
           test ! -e /tmp/src/server
           test ! -e /tmp/src/rules
+          echo "IOS_YML_BEGIN"
+          cat /tmp/src/.github/workflows/ios.yml || true
+          echo "IOS_YML_END"
           cp README.md /tmp/README.orig
           for d in .github docs ios; do
             if [ -d "/tmp/src/$d" ]; then mkdir -p "$d"; rsync -a --delete "/tmp/src/$d/" "$d/"; fi
           done
+          git checkout HEAD -- .github/workflows
+          rm -f .github/workflows/ios.yml
           for f in /tmp/src/.gitignore /tmp/src/README.md /tmp/src/RELEASE-*.md; do
             if [ -f "$f" ]; then cp "$f" "$(basename "$f")"; fi
           done
