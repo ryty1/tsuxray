@@ -380,6 +380,9 @@ no-key = ["192.168.1.50"]
 [gateway]
 enabled = false
 lan = ["192.168.1.0/24"]
+[mesh]
+dir = "mesh"
+find = false
 [socks-keys]
 phone = "`+key+`"
 [subscription]
@@ -396,6 +399,10 @@ active = "b"
 tun-addr = "10.9.0.2/24"
 look = "quic"
 look-name = "www.example.org"
+[lanes]
+g1 = "b"
+[route]
+default-lane = "g1"
 `)
 	// The test's configs must name every key yamabiko knows, or it tests less
 	// than it says.

@@ -1,1 +1,9 @@
+build/
+*.apk
+*.keystore
+cores/
+app/assets/*.dat
 ios/Frameworks/
+ios/Tunnel/Assets/*.dat
+ios/TsuXray.xcodeproj/
+.hermes/

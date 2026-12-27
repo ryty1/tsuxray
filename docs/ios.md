@@ -1,0 +1,145 @@
+# TsuXray iOS
+
+安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
+CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
+
+下载：Releases 里的 `ios-v0.4.1` → `TsuXray.ipa`。
+
+当前版本 **0.4.3 / build 70**，隧道核心跟上上游 **yamabiko/tsubasa 313.05**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+（`github.com/xtls/libxray` `v1.261222.0`）。
+
+## 0.4.3 / build 70（313.05）
+
+- 核心 vendored 同步 313.05 并钉 commit：tsubasa `14fe23b`、yamabiko `ae31ce7`
+  （module `v1.313.5` 缺 socket-room 修复，不用）。313 与 310/312 同代互通，
+  服务端不升也能连；新特性（浏览器式 hello 双钥匙等）需两端都新。
+- 本地补丁全部回放：12 组在线规则（源仍 `ryty1/tsuxray`）、paths 上限 4 硬顶、
+  逐通道接力、60s 空闲回收到 1、假活跃替换、`cc=auto` 按丢包、lazy lanes、
+  `route.default-lane`、wake 计数。`netstack`/`procmatch` 随上游移到 tsubasa 树。
+- 313 适配：不再写 obfs `prefix="tls"`（UDP 以 TLS 记录头开头是指纹，留空按
+  线路选；旧链接 `obfs=tls` 只表示混淆开）；QUIC look 的 sni 若是
+  www.google.com / www.youtube.com / www.facebook.com，连接时自动换
+  www.fastly.com；链接 `hello=browser` 透传（服务端已 313 的标记）；
+  `streams.udp` 保持关（出口 ≤312.25 时 QUIC-on-stream 约 1/10 速，节点全升
+  313 后再考虑按节点开）。
+- 上游 pingmike2 已吸收 PR #8（build 20、规则自托管、去 vendor），本树不整体
+  rebase（会丢本地补丁与 ryty1 规则源）；其 Command/CommandReply 字段修复
+  本树已有，核对无缺。
+- 未真机验证（IPA 由用户跑 build-ipa.sh 后测）。
+
+## 0.4.1 / build 26（312.25）
+
+- yamabiko 与 tsubasa 整树 vendor 到 312.25：312 没有 TCP 通道，`transport=tcp/auto`
+  按上游映射走 udp；上游 idle 已重构（Alarm 驱动 tend、rest/KeepOpen、FEC calm），
+  build25 的 ack/FEC 定时器与 idle path collapse 不再重复叠加。
+- 回放 build25 省电修复：智能巡检（事件驱动+退避、快照只写变化/40s 心跳）、kqueue
+  utun 读、probeIdle 15s、keepalive 60s、lazy lanes（30 分钟无流量拆 lane 客户端）、
+  IPv6 自动档=direct（按设置执行）、ReleaseMemory 只在足迹 >16MB、paths 上限 8、
+  扩展自愈 + On-Demand 流量唤醒、省电模式默认关。wake 计数在 `/status` 的 `wake`。
+- 本地补丁（vendored 树内标 `TsuXray local patch`）：tsubasa `link/paths.go`
+  probeIdle、`relay/tend.go`+`relay/wakestats.go` wake 计数、`version` 钉 312.25；
+  yamabiko `liveclient.go` lazy lanes、`control.go` wake、`tunnel.go` Tracef。
+  发 PR 前需说明或剥离。服务端仍按自己的间隔探活，入站唤醒只降一部分。
+- 电池/解锁唤醒未真机验证，不要当已修复。
+
+## 0.4.0 加的优化
+
+- `conn-window` 与 `paths` 上限按设备物理内存取档（≥6GB→6M/8 路，≥4GB→3M/4 路，否则 1M/2 路）。
+- 心跳里的 `ReleaseMemory` 改成足迹 > 16MB 才做，别长期白耗电。
+- 主页加「测速（下载 10 MB）」按钮和「丢包 x%：开 Copa 并重连」提示。
+- DNS 缓存沿用已有的：Xray 侧 `serveStale` + `serveExpiredTTL=3600`，
+  tsubasa 侧是 yamabiko 的 names 缓存（跨重启保留），没再加一层。
+
+## 与安卓版的结构对应
+
+| 安卓 | iOS |
+| --- | --- |
+| `TunService` + `libhev-socks5-tunnel.so`（VpnService 的 TUN fd） | `ios/Tunnel/PacketTunnelProvider.swift` 的 Xray 路：必须在 App Extension 里找到系统适配器的 utun fd（`Tunnel/tunfd.c`），再交给 hev-socks5-tunnel |
+| `libyamabiko.so`（gojni，`Mobile.startTun(config, fd, protector)`） | `ios/core` 绑的 yamabiko `mobile` 包适配器模式：`StartTunnel(config, stateDir, flow)` 拿到 settings，系统侧 `NEPacketTunnelNetworkSettings` 由 Swift 设 |
+| `libxray.so`（子进程） + hev | `ios/core` 里同进程的 libXray（SOCKS 入站只监听回环）+ hev-socks5-tunnel |
+| `CoreService`（节点栈切换/重启/保活） | 系统管扩展进程的起停，App 侧 `TunnelManager` 起停 VPN |
+| `MainActivity` 的配置生成 `buildRules` / `proxyOutboundJson` / `writeConfig` | `ios/App/ConfigBuilder.swift`（`yamabikoConfig` / `xrayConfig` / `routingRules` / `outbound`） |
+| 节点链接解析/导出 | `ios/App/Models.swift`（`LinkCodec`：tsubasa/vless/vmess/trojan/ss/socks，含 base64 订阅内容） |
+
+## 一个进程只能有一个 Go 运行时
+
+Xray 与 yamabiko 各自都是独立编译的 Go 运行时，libXray 的 README 明确写了不能塞进
+同一个进程（Go #18976）。所以 `ios/core` 是一个 Go module，同时 import
+`github.com/AFK-in-RL/yamabiko/mobile` 与 `github.com/xtls/libxray`，gomobile 一次
+编出一个 `TsuxrayCore.xcframework`；iOS 侧只用这一个 framework，两种节点由
+`providerConfiguration["mode"]` 分流。**别**把它拆成两个 xcframework 再一起 link。
+
+## 与上游 yamabiko 官方 iOS 版的差别
+
+- 上游 `AFK-in-RL/yamabiko` 的 `mobile/vpn` 只跑 tsubasa；这里加了 Xray 普通节点分支。
+- 安卓版写的 TOML 里有 `[android]`、`control-token`、`sni` 这些 bigcow666 fork 私有键，
+  上游 `configvalidate` 会报 unknown config key。iOS 这边改用上游认的写法：
+  `[route] ipv6 / china-direct / rules`、`tcp-sni`，不写 `sni`、不写 `control`。
+- 配置里显式写 `mode = "adapter"`，免得 `socks-listen` 之类的残留键把适配器模式误判成代理模式。
+- 312 适配器模式里 `transport` 认 `udp` / `faketcp` / `faketcp-auto`，`tcp`/`auto` 映射成 `udp`。
+  （之前试过把 `auto` 折成 `faketcp-auto`，iOS 扩展没有原始 socket 权限，**全部节点连不上**，已回滚。）
+- 密码密钥派生（Argon2 要 64 MiB）在 App 进程做，`providerConfiguration["keys"]` 交给扩展；
+  扩展里只调 `TsuxrayPrimeTsubasaKeys`。扩展内存上限约 50 MB，Go 运行时压到 32 MB。
+- 上游没有的东西：节点列表/导入导出/订阅/手动分流规则/DNS 自定义/分组，同时给两个核心用。
+
+## 适配器模式这一路的细节（踩过的坑）
+
+- **IPv6 全兜底**：`PacketTunnelProvider.ipv6Route(in:)` —— 只要 `route.ipv6 != "direct"`，
+  就配 `NEIPv6Settings` + `::/0`；没有 v6 段时用占位 `fd79:616d:6162::2`。否则系统侧
+  只给 IPv4 路由，v6 就漏出去/直连了。
+- **tun-mtu = 1280**（`ConfigBuilder` 与 `settings.mtu` 两处必须一致）。默认的 1380 在
+  走 warp 的机器上会碎：warp 网卡 MTU 1400，1380 + WireGuard ~60 = 1440 > 1400，带 DF
+  的大包被丢 —— 网页等小请求正常，视频/大文件断流。实测 warp PMTU 1400（1372 通、
+  1400 不通）。服务端也要 `-tun-mtu 1280`（已向上游 s.sh 提 PR）。
+- **文件保护**：共享目录写文件设 `.completeUntilFirstUserAuthentication`
+  （`SharedDirectory.protect`）；别用 `.complete`，锁屏时扩展自己读不到。
+- **内存**：`memoryLimitMB = 18`、GOGC 25、`reorder-depth = 64`、`conn-window = 3M`、
+  FEC `gen = 8`、并发 8；`TsuxrayReleaseMemory()` 在心跳里定期调（30 秒 / 15 拍）。
+- **长连接/重连**：`NWPathMonitor` 连续 90 秒拿不到候选就主动断开重连；`stopTunnel`
+  5 秒超时；切节点时验证没落地就强制重启隧道（状态加时间戳，防过期状态）。
+
+## 已知限制（诚实清单）
+
+- **真机已跑通**：TrollStore 与个人证书自签两种装法都装过、能连上节点；Go 核心另有
+  本机测试（`ios/core/*_test.go`，真 relay 服务器 + 真 SOCKS 请求）、CI 出 IPA。
+- 无签名包只适合 TrollStore / 越狱设备；正常签名的 IPA 需要你自己的开发者证书
+  （两个 target 都要 Network Extensions capability，扩展 bundle id 必须是主 App 的 `.tunnel`）。
+- `transport=auto` 在 iOS 单节点写法下仍被折叠成 `udp`。
+- yamabiko 适配器模式下 `IP-CIDR` 规则只能指 `direct`，`/switch` 对 cidr 需要重启；
+  yamabiko 不支持 `geosite` / `geoip`；Xray 无热切。
+- 安卓那套「智能 DNS」「IPv6 改写 v4rewrite」「分应用」、核心热替换、
+  WebDAV 备份，iOS 版没做（本地备份也没有）。
+- Xray 路的 DNS：设备侧解到 `1.1.1.1`，由 Xray 的 dns 段按 geosite 分国内/国外解析；
+  IPv6 默认 block（设置里可改成允许）。
+- 「全局直连」模式下不启动 VPN（App 侧直接不连）。
+
+## 本地做什么能验证
+
+Go 核心（本机就能跑，不需要 Mac）：
+
+```bash
+cd ios/core
+go test ./...                              # 起停 tsubasa 隧道 + Xray 起停 + SOCKS 请求
+XRAY_GEO_DIR=/path/to/geo go test ./...    # 额外验证 Swift 生成的 Xray JSON 能起（需要 geoip.dat/geosite.dat）
+```
+
+`validate_test.go` 里的两份配置是**照 Swift 的 `ConfigBuilder` 逐字抄的**，改
+`ConfigBuilder` 的输出时请同步改它，否则核心报 unknown key 只能在 CI 里发现。
+各 PR 带来的上游测试里读仓库根示例配置的 `TestExampleConfigsValidate` 已删（iOS fork 没有那个文件）。
+
+Swift 侧只能在 CI 编（`macos-15-intel`，`xcodegen` + `xcodebuild CODE_SIGNING_ALLOWED=NO`，
+`ldid_macosx_x86_64` 签名），`Frameworks/TsuxrayCore.xcframework` 由 `gomobile bind` 现编，
+hev-socks5-tunnel 用 Tun2SocksKit 5.20.0 的 `HevSocks5Tunnel.xcframework`（纯 C，没有 Go 运行时）。
+arm64 的 `macos-15` runner 试过，抢不到机器，退回 intel 档。
+
+## 分组（Clash 策略组）
+
+「分组」页可以建策略组：起个名字、勾几个节点、指定当前用哪个。规则最后一栏写组名即可，
+例如 `DOMAIN-SUFFIX,youtube.com,视频` + 组「视频」选节点 A，`DOMAIN-SUFFIX,netflix.com,奈飞`
++ 组「奈飞」选节点 B，就是 Clash 的分组分流（规则从上到下先命中先用）。
+
+- Xray 路径：每个被引用的分组各生成一个 outbound，路由规则直接指到它。
+- tsubasa 路径：用 yamabiko 的 `nodes = ["tsubasa://…"]` + `active` + `[lanes]`，
+  分组就是 lane；每个节点自带密码/传输/混淆，FEC/CC/streams 沿用当前节点，
+  且适配器模式下 `IP-CIDR` 规则只能指 `direct`（和之前一样）。
+- 组名不存在或组里没选节点时按 `PROXY` 走，主页黄字提示。

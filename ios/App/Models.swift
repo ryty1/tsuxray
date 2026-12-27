@@ -49,6 +49,16 @@ struct Node: Codable, Identifiable, Hashable {
         }
     }
     var streams: Bool = true
+    /// 313 浏览器式 hello（hello=browser）：服务端 313 才开。存 params["hello"]
+    /// 不加新字段，旧存量节点照样能解；编辑器开关与分享链接都走这里，
+    /// 连接/探测时核心据此设 TwoKeys（只在 look 开着时真正生效）。
+    var helloBrowser: Bool {
+        get { params["hello"] == "browser" }
+        set {
+            if newValue { params["hello"] = "browser" }
+            else { params.removeValue(forKey: "hello") }
+        }
+    }
     var transport: String = "auto"     // auto / udp / tcp / faketcp / faketcp-auto
     var paths: Int = 4 // 旧字段仅兼容解码/导入迁移，实际由 Settings.paths 全局控制
     // rc.3 / 300.04 服务端的参数（核心 300.04 起支持）
@@ -58,6 +68,20 @@ struct Node: Codable, Identifiable, Hashable {
     var maxRate: String = ""           // 上行限速，如 30M（空=不限）
 
     var isTsubasa: Bool { type == "tsubasa" }
+
+    /// 313: QUIC look 的 sni 若是 www.google.com / www.youtube.com /
+    /// www.facebook.com，部分网络会拦这个名字、隧道停滞约三分钟
+    /// （312.25 文档曾推荐这三个）。生成核心 URI/分享链接时换成
+    /// www.fastly.com（上游推荐、支持 HTTP/3）；存量节点不用重导入，
+    /// 服务端从客户端握手读名字，无需改服务端（-look-site 固定站点除外）。
+    var effectiveSNI: String {
+        if isTsubasa, look == "quic",
+           ["www.google.com", "google.com", "www.youtube.com", "youtube.com",
+            "www.facebook.com", "facebook.com"].contains(sni.lowercased()) {
+            return "www.fastly.com"
+        }
+        return sni
+    }
 
     /// tsubasa 节点用了哪套伪装：rc.3 / 300.04 的 look 优先，没开就是老版混淆
     var coreSummary: String {
@@ -108,7 +132,7 @@ struct Node: Codable, Identifiable, Hashable {
         [type, endpoint, password, uuid, String(alterId), method, username, security, sni,
          network, path, host, flow, publicKey, shortId, fingerprint,
          String(fec), String(obfs), String(cc), ccMode, String(streams), transport,
-         look, via, hop, maxRate]
+         look, via, hop, maxRate, params["hello"] ?? ""]
             .joined(separator: "|")
     }
 }
@@ -855,6 +879,9 @@ enum LinkCodec {
             // 存 params 不加新字段，免得旧版存下的节点 JSON 解不出来整表清空。
             if let ip = q["ip"], !ip.isEmpty { node.params["ip"] = ip }
             if let also = q["also"], !also.isEmpty { node.params["also"] = also }
+            // 313: hello=browser 表示服务端已是 313（浏览器式 hello 双钥匙），
+            // 存 params 透传给核心 URI，免得客户端还要多发一轮去试。
+            if let hello = q["hello"], !hello.isEmpty { node.params["hello"] = hello.lowercased() }
             node.hop = q["hop"] ?? ""
             node.maxRate = q["max-rate"] ?? ""
         case "vless", "trojan":
@@ -971,9 +998,12 @@ extension Node {
         } else if obfs {
             query.append("obfs=tls")
         }
-        if !sni.isEmpty {
-            let value = sni.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? sni
+        if !effectiveSNI.isEmpty {
+            let value = effectiveSNI.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? effectiveSNI
             query.append("sni=\(value)")
+        }
+        if let hello = params["hello"], !hello.isEmpty {
+            query.append("hello=\(hello)")
         }
         if !via.isEmpty {
             let value = via.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? via
@@ -1003,9 +1033,10 @@ extension Node {
             if !look.isEmpty, look != "none" {
                 out += "&look=\(look)"
             } else if obfs { out += "&obfs=tls" }
-            if !sni.isEmpty { out += "&sni=\(sni.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? sni)" }
+            if !effectiveSNI.isEmpty { out += "&sni=\(effectiveSNI.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? effectiveSNI)" }
             out += "&fec=\(fec ? 1 : 0)&cc=\(ccMode == "auto" ? "auto" : (cc ? "1" : "0"))&streams=\(streams ? 1 : 0)"
             if !hop.isEmpty { out += "&hop=\(hop)" }
+            if helloBrowser { out += "&hello=browser" }
             if let also = params["also"], !also.isEmpty { out += "&also=\(also)" }
             if !via.isEmpty { out += "&via=\(via.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? via)" }
             if !maxRate.isEmpty { out += "&max-rate=\(maxRate)" }
