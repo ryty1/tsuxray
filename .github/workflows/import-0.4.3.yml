@@ -1,0 +1,46 @@
+name: import-0.4.3
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Import source zip preserving server and rules
+        run: |
+          set -euo pipefail
+          test -f tsuxray-0.4.3-build70-source.zip
+          rm -rf /tmp/src && mkdir -p /tmp/src
+          unzip -q tsuxray-0.4.3-build70-source.zip -d /tmp/src
+          ls -la /tmp/src
+          test -d /tmp/src/ios
+          test -d /tmp/src/.github
+          test ! -e /tmp/src/server
+          test ! -e /tmp/src/rules
+          cp README.md /tmp/README.orig
+          for d in .github docs ios; do
+            if [ -d "/tmp/src/$d" ]; then mkdir -p "$d"; rsync -a --delete "/tmp/src/$d/" "$d/"; fi
+          done
+          for f in /tmp/src/.gitignore /tmp/src/README.md /tmp/src/RELEASE-*.md; do
+            if [ -f "$f" ]; then cp "$f" "$(basename "$f")"; fi
+          done
+          if ! grep -q "server/install.sh" README.md; then
+            echo "zip README lacks server section; keeping existing README"
+            cp /tmp/README.orig README.md
+          fi
+          rm -f tsuxray-0.4.3-build69-source.zip tsuxray-0.4.3-build70-source.zip
+          git checkout -- server rules 2>/dev/null || true
+          git status --short
+          if git diff --name-only | grep -E '^(server|rules)/'; then echo "server/rules changed"; exit 1; fi
+          git config user.name "ryty1"
+          git config user.email "ryty1@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "TsuXray 0.4.3 build70 core313.05"
+          git push origin HEAD:main
