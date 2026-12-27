@@ -20,11 +20,12 @@ jobs:
           git remote add upstream https://github.com/pingmike2/tsuxray.git
           git fetch upstream main
           git checkout -B ios-0.4.3 upstream/main
+          rm -rf .github/workflows
           for d in ios docs; do mkdir -p "$d"; rsync -a --delete "/tmp/ryty/$d/" "$d/"; done
           for f in /tmp/ryty/.gitignore /tmp/ryty/RELEASE-*.md; do if [ -f "$f" ]; then cp "$f" "$(basename "$f")"; fi; done
           git config user.name "ryty1"
           git config user.email "ryty1@users.noreply.github.com"
           git add -A
           git status --short | head -n 100
-          if git diff --cached --quiet; then echo "no changes"; else git commit -m "TsuXray 0.4.3 build70 core313.05"; fi
+          git commit -m "TsuXray 0.4.3 build70 core313.05"
           git push --force origin ios-0.4.3
