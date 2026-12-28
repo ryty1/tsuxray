@@ -25,4 +25,6 @@ go build -trimpath -ldflags '-s -w -X github.com/AFK-in-RL/tsubasa/version.Versi
 ```
 
 `core.patch` touches only `internal/yamabiko` (socksmode.go, configvalidate.go,
-lanes.go, configvalidate_test.go and new socksroute.go/socksnodes.go + tests).
+lanes.go, control.go, configvalidate_test.go and new socksroute.go/socksnodes.go + tests).
+It also lets `/nodes` probe `transport=faketcp-auto&look=quic` nodes over UDP
+(they are UDP-first), so the panel shows RTT/valid for every node in both modes.

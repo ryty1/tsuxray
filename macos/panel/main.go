@@ -31,7 +31,7 @@ import (
 //go:embed index.html rules/groups/*.txt
 var assets embed.FS
 
-const panelVersion = "313.34-split16"
+const panelVersion = "313.34-split17"
 
 type ctlResult struct {
 	code int
@@ -1087,11 +1087,8 @@ func (p *panel) routes() http.Handler {
 		_, _ = w.Write(res.body)
 	}))
 	mux.HandleFunc("/api/nodes", p.guard(func(w http.ResponseWriter, r *http.Request) {
-		if p.runningSocks() {
-			// Probing belongs to the TUN core; the socks config has only one exit.
-			writeJSON(w, http.StatusOK, []any{})
-			return
-		}
+		// 313.34 + core patch: socks config now carries all nodes, so the core
+		// probes every node over UDP for both TUN and local-proxy modes.
 		if !p.proxyGET(w, "/nodes", 25*time.Second) {
 			// core down: an empty list keeps the offline UI working
 		}

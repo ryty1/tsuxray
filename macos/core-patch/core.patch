@@ -29,6 +29,22 @@ diff -ruN a/internal/yamabiko/configvalidate_test.go b/internal/yamabiko/configv
  		{"bad mtu type", strings.Replace(base, `server = "127.0.0.1:15300"`, "mtu = nope\nserver = \"127.0.0.1:15300\"", 1)},
  		{"missing tun addr", `password = "pw"` + "\n" + `server = "127.0.0.1:15300"` + "\n"},
  		{"network tun address", strings.Replace(base, `tun-addr = "10.9.0.2/24"`, `tun-addr = "10.9.0.0/24"`, 1)},
+diff -ruN a/internal/yamabiko/control.go b/internal/yamabiko/control.go
+--- a/internal/yamabiko/control.go	2026-12-28 17:11:07
++++ b/internal/yamabiko/control.go	2026-12-28 20:16:34
+@@ -740,8 +740,10 @@
+ 					n := job.n
+ 					// Under TCP headers too it is asked over UDP, which a server commonly takes
+ 					// beside: a check is not to load a driver. One that does not answer so may
+-					// be there all the same.
+-					if n.Transport != yamabikoTransportUDP && n.Look != "" {
++					// be there all the same. TsuXray local patch: faketcp-auto is UDP first,
++					// so look=quic nodes (our default links) can be probed over UDP too.
++					if n.Transport != yamabikoTransportUDP && n.Look != "" &&
++						!(n.Transport == yamabikoTransportFakeTCPAuto && n.Look == "quic") {
+ 						continue
+ 					}
+ 					password := n.Password
 diff -ruN a/internal/yamabiko/lanes.go b/internal/yamabiko/lanes.go
 --- a/internal/yamabiko/lanes.go	2026-12-28 17:11:07
 +++ b/internal/yamabiko/lanes.go	2026-12-28 19:45:29
