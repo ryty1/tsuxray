@@ -3,9 +3,14 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.5` → `TsuXray-0.4.5-build74.ipa`。
+下载：Releases 里的 `ios-v0.4.5` → `TsuXray-0.4.5-build75.ipa`。
 
-当前版本 **0.4.5 / build 74**，隧道核心跟上上游 **yamabiko/tsubasa 313.34**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+当前版本 **0.4.5 / build 75**，隧道核心跟上上游 **yamabiko/tsubasa 313.34**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+
+## 0.4.5 / build 75（节点链接去掉默认 ip=）
+
+- 隧道网段固定默认 `10.9.0.0/24`（客户端默认 `tun-addr 10.9.0.2/24`，对应服务端 `-tun-addr 10.9.0.1/24`）：导入/导出/核心 URI 不再为每个节点写默认 `ip=10.9.0.0/24`，旧节点里存的默认值导出时也忽略；只有自定义网段才保留 `ip=`。
+- 服务端一键脚本 `show_link` 同步不再输出 `ip=10.9.0.0/24`；macOS 面板解析旧链接兼容 `x-transport=auto` 并把默认 `ip` 固化为 `10.9.0.0/24`。
 
 ## 0.4.5 / build 74（313.34）
 

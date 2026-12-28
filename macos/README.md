@@ -1,4 +1,4 @@
-# Yamabiko macOS（313.34-split14 / build 14）
+# Yamabiko macOS（313.34-split15 / build 15）
 
 Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.34 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
 源码在本目录，发布包为 `Yamabiko-313.34-macOS-arm64.dmg`。
@@ -23,7 +23,7 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.34 核心（a
   313.34 `/config/fields` 对齐，写出的 TOML 通过 `yamabiko -check`）。
 - Swift 外壳通过面板 `/api/status` 读取状态（兼容嵌套 `stats` 与 offline），停止核心走面板
   `/api/quit` → unix `/quit`。
-- 节点/链接：支持 `look=quic` 无 `sni`（自动选站）；面板添加/订阅/切换/规则/模式/默认 v12
+- 节点/链接：隧道网段固定默认 `10.9.0.0/24`（客户端 `tun-addr 10.9.0.2/24`），节点链接不再逐个写 `ip=`（自定义网段才保留）；解析旧链接兼容 `x-transport=auto` 并映射为 `faketcp-auto`；支持 `look=quic` 无 `sni`（自动选站）；面板添加/订阅/切换/规则/模式/默认 v12
   分组恢复（含王者荣耀国际服、苹果服务默认直连、保留现有策略组选择与自定义规则）。
 - 本地代理（SOCKS）模式：313.33/313.34 上游不支持 `nodes` 用于 socks-listen；Swift 外壳会取当前节点
   生成等价的单出口 `yamabiko-socks.toml`（保留密码/transport/look/obfs，策略组规则映射为
@@ -65,6 +65,6 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 版本
 
-- 应用版本：`313.34-split14`，build `14`
+- 应用版本：`313.34-split15`，build `15`
 - 核心：`yamabiko 313.34 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.34 修复自定义路由/直连路由，突发丢包 CPU 更低）
-- 面板：`yamabiko-panel 313.34-split14`
+- 面板：`yamabiko-panel 313.34-split15`

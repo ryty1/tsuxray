@@ -1,4 +1,4 @@
-Yamabiko 313.34-split14（build 14）— macOS（Apple Silicon / M 系列芯片）
+Yamabiko 313.34-split15（build 15）— macOS（Apple Silicon / M 系列芯片）
 ================================================================
 
 1. 安装
@@ -22,11 +22,12 @@ Yamabiko 313.34-split14（build 14）— macOS（Apple Silicon / M 系列芯片�
    tsubasa:// 链接（或在面板「添加节点」粘贴），保存后再启动。
 
    313.34 一键脚本默认链接形如：
-   tsubasa://密码@服务器:15300?transport=faketcp-auto&look=quic&ip=10.9.0.0/24&fec=1&cc=auto&streams=1&hop=10m&hello=browser#名字
+   tsubasa://密码@服务器:15300?transport=faketcp-auto&look=quic&fec=1&cc=auto&streams=1&hop=10m&hello=browser#名字
    • look=quic 且没有 sni：客户端按密码+服务器自动从 16 个 HTTP/3 站点选站，
      域名被切断时自动换站/换端口（需服务端 313.33+、nftables 防火墙开着且
      云安全组放行备用 UDP 端口）。
    • 需要指定伪装域名时才在链接里加 &sni=你的域名（勿用 google/youtube/facebook）。
+   • 隧道网段固定默认 10.9.0.0/24（客户端 tun-addr 10.9.0.2/24，与服务端 -tun-addr 10.9.0.1/24 对应），节点链接不再逐个写 ip=；自定义网段仍可写 ip=。
    • let-in 默认 false（普通客户端不需要改）。
 
 4. 使用（原生图形界面）
@@ -71,7 +72,7 @@ Yamabiko 313.34-split14（build 14）— macOS（Apple Silicon / M 系列芯片�
    • yamabiko 核心 313.34（darwin/arm64，官方
      github.com/AFK-in-RL/yamabiko v313.34 + 本地 socks 分流转发补丁，
      源码见 core-patch/）；
-   • 本地面板 yamabiko-panel 313.34-split14（Go 源码在 panel/，
+   • 本地面板 yamabiko-panel 313.34-split15（Go 源码在 panel/，
      内嵌 dashboard 页面与 v12 分组规则回退，适配 unix 控制接口）。
 
    项目主页：https://github.com/AFK-in-RL/yamabiko

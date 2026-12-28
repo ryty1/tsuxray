@@ -890,9 +890,12 @@ enum LinkCodec {
             // 官方 313.34 -link 在 look-name 留空时就不带 sni。
             node.sni = q["sni"] ?? q["look-name"] ?? ""
             node.via = q["via"] ?? ""
-            // 310.34 的 ip=：服务端给这个客户端绑定的隧道内地址（形如 10.9.0.5/24）。
-            // 存 params 不加新字段，免得旧版存下的节点 JSON 解不出来整表清空。
-            if let ip = q["ip"], !ip.isEmpty { node.params["ip"] = ip }
+            // 310.34 的 ip=：服务端隧道网段（默认 10.9.0.0/24，客户端默认 10.9.0.2/24）。
+            // 默认网段不再存进节点/链接，只有自定义网段才保留；旧节点里存过的默认值
+            // 由 customNodeIP 在导出时忽略。存 params 不加新字段，免得旧 JSON 解不出来。
+            if let ip = q["ip"], !ip.isEmpty, ip != Node.defaultTunIP, ip != Node.defaultTunHostIP {
+                node.params["ip"] = ip
+            }
             if let also = q["also"], !also.isEmpty { node.params["also"] = also }
             // 313: hello=browser 表示服务端已是 313（浏览器式 hello 双钥匙），
             // 存 params 透传给核心 URI，免得客户端还要多发一轮去试。
@@ -997,6 +1000,18 @@ enum LinkCodec {
 }
 
 extension Node {
+    /// 默认隧道网段与客户端默认地址（与一键脚本 -tun-addr 10.9.0.1/24 对应）。
+    static let defaultTunIP = "10.9.0.0/24"
+    static let defaultTunHostIP = "10.9.0.2/24"
+
+    /// 节点链接/核心 URI 里要写的自定义 ip=；默认 10.9.0.0/24（或 10.9.0.2/24）不写，
+    /// 由客户端/核心默认值承接，避免每个节点重复带同一个字段。
+    var customNodeIP: String? {
+        guard let ip = params["ip"]?.trimmingCharacters(in: .whitespaces), !ip.isEmpty else { return nil }
+        if ip == Node.defaultTunIP || ip == Node.defaultTunHostIP { return nil }
+        return ip
+    }
+
     /// 给 yamabiko 多节点配置用的 URI（nodes = ["tsubasa://…"]）。核心的 URI
     /// 解析器只认 password / transport / obfs / sni / look / hello / via 和 #名字，
     /// 别的参数它不认，所以不能直接复用 link。313.34 的 look=quic 可以不带 sni。
@@ -1024,7 +1039,7 @@ extension Node {
             let value = via.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? via
             query.append("via=\(value)")
         }
-        if let ip = params["ip"], !ip.isEmpty {
+        if let ip = customNodeIP {
             query.append("ip=\(ip.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ip)")
         }
         if let also = params["also"], !also.isEmpty {
@@ -1042,7 +1057,7 @@ extension Node {
         switch type {
         case "tsubasa":
             let credential = password.addingPercentEncoding(withAllowedCharacters: .urlUserAllowed) ?? password
-            // 分享链接字段对齐 313.34 官方 -link：transport=faketcp-auto / look=quic [+ 可选 sni] 或 obfs=tls / ip / fec / cc / streams / hop / hello。
+            // 分享链接字段对齐 313.34 官方 -link：transport=faketcp-auto / look=quic [+ 可选 sni] 或 obfs=tls / fec / cc / streams / hop / hello；默认隧道网段 10.9.0.0/24 不再写进节点，只有自定义 ip 才带 ip=。
             // paths 是本机客户端参数，不进分享链接（核心 URI 里照样带，见 tsubasaCoreURI）。
             let shareTransport = transport == "auto" ? "faketcp-auto" : (transport == "tcp" ? "faketcp" : transport)
             var out = "tsubasa://\(credential)@\(endpoint)?transport=\(shareTransport)"
@@ -1050,7 +1065,7 @@ extension Node {
                 out += "&look=\(look)"
             } else if obfs { out += "&obfs=tls" }
             if !effectiveSNI.isEmpty { out += "&sni=\(effectiveSNI.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? effectiveSNI)" }
-            if let ip = params["ip"], !ip.isEmpty { out += "&ip=\(ip.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ip)" }
+            if let ip = customNodeIP { out += "&ip=\(ip.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ip)" }
             out += "&fec=\(fec ? 1 : 0)&cc=\(ccMode == "auto" ? "auto" : (cc ? "1" : "0"))&streams=\(streams ? 1 : 0)"
             if !hop.isEmpty { out += "&hop=\(hop)" }
             if helloBrowser { out += "&hello=browser" }

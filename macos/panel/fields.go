@@ -122,6 +122,14 @@ type uiIncoming struct {
 	RouteMode string `json:"route_mode"`
 }
 
+func defaultTunIP(ip string) string {
+	ip = strings.TrimSpace(ip)
+	if ip == "" || ip == "10.9.0.2/24" {
+		return "10.9.0.0/24"
+	}
+	return ip
+}
+
 func parseTsubasaLink(raw string) (nodeSpec, bool) {
 	u, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil || u.Scheme != "tsubasa" || u.Host == "" {
@@ -134,10 +142,14 @@ func parseTsubasaLink(raw string) (nodeSpec, bool) {
 	}
 	tr := strings.ToLower(q.Get("transport"))
 	if tr == "" {
+		// 旧版导出/安卓版用 x-transport=auto；313 官方只认 transport。
+		tr = strings.ToLower(q.Get("x-transport"))
+	}
+	if tr == "" || tr == "tcp" {
 		tr = "udp"
 	}
-	if tr == "tcp" {
-		tr = "udp"
+	if tr == "auto" {
+		tr = "faketcp-auto"
 	}
 	look := strings.ToLower(q.Get("look"))
 	if tr == "udp" && look == "tls" {
@@ -153,7 +165,9 @@ func parseTsubasaLink(raw string) (nodeSpec, bool) {
 		Hello:     strings.ToLower(q.Get("hello")),
 		Also:      q.Get("also"),
 		Via:       q.Get("via"),
-		IP:        q.Get("ip"),
+		// 默认隧道网段固定 10.9.0.0/24（客户端默认 tun-addr 10.9.0.2/24），
+		// 链接里不再逐个节点写 ip=；自定义 ip 才覆盖。
+		IP: defaultTunIP(q.Get("ip")),
 	}, true
 }
 

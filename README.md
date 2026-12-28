@@ -4,7 +4,7 @@
 
 ## iOS 客户端
 
-  源码见 [`ios/`](ios/) 目录，说明见 [`docs/ios.md`](docs/ios.md)。发布包为 `TsuXray-0.4.5-build74.ipa`。
+  源码见 [`ios/`](ios/) 目录，说明见 [`docs/ios.md`](docs/ios.md)。发布包为 `TsuXray-0.4.5-build75.ipa`。
 
 ## macOS 客户端（Yamabiko）
 
@@ -35,7 +35,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 多端口：监听 `FIRST-LAST` 端口段（最多 64 个，核心原生支持）
 - 多 VPS Mesh 组网（菜单 11 / `mesh` 子命令）：创建网络、邀请码加入、成员查看、共享端口/出口、`-out` 指定客户端出口；用法见 `server/README.md`
 - look quic 伪装默认开启：`look-name/sni` 可留空，客户端自动从 16 个 HTTP/3 站点选站；也可自定义域名
-- 节点链接：与官方 313.33+ `tsubasa-tun -link` 对齐（`transport=faketcp-auto&look=quic` [+可选 `sni`] 或 `obfs=tls` + `ip/fec/cc/streams/hop/hello=browser`），兼容 Yamabiko / TsuXray 导入
+- 节点链接：与官方 313.33+ `tsubasa-tun -link` 对齐（`transport=faketcp-auto&look=quic` [+可选 `sni`] 或 `obfs=tls` + `fec/cc/streams/hop/hello=browser`），兼容 Yamabiko / TsuXray 导入；隧道网段固定默认 `10.9.0.0/24`（客户端 `10.9.0.2/24`），不在每个节点里写 `ip=`
 - systemd（Debian/Ubuntu/CentOS 等）+ Alpine OpenRC 双支持
 - 配置存 `/etc/tsubasa-onekey/config.env`（600 权限，含密码勿外泄）
 

@@ -1,4 +1,4 @@
-# yamabiko.example.toml — macOS 示例配置（核心 313.34 / 面板 313.34-split14）
+# yamabiko.example.toml — macOS 示例配置（核心 313.34 / 面板 313.34-split15）
 # 首次使用：把 nodes 里的示例链接换成你自己的 tsubasa:// 节点（服务端一键脚本会输出），
 # 保存后启动核心。也可在应用面板「添加节点」里粘贴链接。
 #
@@ -9,7 +9,7 @@
 #     TCP 仅提供只读状态；本地面板自动通过 unix socket 控制核心。
 #   • let-in：允许服务端侧发起的连接进入（默认 false；普通客户端保持 false 即可）。
 
-nodes = ["tsubasa://your-password@main.example:15300?transport=faketcp-auto&look=quic&ip=10.9.0.0/24&fec=1&cc=auto&streams=1&hop=10m&hello=browser#main"]
+nodes = ["tsubasa://your-password@main.example:15300?transport=faketcp-auto&look=quic&fec=1&cc=auto&streams=1&hop=10m&hello=browser#main"]
 active = "main"
 
 # TUN 模式（需要管理员密码）

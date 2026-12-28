@@ -29,10 +29,12 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
   无需在服务端固定域名；脚本新装默认留空、链接不写 `sni=`。也可填自定义 HTTP/3 域名，
   但不要用 `www.google.com` / `www.youtube.com` / `www.facebook.com`（部分网络会拦；
   旧配置命中黑名单会在更新/保存时自动迁移为留空/自动选站）
-- 节点链接字段与 313.33 官方 `tsubasa-tun -link` 一致：
+- 节点链接字段与 313.34 官方 `tsubasa-tun -link` 一致：
   `transport=faketcp-auto`（UDP 优先/faketcp 回退）+ `look=quic`（+ 可选 `sni`；或 `obfs=tls`）
-  + `ip=10.9.0.0/24` + `fec/cc/streams/hop` + `hello=browser`（表示服务端为 313 新版）；
-  `paths` 由客户端全局设置控制，不进链接、脚本不再提问
+  + `fec/cc/streams/hop` + `hello=browser`（表示服务端为 313 新版）；
+  `paths` 由客户端全局设置控制，不进链接、脚本不再提问。
+  隧道网段固定默认 `10.9.0.0/24`（客户端默认 `tun-addr 10.9.0.2/24`，与服务端
+  `-tun-addr 10.9.0.1/24` 对应），不再在每个节点链接里写 `ip=`；只有自定义网段时才需手动加 `ip=`
 - 313.33 QUIC look 自动换站/换端口：域名被网络切断时，客户端 1~3 秒内换到服务器另一个
   端口 + 另一个站点恢复（不再等约三分钟）。服务端需要 Linux + root/CAP_NET_ADMIN + `nft`
   且 `-firewall` 开着（脚本沿核心默认开启，会建 `tsubasa_PORT` 表并把本机空闲端口导到服务，

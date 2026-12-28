@@ -259,9 +259,11 @@ rollback_and_fail(){
 public_ip(){ curl -fsS4 --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}'; }
 show_link(){
   load_conf; local ip link; ip=$(public_ip)
-  # 字段与 313.33 官方 -link 一致：transport=faketcp-auto/look/sni（或 obfs）/ip/fec/cc/streams/hop/hello。
-  # 313.33 起 sni 可省略：留空表示客户端自动选 16 个 HTTP/3 站点。
-  # ip=10.9.0.0/24 与 -tun-addr 10.9.0.1/24 + -multi 对应：客户端在网段里自选内网地址。
+  # 字段与 313.34 官方 -link 一致：transport=faketcp-auto/look/sni（或 obfs）/fec/cc/streams/hop/hello。
+  # 313.33+ 起 sni 可省略：留空表示客户端自动选 16 个 HTTP/3 站点。
+  # 隧道网段固定默认 10.9.0.0/24（客户端默认 tun-addr 10.9.0.2/24，与服务端
+  # -tun-addr 10.9.0.1/24 + -multi 对应），不再在每个节点链接里写 ip=；
+  # 只有自定义 -tun-addr 网段时才需要手动加 ip=。
   # paths 不进链接（客户端全局设置）；hello=browser 表示服务端为 313 新版。
   link="tsubasa://$PASSWORD@$ip:$PORT?transport=faketcp-auto"
   if [ -n "$LOOK" ]; then
@@ -270,9 +272,9 @@ show_link(){
   else
     link="$link&obfs=tls"
   fi
-  link="$link&ip=10.9.0.0/24&fec=1&cc=$CC&streams=1&hop=10m&hello=browser#$NAME"
+  link="$link&fec=1&cc=$CC&streams=1&hop=10m&hello=browser#$NAME"
   echo "节点链接: $link"
-  echo "注: transport=faketcp-auto = UDP优先/faketcp回退；look=quic 且无 sni 时客户端自动从 16 个 HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需服务端 313.33+、Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 表示服务端 313；paths 在客户端设置里调，不进链接。"
+  echo "注: transport=faketcp-auto = UDP优先/faketcp回退；look=quic 且无 sni 时客户端自动从 16 个 HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需服务端 313.33+、Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 表示服务端 313；paths 在客户端设置里调，不进链接；隧道网段固定默认 10.9.0.0/24（客户端 10.9.0.2/24），节点链接不再写 ip=，自定义网段可自行加 ip=。"
 }
 ask(){ local prompt=$1 def=$2 ans; if [ -n "$def" ]; then read -r -p "$prompt [$def]: " ans; else read -r -p "$prompt (留空=自动): " ans; fi; echo "${ans:-$def}"; }
 is_installed(){ [ -x "$BIN" ] && [ -f "$CONF" ]; }

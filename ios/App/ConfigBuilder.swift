@@ -216,8 +216,10 @@ enum ConfigBuilder {
         if !activeNode.password.isEmpty {
             out += "password = \"\(tomlEscape(activeNode.password))\"\n"
         }
+        // 节点链接不再写默认 ip=10.9.0.0/24；默认网段由 tunnelAddressLine 固定成
+        // 10.9.0.2/24（与一键脚本 -tun-addr 10.9.0.1/24 对应），自定义 ip 仍优先。
         out += tunnelAddressLine(ipv6Tunnel: settings.ipv6Mode == 3,
-                                 nodeIP: activeNode.params["ip"] ?? "")
+                                 nodeIP: activeNode.customNodeIP ?? "")
         // 310.34 新键 mode：显式写 adapter，免得 socks-listen 之类残留键把
         // 适配器模式误判成代理模式（核心：mode=adapter 时 socks-listen 不生效）。
         out += "mode = \"adapter\"\n"
