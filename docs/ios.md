@@ -3,10 +3,16 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.3` → `TsuXray-0.4.3-build70.ipa`。
+下载：Releases 里的 `ios-v0.4.3` → `TsuXray-0.4.3-build71.ipa`。
 
-当前版本 **0.4.3 / build 70**，隧道核心跟上上游 **yamabiko/tsubasa 313.05**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+当前版本 **0.4.3 / build 71**，隧道核心跟上上游 **yamabiko/tsubasa 313.05**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
 （`github.com/xtls/libxray` `v1.261222.0`）。
+
+## 0.4.3 / build 71（在线规则 v12：王者荣耀国际服）
+
+- 新增在线分组「王者荣耀国际服」（`honor-of-kings`）：11 条域名 + 2 条 `IP-CIDR,no-resolve` + `GEOIP,CN,DIRECT`，排在 全球直连 之前；分组页可选节点或直连。旧设置升级自动补 provider 与 `RULE-SET` 行。
+- 在线 classical 规则支持行内策略（`DIRECT`/`PROXY`/`REJECT`）覆盖分组策略；`GEOIP,CN,DIRECT` 靠此保持非 HoK 的国内 IP 直连（tsubasa 核心忽略 GEOIP，仍由 `domestic=cn` 兜底）。
+- 不加 `GEOIP,SG/HK`：内置 Xray `geoip.dat` 只有 CN/PRIVATE/分类共 22 项，没有 SG/HK 等国家数据，写了会让 Xray 加载规则失败；逐国家 GEOIP 也会误伤该地区全部流量。规则详情见 `rules/README.md`。
 
 ## 0.4.3 / build 70（313.05）
 
