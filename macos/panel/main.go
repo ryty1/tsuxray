@@ -249,9 +249,52 @@ func emptyRaw() rawFields {
 	}
 }
 
+// runningSocks reports whether the core now running is the generated local
+// proxy (socks) config rather than the main TUN config. Both share one unix
+// control socket, so the running config text is what tells them apart.
+func (p *panel) runningSocks() bool {
+	res, err := p.call(http.MethodGet, "/config", nil, "", 2*time.Second)
+	if err != nil || res.code != http.StatusOK {
+		return false
+	}
+	return bytes.HasPrefix(bytes.TrimSpace(res.body), []byte("# yamabiko-socks.toml"))
+}
+
+func rawExitNames(raw rawFields) []string {
+	names := []string{}
+	if len(raw.Nodes) > 0 {
+		for _, n := range specsFromNodes(raw.Nodes) {
+			names = append(names, n.Name)
+		}
+		return names
+	}
+	for _, e := range raw.Exits {
+		name := strings.TrimSpace(strings.SplitN(e, "=", 2)[0])
+		if name != "" {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
 // loadRaw reads the config through the core when it is up, else parses the
-// file directly. online says which one was used.
+// file directly. online says which one was used. In local-proxy (socks) mode
+// the UI always edits the main config, never the generated socks config.
 func (p *panel) loadRaw() (rawFields, bool, error) {
+	if p.runningSocks() {
+		b, rerr := os.ReadFile(p.cfgPath)
+		if rerr != nil {
+			if os.IsNotExist(rerr) {
+				return emptyRaw(), false, nil
+			}
+			return rawFields{}, false, rerr
+		}
+		raw, perr := fieldsFromTOML(b)
+		if perr != nil {
+			return rawFields{}, false, fmt.Errorf("解析配置文件失败：%w", perr)
+		}
+		return raw, false, nil
+	}
 	res, err := p.call(http.MethodGet, "/config/fields", nil, "", 5*time.Second)
 	if err == nil {
 		if res.code != http.StatusOK {
@@ -310,6 +353,9 @@ func (p *panel) saveRaw(raw rawFields, wasOnline bool) (offline bool, msg string
 	text := composeTOML(raw, raw.Password)
 	if err := writeFileAtomic(p.cfgPath, []byte(text), 0o600); err != nil {
 		return true, "", err
+	}
+	if p.runningSocks() {
+		return true, "设置已保存到主配置；本地代理模式请重启核心后生效。", nil
 	}
 	return true, "设置已保存（核心未运行，已离线保存到配置文件，启动/重启 Yamabiko 后生效）。", nil
 }
@@ -748,20 +794,8 @@ func (p *panel) offlineStatus() map[string]any {
 	raw, _, err := p.loadRaw()
 	names := []string{}
 	if err == nil {
-		if len(raw.Nodes) > 0 {
-			for _, n := range specsFromNodes(raw.Nodes) {
-				names = append(names, n.Name)
-			}
-		} else {
-			for _, e := range raw.Exits {
-				name := strings.TrimSpace(strings.SplitN(e, "=", 2)[0])
-				if name != "" {
-					names = append(names, name)
-				}
-			}
-		}
-		active := raw.Active
-		return map[string]any{"active": active, "exits": names, "offline": true, "stats": map[string]any{}}
+		names = rawExitNames(raw)
+		return map[string]any{"active": raw.Active, "exits": names, "offline": true, "stats": map[string]any{}}
 	}
 	return map[string]any{"active": "", "exits": names, "offline": true, "stats": map[string]any{}}
 }
@@ -771,6 +805,24 @@ func (p *panel) switchTo(name, lane string) (actionResult, int) {
 	lane = strings.ToLower(strings.TrimSpace(lane))
 	if name == "" {
 		return actionResult{OK: false, Message: "请选择要切换的节点/出口。"}, http.StatusBadRequest
+	}
+	if p.runningSocks() {
+		if lane != "" {
+			return actionResult{OK: true, Message: "策略组已保存；本地代理模式仅使用当前节点，策略组分流需使用 TUN 模式。"}, http.StatusOK
+		}
+		p.mu.Lock()
+		raw, _, lerr := p.loadRaw()
+		if lerr != nil {
+			p.mu.Unlock()
+			return actionResult{OK: false, Message: "读取主配置失败：" + lerr.Error()}, http.StatusBadGateway
+		}
+		raw.Active = name
+		_, _, serr := p.saveRaw(raw, false)
+		p.mu.Unlock()
+		if serr != nil {
+			return actionResult{OK: false, Message: "保存失败：" + serr.Error()}, http.StatusBadGateway
+		}
+		return actionResult{OK: true, Pending: true, Message: fmt.Sprintf("已选择 %s 作为本地代理节点；重启核心后生效。", name)}, http.StatusOK
 	}
 	path := "/switch?exit=" + url.QueryEscape(name)
 	if lane != "" {
@@ -886,19 +938,21 @@ func (p *panel) setSubscription(urlStr string) (actionResult, int) {
 	if urlStr != "" {
 		path = "/subscription?url=" + url.QueryEscape(urlStr)
 	}
-	res, err := p.call(http.MethodPost, path, nil, "", 35*time.Second)
-	if err == nil {
-		if res.code != http.StatusOK {
-			return actionResult{OK: false, Message: "更新订阅失败：" + friendlyErr(ctlErr(res))}, http.StatusBadGateway
+	if !p.runningSocks() {
+		res, err := p.call(http.MethodPost, path, nil, "", 35*time.Second)
+		if err == nil {
+			if res.code != http.StatusOK {
+				return actionResult{OK: false, Message: "更新订阅失败：" + friendlyErr(ctlErr(res))}, http.StatusBadGateway
+			}
+			note := ctlErr(res)
+			msg := "订阅已更新。"
+			if m := regexp.MustCompile(`(\d+) nodes from the subscription, (\d+) in all`).FindStringSubmatch(note); m != nil {
+				msg = fmt.Sprintf("订阅已更新：来自订阅的 %s 个节点，当前共 %s 个节点。", m[1], m[2])
+			}
+			return actionResult{OK: true, Message: msg}, http.StatusOK
 		}
-		note := ctlErr(res)
-		msg := "订阅已更新。"
-		if m := regexp.MustCompile(`(\d+) nodes from the subscription, (\d+) in all`).FindStringSubmatch(note); m != nil {
-			msg = fmt.Sprintf("订阅已更新：来自订阅的 %s 个节点，当前共 %s 个节点。", m[1], m[2])
-		}
-		return actionResult{OK: true, Message: msg}, http.StatusOK
 	}
-	// Offline: save the URL and fetch the subscription ourselves.
+	// Offline or local-proxy mode: save the URL and fetch the subscription ourselves.
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	raw, _, lerr := p.loadRaw()
@@ -1000,19 +1054,37 @@ func (p *panel) routes() http.Handler {
 	}))
 	mux.HandleFunc("/api/status", p.guard(func(w http.ResponseWriter, r *http.Request) {
 		res, err := p.call(http.MethodGet, "/status", nil, "", 3*time.Second)
-		if err != nil {
+		if err != nil || res.code != http.StatusOK {
 			writeJSON(w, http.StatusOK, p.offlineStatus())
 			return
 		}
-		if res.code != http.StatusOK {
-			writeJSON(w, http.StatusOK, p.offlineStatus())
-			return
+		if p.runningSocks() {
+			// Show every configured node from the main config, with the active
+			// one from the main config, not the single generated socks exit.
+			var m map[string]any
+			if json.Unmarshal(res.body, &m) == nil {
+				if raw, _, lerr := p.loadRaw(); lerr == nil {
+					if names := rawExitNames(raw); len(names) > 0 {
+						m["exits"] = names
+					}
+					if raw.Active != "" {
+						m["active"] = raw.Active
+					}
+				}
+				writeJSON(w, http.StatusOK, m)
+				return
+			}
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write(res.body)
 	}))
 	mux.HandleFunc("/api/nodes", p.guard(func(w http.ResponseWriter, r *http.Request) {
+		if p.runningSocks() {
+			// Probing belongs to the TUN core; the socks config has only one exit.
+			writeJSON(w, http.StatusOK, []any{})
+			return
+		}
 		if !p.proxyGET(w, "/nodes", 25*time.Second) {
 			// core down: an empty list keeps the offline UI working
 		}
@@ -1217,8 +1289,8 @@ func (p *panel) routes() http.Handler {
 	mux.HandleFunc("/api/subscription", p.guard(func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
-			if !p.proxyGET(w, "/subscription", 10*time.Second) {
-				// offline: report what the config remembers
+			if p.runningSocks() || !p.proxyGET(w, "/subscription", 10*time.Second) {
+				// offline / local proxy: report what the main config remembers
 				raw, _, _ := p.loadRaw()
 				writeJSON(w, http.StatusOK, map[string]any{"url": raw.SubURL, "updated": raw.SubUpdated, "nodes": len(raw.SubNodes)})
 			}
@@ -1254,12 +1326,14 @@ func (p *panel) routes() http.Handler {
 	mux.HandleFunc("/api/config", p.guard(func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
-			res, err := p.call(http.MethodGet, "/config", nil, "", 10*time.Second)
-			if err == nil && res.code == http.StatusOK {
-				w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-				w.Header().Set("Cache-Control", "no-store")
-				_, _ = w.Write(res.body)
-				return
+			if !p.runningSocks() {
+				res, err := p.call(http.MethodGet, "/config", nil, "", 10*time.Second)
+				if err == nil && res.code == http.StatusOK {
+					w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+					w.Header().Set("Cache-Control", "no-store")
+					_, _ = w.Write(res.body)
+					return
+				}
 			}
 			b, rerr := os.ReadFile(p.cfgPath)
 			if rerr != nil {
@@ -1279,14 +1353,16 @@ func (p *panel) routes() http.Handler {
 				writeJSON(w, http.StatusRequestEntityTooLarge, actionResult{OK: false, Message: "配置超过 1 MB 上限。"})
 				return
 			}
-			res, cerr := p.call(http.MethodPost, "/config", b, "text/plain; charset=utf-8", 10*time.Second)
-			if cerr == nil {
-				if res.code != http.StatusOK {
-					writeJSON(w, http.StatusBadGateway, actionResult{OK: false, Message: "保存失败：" + friendlyErr(ctlErr(res))})
+			if !p.runningSocks() {
+				res, cerr := p.call(http.MethodPost, "/config", b, "text/plain; charset=utf-8", 10*time.Second)
+				if cerr == nil {
+					if res.code != http.StatusOK {
+						writeJSON(w, http.StatusBadGateway, actionResult{OK: false, Message: "保存失败：" + friendlyErr(ctlErr(res))})
+						return
+					}
+					writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "配置已保存并生效。"})
 					return
 				}
-				writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "配置已保存并生效。"})
-				return
 			}
 			// offline: parse check, then write
 			if _, perr := fieldsFromTOML(b); perr != nil {
@@ -1297,7 +1373,11 @@ func (p *panel) routes() http.Handler {
 				writeJSON(w, http.StatusInternalServerError, actionResult{OK: false, Message: "保存失败：" + werr.Error()})
 				return
 			}
-			writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "配置已保存（核心未运行，启动/重启 Yamabiko 后生效）。"})
+			if p.runningSocks() {
+				writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "配置已保存到主配置；本地代理模式请重启核心后生效。"})
+			} else {
+				writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "配置已保存（核心未运行，启动/重启 Yamabiko 后生效）。"})
+			}
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
