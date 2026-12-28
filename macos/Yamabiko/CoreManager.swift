@@ -286,6 +286,11 @@ private func socksConfigText(_ text: String) -> String {
                 let key = t.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: true)
                     .first.map { $0.trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
                 if key == "default-lane" { continue }
+                if key == "ipv6" {
+                    // socks mode has no adapter/tun-addr: "tunnel" would need an IPv6 tun-addr.
+                    out.append("ipv6 = \"block\"")
+                    continue
+                }
                 if key == "rules" {
                     out.append(mapRulesLine(line, laneMap: laneMap))
                     continue
