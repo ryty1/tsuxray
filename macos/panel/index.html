@@ -82,7 +82,7 @@
           </div>
           <div class="proxy-grid" id="proxyGrid"></div>
         </div>
-        <p class="footnote">点击卡片切换当前节点/出口。未启动时也可以添加节点或更新订阅，点卡片即设为起始节点；运行中切换已有出口立即生效，新添加的节点需重启后生效。</p>
+        <p class="footnote">点击卡片切换当前节点/出口。未启动时也可以添加节点或更新订阅，点卡片即设为起始节点；TUN 模式运行中切换已有出口立即生效，本地代理模式保存到主配置、重启核心后生效；新添加的节点需重启后生效。</p>
       </section>
 
       <section class="page" id="page-profiles">
@@ -147,7 +147,7 @@
             <button class="btn sm" id="btnLaneAdd">添加策略组</button>
           </div>
           <div id="lanesList"><div class="empty">加载中…</div></div>
-          <p class="hint">内置远程分组与 TsuXray IPA 同步（全球拦截/应用净化/王者荣耀国际服/全球直连/微软服务/苹果服务/电报信息/OpenAI/Antigravity/油管视频/奈飞视频/TikTok/国外媒体；苹果服务默认直连，未命中走首页节点）。启动时自动拉取远程规则并缓存，拉取失败用内置 v12；各组现有选择、自定义策略组与自定义规则保留（自定义规则排在内置规则之后）。也可点「更新远程规则」立即更新。组内换节点立即生效；换到直连/拒绝/跟随首页、新建/删除策略组与规则修改需要重启 Yamabiko 后生效。</p>
+          <p class="hint">内置远程分组（全球拦截/应用净化/王者荣耀国际服/全球直连/微软服务/苹果服务/电报信息/OpenAI/Antigravity/油管视频/奈飞视频/TikTok/国外媒体；苹果服务默认直连，未命中走首页节点；iOS IPA v13 起已去掉 Antigravity，macOS 面板保留）。启动时自动拉取远程规则并缓存，拉取失败用内置 v12；各组现有选择、自定义策略组与自定义规则保留（自定义规则排在内置规则之后）。也可点「更新远程规则」立即更新。TUN 模式组内换节点立即生效，换到直连/拒绝/跟随首页、新建/删除策略组与规则修改需重启；本地代理模式切换节点/策略组后均需重启核心生效。</p>
           <div id="laneMsg" class="result hidden"></div>
         </div>
         <div class="card">
@@ -215,7 +215,7 @@
             </div>
           </div>
           <div id="setMsg" class="result hidden"></div>
-          <p class="hint">保存时由核心校验并按字段格式重写配置文件（注释会被移除，想保留注释请用下方原始配置）；除出口切换外，其余修改需要重启 Yamabiko 后生效。</p>
+          <p class="hint">保存时由核心校验并按字段格式重写配置文件（注释会被移除，想保留注释请用下方原始配置）；TUN 模式除出口切换外其余修改需重启，本地代理模式所有设置/节点/策略组修改都需重启核心后生效。</p>
         </div>
         <div class="card">
           <div class="card-head">
@@ -371,14 +371,15 @@ function updatePathTraffic(s) {
   const st = (s && s.stats) || {};
   const totalBytes = Number(st.bytes_up || 0) + Number(st.bytes_down || 0);
   const idOf = (p, pi) => String(p.id != null ? p.id : pi);
+  const chosen = (x) => x && (x.selected === true || (x.selected === undefined && x.active === true));
   const bytes = {}, shares = {};
   let sumW = 0;
   ps.forEach((p, pi) => {
-    if (!p || !p.active) return;
+    if (!chosen(p)) return;
     sumW += Number(p.sent || 0) + Number(p.received || 0);
   });
   ps.forEach((p, pi) => {
-    if (!p || !p.active) return;
+    if (!chosen(p)) return;
     const id = idOf(p, pi), w = Number(p.sent || 0) + Number(p.received || 0);
     const share = sumW > 0 ? w / sumW : 0;
     shares[id] = share * 100;
@@ -445,7 +446,7 @@ async function drawConn() {
   if (state.pathsKey !== key) {
     state.pathsKey = key;
     const rowsHtml = shown.map((o) => '<div class="path-row"><span>轨道 ' + (o.k + 1) + '</span><span class="path-bar"><i></i></span><span class="path-rtt">—</span><span class="path-loss"></span></div>').join('');
-    $('pathsBox').innerHTML = '<div class="paths-head"><h3>多路径</h3><div class="paths-count">' + active + '/' + total + ' 条活跃</div></div><div class="paths-note">绿条 = 累计流量占比 · 悬停查看累计流量</div>' + (rowsHtml || '<div class="empty">暂无活跃路径</div>');
+    $('pathsBox').innerHTML = '<div class="paths-head"><h3>多路径</h3><div class="paths-count">' + active + '/' + total + ' 条活跃</div></div><div class="paths-note">绿条 = 活跃轨道间累计流量占比（按收发包量估算）· 悬停查看累计流量</div>' + (rowsHtml || '<div class="empty">暂无活跃路径</div>');
   }
   const rows = $('pathsBox').querySelectorAll('.path-row');
   shown.forEach((o, k) => {

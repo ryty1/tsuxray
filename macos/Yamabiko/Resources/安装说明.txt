@@ -1,4 +1,4 @@
-Yamabiko 313.34-split19（build 19）— macOS（Apple Silicon / M 系列芯片）
+Yamabiko 313.34-split20（build 20）— macOS（Apple Silicon / M 系列芯片）
 ================================================================
 
 1. 安装
@@ -53,7 +53,8 @@ Yamabiko 313.34-split19（build 19）— macOS（Apple Silicon / M 系列芯片�
      默认模式、外观（跟随系统/浅色/深色）。
 
    注意：
-   • 313.33 配置修改多数会热生效；切换出口/策略组节点立即生效；
+   • TUN 模式配置修改多数会热生效，切换出口/策略组节点立即生效；
+     本地代理模式切换节点/策略组、修改设置/规则后均需重启核心生效；
      新增节点/订阅后如核心未运行，先启动或重启核心再使用。
    • macOS 不支持按应用路由；启动 TUN 前应用会自动调整
      [apps] enabled 与 route.rules 中的地址规则，原配置先备份为
@@ -74,7 +75,7 @@ Yamabiko 313.34-split19（build 19）— macOS（Apple Silicon / M 系列芯片�
    • yamabiko 核心 313.34（darwin/arm64，官方
      github.com/AFK-in-RL/yamabiko v313.34 + 本地 socks 分流/多节点 lanes 补丁，
      源码见 core-patch/）；
-   • 本地面板 yamabiko-panel 313.34-split19（Go 源码在 panel/，
+   • 本地面板 yamabiko-panel 313.34-split20（Go 源码在 panel/，
      内嵌 dashboard 页面与 v12 分组规则回退，适配 unix 控制接口）。
 
    项目主页：https://github.com/AFK-in-RL/yamabiko

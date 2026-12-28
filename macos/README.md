@@ -1,4 +1,4 @@
-# Yamabiko macOS（313.34-split19 / build 19）
+# Yamabiko macOS（313.34-split20 / build 20）
 
 Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.34 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
 源码在本目录，发布包为 `Yamabiko-313.34-macOS-arm64.dmg`。
@@ -38,7 +38,9 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.34 核心（a
 - 多路径显示：本地代理的 `/status` 通过 socksPool.Paths() 返回默认节点会话的 `paths`，面板首页的多路径卡片
   与 TUN 模式一致显示活跃路径数、流量占比、RTT 和丢包。`/status` 的每条路径新增 `selected`（真正被选为承载），
   面板只把 `selected` 路径算作活跃轨道并按 1..N 编号，不再把核心额外打开的备用/试探通道（最多 2*paths+2，上限 16）
-  或 3 秒内刚用过数据的路径算进去，避免出现 `9/8 条活跃`、`轨道 14`。
+  或 3 秒内刚用过数据的路径算进去，避免出现 `9/8 条活跃`、`轨道 14`。流量占比也按同一批 selected 路径归一化。
+- 面板说明文字修正：节点页/策略组/设置页的“立即生效”说明区分 TUN 与本地代理（本地代理保存后需重启核心）；
+  策略组说明不再声称与 IPA 同步 Antigravity（iOS IPA v13 起已移除，macOS 面板保留）。
 
 ## 构建 DMG
 
@@ -73,6 +75,6 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 版本
 
-- 应用版本：`313.34-split19`，build `19`
+- 应用版本：`313.34-split20`，build `20`
 - 核心：`yamabiko 313.34 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.34 修复自定义路由/直连路由，突发丢包 CPU 更低）
-- 面板：`yamabiko-panel 313.34-split19`
+- 面板：`yamabiko-panel 313.34-split20`
