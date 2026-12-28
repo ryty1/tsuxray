@@ -1,4 +1,4 @@
-# Yamabiko macOS（313.34-split15 / build 15）
+# Yamabiko macOS（313.34-split16 / build 16）
 
 Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.34 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
 源码在本目录，发布包为 `Yamabiko-313.34-macOS-arm64.dmg`。
@@ -25,12 +25,14 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.34 核心（a
   `/api/quit` → unix `/quit`。
 - 节点/链接：隧道网段固定默认 `10.9.0.0/24`（客户端 `tun-addr 10.9.0.2/24`），节点链接不再逐个写 `ip=`（自定义网段才保留）；解析旧链接兼容 `x-transport=auto` 并映射为 `faketcp-auto`；支持 `look=quic` 无 `sni`（自动选站）；面板添加/订阅/切换/规则/模式/默认 v12
   分组恢复（含王者荣耀国际服、苹果服务默认直连、保留现有策略组选择与自定义规则）。
-- 本地代理（SOCKS）模式：313.33/313.34 上游不支持 `nodes` 用于 socks-listen；Swift 外壳会取当前节点
-  生成等价的单出口 `yamabiko-socks.toml`（保留密码/transport/look/obfs，策略组规则映射为
-  proxy/direct/block，并让控制 socket 与主配置共用 `yamabiko.sock`）。多节点/策略组分流请用 TUN 模式。
-- 本地代理分流：上游 313.33/313.34 的 socks 模式忽略 `route.rules`/`route.direct`/`route.domestic`，全部走当前节点；
-  `core-patch/` 给 SOCKS5/HTTP 入口加上同一套域名/地址/直连规则判断（block 直接拒绝，direct 直连，
-  其余走隧道），TUN 模式不受影响。
+- 本地代理（SOCKS）模式：Swift 外壳生成的 `yamabiko-socks.toml` 保留主配置的 `nodes` / `active` /
+  `[lanes]` / `route.rules`（只去掉 TUN 专用键并强制 `route.ipv6=block`），控制 socket 与主配置共用
+  `yamabiko.sock`；面板在本地代理下仍读写主配置，切换节点/策略组保存后重启核心生效。
+- 本地代理分流 + 多节点 lanes（`core-patch/`）：上游 313.33/313.34 的 socks 模式忽略
+  `route.rules`/`route.direct`/`route.domestic` 且不支持 `nodes`/`[lanes]`。补丁让 SOCKS5/HTTP 入口按同一套
+  规则分流，并为默认节点和每个策略组指向的节点分别建立独立会话（各自 netstack/stream 客户端）：
+  策略组值可为节点名、`direct`（直连）、`block`/`reject`（拒绝）、`proxy`（当前默认节点）；未知节点拒绝。
+  默认节点同步启动，其余节点后台启动（未就绪的 lane 暂时拒绝，和 TUN 模式一致）；TUN 模式不受影响。
 
 ## 构建 DMG
 
@@ -65,6 +67,6 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 版本
 
-- 应用版本：`313.34-split15`，build `15`
+- 应用版本：`313.34-split16`，build `16`
 - 核心：`yamabiko 313.34 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.34 修复自定义路由/直连路由，突发丢包 CPU 更低）
-- 面板：`yamabiko-panel 313.34-split15`
+- 面板：`yamabiko-panel 313.34-split16`

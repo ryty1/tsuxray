@@ -31,7 +31,7 @@ import (
 //go:embed index.html rules/groups/*.txt
 var assets embed.FS
 
-const panelVersion = "313.34-split15"
+const panelVersion = "313.34-split16"
 
 type ctlResult struct {
 	code int
@@ -807,22 +807,29 @@ func (p *panel) switchTo(name, lane string) (actionResult, int) {
 		return actionResult{OK: false, Message: "请选择要切换的节点/出口。"}, http.StatusBadRequest
 	}
 	if p.runningSocks() {
-		if lane != "" {
-			return actionResult{OK: true, Message: "策略组已保存；本地代理模式仅使用当前节点，策略组分流需使用 TUN 模式。"}, http.StatusOK
-		}
 		p.mu.Lock()
 		raw, _, lerr := p.loadRaw()
 		if lerr != nil {
 			p.mu.Unlock()
 			return actionResult{OK: false, Message: "读取主配置失败：" + lerr.Error()}, http.StatusBadGateway
 		}
-		raw.Active = name
+		if lane != "" {
+			if raw.Lanes == nil {
+				raw.Lanes = map[string]string{}
+			}
+			raw.Lanes[lane] = name
+		} else {
+			raw.Active = name
+		}
 		_, _, serr := p.saveRaw(raw, false)
 		p.mu.Unlock()
 		if serr != nil {
 			return actionResult{OK: false, Message: "保存失败：" + serr.Error()}, http.StatusBadGateway
 		}
-		return actionResult{OK: true, Pending: true, Message: fmt.Sprintf("已选择 %s 作为本地代理节点；重启核心后生效。", name)}, http.StatusOK
+		if lane != "" {
+			return actionResult{OK: true, Pending: true, Message: fmt.Sprintf("已把策略组 %s 设为 %s（本地代理模式重启核心后生效）。", lane, name)}, http.StatusOK
+		}
+		return actionResult{OK: true, Pending: true, Message: fmt.Sprintf("已选择 %s 作为默认节点（本地代理模式重启核心后生效）。", name)}, http.StatusOK
 	}
 	path := "/switch?exit=" + url.QueryEscape(name)
 	if lane != "" {
