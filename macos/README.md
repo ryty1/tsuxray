@@ -1,4 +1,4 @@
-# Yamabiko macOS（313.34-split17 / build 17）
+# Yamabiko macOS（313.34-split18 / build 18）
 
 Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.34 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
 源码在本目录，发布包为 `Yamabiko-313.34-macOS-arm64.dmg`。
@@ -35,6 +35,8 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.34 核心（a
   默认节点同步启动，其余节点后台启动（未就绪的 lane 暂时拒绝，和 TUN 模式一致）；TUN 模式不受影响。
 - 节点探测：`/nodes` 允许 `transport=faketcp-auto&look=quic` 走 UDP 探测（UDP 优先），本地代理和 TUN 模式下
   面板都会显示所有节点的有效状态与延迟，不再只有一个节点显示有效。
+- 多路径显示：本地代理的 `/status` 通过 socksPool.Paths() 返回默认节点会话的 `paths`，面板首页的多路径卡片
+  与 TUN 模式一致显示活跃路径数、流量占比、RTT 和丢包。
 
 ## 构建 DMG
 
@@ -69,6 +71,6 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 版本
 
-- 应用版本：`313.34-split17`，build `17`
+- 应用版本：`313.34-split18`，build `18`
 - 核心：`yamabiko 313.34 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.34 修复自定义路由/直连路由，突发丢包 CPU 更低）
-- 面板：`yamabiko-panel 313.34-split17`
+- 面板：`yamabiko-panel 313.34-split18`

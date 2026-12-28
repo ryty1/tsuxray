@@ -203,6 +203,15 @@ func (p *socksPool) Hops() []link.HopStatus {
 	return nil
 }
 
+// Paths is how each path of the default node's session stands, so /status
+// carries the same multi-path view in local-proxy mode as in TUN mode.
+func (p *socksPool) Paths() []link.PathStat {
+	if n := p.defaultNode(); n != nil {
+		return n.client.Paths()
+	}
+	return nil
+}
+
 func (p *socksPool) ActiveServer() int   { return p.activeIdx }
 func (p *socksPool) ServerCount() int    { return len(p.names) }
 func (p *socksPool) SwitchTo(i int) error {

@@ -107,8 +107,8 @@ diff -ruN a/internal/yamabiko/socksmode.go b/internal/yamabiko/socksmode.go
  	if err != nil {
 diff -ruN a/internal/yamabiko/socksnodes.go b/internal/yamabiko/socksnodes.go
 --- a/internal/yamabiko/socksnodes.go	1970-01-01 08:00:00
-+++ b/internal/yamabiko/socksnodes.go	2026-12-28 19:45:29
-@@ -0,0 +1,397 @@
++++ b/internal/yamabiko/socksnodes.go	2026-12-28 20:23:57
+@@ -0,0 +1,406 @@
 +// TsuXray local patch: multi-node and per-lane routing for the SOCKS/HTTP
 +// local-proxy mode. Each node used by the active lane or a policy lane gets
 +// its own relay client (streams + netstack fallback); route.rules/[lanes]
@@ -310,6 +310,15 @@ diff -ruN a/internal/yamabiko/socksnodes.go b/internal/yamabiko/socksnodes.go
 +func (p *socksPool) Hops() []link.HopStatus {
 +	if n := p.defaultNode(); n != nil {
 +		return n.client.Hops()
++	}
++	return nil
++}
++
++// Paths is how each path of the default node's session stands, so /status
++// carries the same multi-path view in local-proxy mode as in TUN mode.
++func (p *socksPool) Paths() []link.PathStat {
++	if n := p.defaultNode(); n != nil {
++		return n.client.Paths()
 +	}
 +	return nil
 +}

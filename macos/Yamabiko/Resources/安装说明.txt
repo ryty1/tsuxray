@@ -1,4 +1,4 @@
-Yamabiko 313.34-split17（build 17）— macOS（Apple Silicon / M 系列芯片）
+Yamabiko 313.34-split18（build 18）— macOS（Apple Silicon / M 系列芯片）
 ================================================================
 
 1. 安装
@@ -74,7 +74,7 @@ Yamabiko 313.34-split17（build 17）— macOS（Apple Silicon / M 系列芯片�
    • yamabiko 核心 313.34（darwin/arm64，官方
      github.com/AFK-in-RL/yamabiko v313.34 + 本地 socks 分流/多节点 lanes 补丁，
      源码见 core-patch/）；
-   • 本地面板 yamabiko-panel 313.34-split17（Go 源码在 panel/，
+   • 本地面板 yamabiko-panel 313.34-split18（Go 源码在 panel/，
      内嵌 dashboard 页面与 v12 分组规则回退，适配 unix 控制接口）。
 
    项目主页：https://github.com/AFK-in-RL/yamabiko
