@@ -130,8 +130,10 @@ func (c *Client) exploreLoop(ctx context.Context) {
 			}
 			if !l.Busy() && c.cfg().paths() <= 1 {
 				again = nil
-			} else if !l.Busy() {
+			} else if !l.Busy() && !c.exp.collapsed {
 				again = time.After(5 * time.Second) // local patch: idle recycle tick
+			} else if !l.Busy() {
+				again = nil // collapsed to 1 keeper: traffic (PathNews) wakes us again
 			}
 		}
 		if ok && c.cfg().straight != nil {

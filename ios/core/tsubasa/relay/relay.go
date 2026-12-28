@@ -3725,8 +3725,12 @@ func (c *Client) silent(l *link.Link) bool {
 	c.mu.Lock()
 	p := c.dial[c.sessionOf]
 	c.mu.Unlock()
-	_, unheard := l.Unheard()
-	return unheard && p != nil
+	since, unheard := l.Unheard()
+	// TsuXray local patch: 313.33 redials as soon as 2 questions go unanswered
+	// for 300ms (1% chance); on mobile jitter that redials too eagerly and
+	// costs battery. Wait for a sustained silence (~1.5s) before treating an
+	// unheard look path as silent; genuine failures still fail over within 3s.
+	return unheard && p != nil && time.Since(since) >= 1500*time.Millisecond
 }
 
 // answerSilence asks the server of a session found silent for a new one,

@@ -222,7 +222,7 @@ enum OnlineRuleGroups {
         Spec(name: "苹果服务", slug: "apple", behavior: "classical", action: "苹果服务"),
         Spec(name: "电报信息", slug: "telegram", behavior: "classical", action: "电报信息"),
         Spec(name: "OpenAI", slug: "openai", behavior: "classical", action: "OpenAI"),
-        Spec(name: "Antigravity", slug: "antigravity", behavior: "classical", action: "Antigravity"),
+        // build73/v13: 去掉 Antigravity 分组（规则与策略组一并移除）
         Spec(name: "油管视频", slug: "youtube", behavior: "classical", action: "油管视频"),
         Spec(name: "奈飞视频", slug: "netflix", behavior: "classical", action: "奈飞视频"),
         Spec(name: "TikTok", slug: "tiktok", behavior: "classical", action: "TikTok"),
@@ -247,7 +247,7 @@ enum OnlineRuleGroups {
     static func migrate(settings: inout Settings) {
         // build62/v9: 已去掉的 IP检测 / 节点选择；build67/v11: 谷歌FCM。
         // 旧设置里的 provider 与 RULE-SET 行一并清掉，否则还会去拉已删除的表。
-        let removedSlugs: Set<String> = ["ip-check", "node-select", "google-fcm"]
+        let removedSlugs: Set<String> = ["ip-check", "node-select", "google-fcm", "antigravity"]
         // build64/v10: 漏网之鱼兜底组已去掉，旧设置里的 MATCH,漏网之鱼
         // 行清掉，未命中改走首页节点；用户自己写的 MATCH,PROXY/DIRECT/
         // REJECT/其他分组不动。

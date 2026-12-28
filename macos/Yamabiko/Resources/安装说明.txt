@@ -1,4 +1,4 @@
-Yamabiko 313.33-split12（build 12）— macOS（Apple Silicon / M 系列芯片）
+Yamabiko 313.33-split13（build 13）— macOS（Apple Silicon / M 系列芯片）
 ================================================================
 
 1. 安装
@@ -39,6 +39,9 @@ Yamabiko 313.33-split12（build 12）— macOS（Apple Silicon / M 系列芯片�
      国内地址直连（route.domestic = "cn"），停止时自动恢复路由与 DNS。
    • 本地代理模式：免密码，SOCKS5 / HTTP 共用 127.0.0.1:1080，
      不接管系统流量，在应用或系统网络设置里手动填代理。
+     本地代理模式同样按主配置的分流规则/直连网段处理（内置核心补丁，
+     上游 313.33 的 socks 模式原本忽略规则全部走当前节点）；面板保留
+     完整节点列表，切节点后重启核心生效；多节点/策略组同时分流用 TUN。
    • 主窗口左侧：首页（当前节点、延迟/丢包、流量曲线、快速切换）、
      代理（节点卡片、添加 tsubasa:// 节点）、订阅、连接、日志、
      规则（v12 含王者荣耀国际服）、设置（协议、MTU、DNS、FEC、混淆等 +
@@ -66,8 +69,9 @@ Yamabiko 313.33-split12（build 12）— macOS（Apple Silicon / M 系列芯片�
    • 原生 SwiftUI 外壳（主窗口 + 菜单栏图标 + 设置），
      由本机 Xcode 编译；
    • yamabiko 核心 313.33（darwin/arm64，官方
-     github.com/AFK-in-RL/yamabiko v313.33）；
-   • 本地面板 yamabiko-panel 313.33-split12（Go 源码在 panel/，
+     github.com/AFK-in-RL/yamabiko v313.33 + 本地 socks 分流转发补丁，
+     源码见 core-patch/）；
+   • 本地面板 yamabiko-panel 313.33-split13（Go 源码在 panel/，
      内嵌 dashboard 页面与 v12 分组规则回退，适配 unix 控制接口）。
 
    项目主页：https://github.com/AFK-in-RL/yamabiko

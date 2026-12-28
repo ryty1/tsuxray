@@ -1,6 +1,6 @@
-# Yamabiko macOS（313.33-split12 / build 12）
+# Yamabiko macOS（313.33-split13 / build 13）
 
-Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + 官方 yamabiko 313.33 核心（arm64）+ 本地 Go 面板。
+Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.33 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
 源码在本目录，发布包为 `Yamabiko-313.33-macOS-arm64.dmg`。
 
 ## 目录
@@ -8,7 +8,8 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + 官方 yamabiko 313.33 核
 | 路径 | 说明 |
 | --- | --- |
 | `Yamabiko/` | SwiftUI 源码（窗口、核心进程管理、设置、内嵌 WebView 面板） |
-| `Yamabiko/Resources/yamabiko` | 官方 yamabiko 313.33 核心（darwin/arm64） |
+| `Yamabiko/Resources/yamabiko` | yamabiko 313.33 核心（darwin/arm64，官方 v313.33 + `core-patch/` 本地补丁） |
+| `core-patch/` | 核心补丁源码：`socksroute.go` + `socksmode.patch`，让本地代理模式按 `route.rules` / `route.direct` / `route.domestic` 分流 |
 | `Yamabiko/Resources/yamabiko-helper`、`run-core.sh`、`yamabiko.example.toml`、`安装说明.txt`、`AppIcon.icns` | 运行时辅助脚本、示例配置、说明、图标 |
 | `panel/` | `yamabiko-panel` Go 源码 + `index.html` + `rules/groups/*.txt`（v12 规则回退，含王者荣耀国际服） |
 | `tools/trim_dwarf.py` | 移除 Go 二进制里 `strip(1)` 去不掉的压缩 `__DWARF` 段 |
@@ -27,6 +28,9 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + 官方 yamabiko 313.33 核
 - 本地代理（SOCKS）模式：313.33 上游不支持 `nodes` 用于 socks-listen；Swift 外壳会取当前节点
   生成等价的单出口 `yamabiko-socks.toml`（保留密码/transport/look/obfs，策略组规则映射为
   proxy/direct/block，并让控制 socket 与主配置共用 `yamabiko.sock`）。多节点/策略组分流请用 TUN 模式。
+- 本地代理分流：上游 313.33 的 socks 模式忽略 `route.rules`/`route.direct`/`route.domestic`，全部走当前节点；
+  `core-patch/` 给 SOCKS5/HTTP 入口加上同一套域名/地址/直连规则判断（block 直接拒绝，direct 直连，
+  其余走隧道），TUN 模式不受影响。
 
 ## 构建 DMG
 
@@ -61,6 +65,6 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 版本
 
-- 应用版本：`313.33-split12`，build `12`
+- 应用版本：`313.33-split13`，build `13`
 - 核心：`yamabiko 313.33 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`
-- 面板：`yamabiko-panel 313.33-split12`
+- 面板：`yamabiko-panel 313.33-split13`

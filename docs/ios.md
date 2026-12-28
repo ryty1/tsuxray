@@ -3,9 +3,16 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.4` → `TsuXray-0.4.4-build72.ipa`。
+下载：Releases 里的 `ios-v0.4.4` → `TsuXray-0.4.4-build73.ipa`。
 
-当前版本 **0.4.4 / build 72**，隧道核心跟上上游 **yamabiko/tsubasa 313.33**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+当前版本 **0.4.4 / build 73**，隧道核心跟上上游 **yamabiko/tsubasa 313.33**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+
+## 0.4.4 / build 73（省电修复 + 去掉 Antigravity）
+
+- 去掉在线分组「Antigravity」：不再下载/展开 `tsuxray-antigravity`，旧设置里的 provider、`RULE-SET` 行和同名策略组升级时自动清理；macOS 面板仍保留该组（仓库规则文件未删）。
+- 省电修复（针对 313.33 升级后耗电上升）：
+  - 313.33 新增 QUIC look 的 `Unheard` 重拨：2 个问题 300ms 未回就换服务器重连，手机网络抖动时会频繁重握手（PQ 密钥派生 + 新 socket），耗电上升。本地补丁改为持续静默 ≥1.5s 才判定 silent，真断线仍约 3s 内切换。
+  - 多路径空闲收敛到 1 条保活后，不再每 5s 轮询 `exploreLoop`；有流量时由 `PathNews` 事件唤醒重新打开通道。
 
 ## 0.4.4 / build 72（313.33）
 
