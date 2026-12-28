@@ -24,6 +24,9 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + 官方 yamabiko 313.33 核
   `/api/quit` → unix `/quit`。
 - 节点/链接：支持 `look=quic` 无 `sni`（自动选站）；面板添加/订阅/切换/规则/模式/默认 v12
   分组恢复（含王者荣耀国际服、苹果服务默认直连、保留现有策略组选择与自定义规则）。
+- 本地代理（SOCKS）模式：313.33 上游不支持 `nodes` 用于 socks-listen；Swift 外壳会取当前节点
+  生成等价的单出口 `yamabiko-socks.toml`（保留密码/transport/look/obfs，策略组规则映射为
+  proxy/direct/block，并让控制 socket 与主配置共用 `yamabiko.sock`）。多节点/策略组分流请用 TUN 模式。
 
 ## 构建 DMG
 

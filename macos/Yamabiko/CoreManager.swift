@@ -2,6 +2,193 @@ import Foundation
 import AppKit
 import ServiceManagement
 
+// MARK: - SOCKS-mode config conversion (313.33 has no nodes in socks mode)
+
+private struct SocksNodeInfo {
+    var name: String
+    var address: String
+    var password: String
+    var transport: String
+    var look: String
+    var sni: String
+    var obfs: Bool
+}
+
+private func tomlQuote(_ s: String) -> String {
+    var out = "\""
+    for ch in s {
+        switch ch {
+        case "\\": out += "\\\\"
+        case "\"": out += "\\\""
+        case "\n": out += "\\n"
+        case "\r": out += "\\r"
+        case "\t": out += "\\t"
+        default: out.append(ch)
+        }
+    }
+    return out + "\""
+}
+
+private func extractTomlStrings(_ text: String) -> [String] {
+    var out: [String] = []
+    var inStr = false
+    var esc = false
+    var cur = ""
+    for ch in text {
+        if inStr {
+            if esc {
+                switch ch {
+                case "n": cur.append("\n")
+                case "t": cur.append("\t")
+                case "r": cur.append("\r")
+                case "\"": cur.append("\"")
+                case "\\": cur.append("\\")
+                default: cur.append(ch)
+                }
+                esc = false
+            } else if ch == "\\" {
+                esc = true
+            } else if ch == "\"" {
+                out.append(cur)
+                cur = ""
+                inStr = false
+            } else {
+                cur.append(ch)
+            }
+        } else if ch == "\"" {
+            inStr = true
+            cur = ""
+            esc = false
+        }
+    }
+    return out
+}
+
+private func parseTsubasaNodeLink(_ link: String) -> SocksNodeInfo? {
+    let trimmed = link.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard trimmed.hasPrefix("tsubasa://") else { return nil }
+    var rest = String(trimmed.dropFirst("tsubasa://".count))
+    var fragment = ""
+    if let h = rest.firstIndex(of: "#") {
+        fragment = String(rest[rest.index(after: h)...])
+        rest = String(rest[..<h])
+    }
+    var query = ""
+    if let q = rest.firstIndex(of: "?") {
+        query = String(rest[rest.index(after: q)...])
+        rest = String(rest[..<q])
+    }
+    guard let at = rest.lastIndex(of: "@") else { return nil }
+    let rawCred = String(rest[..<at])
+    let password = rawCred.removingPercentEncoding ?? rawCred
+    let address = String(rest[rest.index(after: at)...])
+    guard !address.isEmpty else { return nil }
+    var qd: [String: String] = [:]
+    for pair in query.split(separator: "&", omittingEmptySubsequences: true) {
+        let kv = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
+        let k = (String(kv[0]).removingPercentEncoding ?? String(kv[0])).lowercased()
+        let v = kv.count > 1 ? (String(kv[1]).removingPercentEncoding ?? String(kv[1])) : ""
+        qd[k] = v
+    }
+    let decodedFrag = fragment.removingPercentEncoding ?? fragment
+    let name = decodedFrag.isEmpty ? address : decodedFrag
+    let trRaw = (qd["transport"] ?? qd["x-transport"] ?? "udp").lowercased()
+    var transport = trRaw == "auto" ? "faketcp-auto" : (trRaw == "tcp" ? "faketcp" : trRaw)
+    if !["udp", "faketcp", "faketcp-auto"].contains(transport) { transport = "udp" }
+    var look = (qd["look"] ?? "").lowercased()
+    if look == "none" { look = "" }
+    if look == "tls" && transport == "udp" { look = "quic" }
+    let sni = qd["sni"] ?? qd["look-name"] ?? ""
+    let obfsRaw = (qd["obfs"] ?? "").lowercased()
+    let obfs = look.isEmpty && !obfsRaw.isEmpty && !["0", "false", "off", "no", "none"].contains(obfsRaw)
+    return SocksNodeInfo(name: name, address: address, password: password, transport: transport, look: look, sni: sni, obfs: obfs)
+}
+
+private func topLevelArray(_ lines: [String], key: String) -> [String] {
+    var section = ""
+    var i = 0
+    while i < lines.count {
+        let line = lines[i]
+        let t = line.trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("[") && t.hasSuffix("]") {
+            section = String(t.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces).lowercased()
+            i += 1
+            continue
+        }
+        if section == "" && !t.hasPrefix("#"), let eq = t.firstIndex(of: "=") {
+            let k = t[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
+            if k == key {
+                var value = String(t[t.index(after: eq)...])
+                while !value.contains("]") && i + 1 < lines.count {
+                    i += 1
+                    value += "\n" + lines[i]
+                }
+                return extractTomlStrings(value)
+            }
+        }
+        i += 1
+    }
+    return []
+}
+
+private func topLevelString(_ lines: [String], key: String) -> String? {
+    var section = ""
+    for line in lines {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("[") && t.hasSuffix("]") {
+            section = String(t.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces).lowercased()
+            continue
+        }
+        if section == "" && !t.hasPrefix("#"), let eq = t.firstIndex(of: "=") {
+            let k = t[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
+            if k == key {
+                let value = String(t[t.index(after: eq)...])
+                return extractTomlStrings(value).first
+            }
+        }
+    }
+    return nil
+}
+
+private func sectionStringMap(_ lines: [String], sectionName: String) -> [String: String] {
+    var section = ""
+    var out: [String: String] = [:]
+    for line in lines {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("[") && t.hasSuffix("]") {
+            section = String(t.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces).lowercased()
+            continue
+        }
+        if section == sectionName && !t.hasPrefix("#"), let eq = t.firstIndex(of: "=") {
+            let k = t[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
+            let v = String(t[t.index(after: eq)...])
+            if let s = extractTomlStrings(v).first {
+                out[k] = s
+            }
+        }
+    }
+    return out
+}
+
+private func mapRulesLine(_ line: String, laneMap: [String: String]) -> String {
+    guard let lb = line.firstIndex(of: "["), let rb = line.lastIndex(of: "]"), lb < rb else { return line }
+    let inside = String(line[line.index(after: lb)..<rb])
+    let vals = extractTomlStrings(inside)
+    if vals.isEmpty { return line }
+    var changed = false
+    let mapped: [String] = vals.map { rule in
+        let parts = rule.split(separator: ",", maxSplits: 2, omittingEmptySubsequences: false).map(String.init)
+        guard parts.count == 3 else { return rule }
+        let target = parts[2].trimmingCharacters(in: .whitespaces).lowercased()
+        guard let v = laneMap[target] else { return rule }
+        changed = true
+        let verdict = (v == "direct" || v == "block") ? v : "proxy"
+        return "\(parts[0]),\(parts[1]),\(verdict)"
+    }
+    if !changed { return line }
+    return String(line[..<lb]) + "[" + mapped.map(tomlQuote).joined(separator: ", ") + "]" + String(line[line.index(after: rb)...])
+}
+
 struct CoreStatusStats: Decodable {
     var rtt_ms: Double?
     var loss_pct: Double?
@@ -19,6 +206,99 @@ struct CoreStatus: Decodable {
     var loss_pct: Double?
     var bytes_up: Int64?
     var bytes_down: Int64?
+}
+
+private func socksConfigText(_ text: String) -> String {
+        let lines = text.components(separatedBy: "\n")
+        let nodes = topLevelArray(lines, key: "nodes")
+        let activeName = topLevelString(lines, key: "active") ?? ""
+        let laneMap = sectionStringMap(lines, sectionName: "lanes")
+        let originalControl = topLevelString(lines, key: "control") ?? ""
+        let socksControl = originalControl.hasPrefix("unix:") ? originalControl : "unix:yamabiko.sock"
+
+        // 313.33 refuses nodes in socks mode: pick the active node and express it
+        // as a single exit with the same password/transport/look/obfs.
+        var selected: SocksNodeInfo?
+        if !nodes.isEmpty {
+            let parsed = nodes.compactMap { parseTsubasaNodeLink($0) }
+            selected = parsed.first(where: { $0.name == activeName }) ?? parsed.first
+        }
+
+        var out: [String] = []
+        out.append("# yamabiko-socks.toml — generated by Yamabiko (local proxy mode)")
+        out.append("socks-listen = \"127.0.0.1:1080\"")
+        out.append("control = \(tomlQuote(socksControl))")
+        if let n = selected {
+            out.append("password = \(tomlQuote(n.password))")
+            out.append("exits = [\(tomlQuote(n.name + "=" + n.address))]")
+            out.append("active = \(tomlQuote(n.name))")
+            out.append("transport = \(tomlQuote(n.transport))")
+            if !n.look.isEmpty {
+                out.append("look = \(tomlQuote(n.look))")
+                if !n.sni.isEmpty { out.append("look-name = \(tomlQuote(n.sni))") }
+            }
+        }
+
+        var section = ""
+        var skipSection = false
+        var skipNodes = false
+        for line in lines {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            if t.hasPrefix("[") && t.hasSuffix("]") {
+                let sec = String(t.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces).lowercased()
+                skipNodes = false
+                if sec == "lanes" || sec == "gateway" || (selected != nil && sec == "obfs") {
+                    section = sec
+                    skipSection = true
+                    continue
+                }
+                section = sec
+                skipSection = false
+                out.append(line)
+                continue
+            }
+            if skipSection { continue }
+            if section == "" {
+                if t.isEmpty || t.hasPrefix("#") {
+                    if !skipNodes { out.append(line) }
+                    continue
+                }
+                if let eq = t.firstIndex(of: "=") {
+                    let k = t[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
+                    if k == "nodes" {
+                        skipNodes = !t.contains("]")
+                        continue
+                    }
+                    if skipNodes {
+                        if t.contains("]") { skipNodes = false }
+                        continue
+                    }
+                    var skipKeys: Set<String> = ["socks-listen", "tun-addr", "tun", "control", "mode"]
+                    if selected != nil {
+                        skipKeys.formUnion(["active", "password", "exits", "transport", "look", "look-name"])
+                    }
+                    if skipKeys.contains(k) { continue }
+                }
+                out.append(line)
+                continue
+            }
+            if section == "route" {
+                let key = t.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: true)
+                    .first.map { $0.trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
+                if key == "default-lane" { continue }
+                if key == "rules" {
+                    out.append(mapRulesLine(line, laneMap: laneMap))
+                    continue
+                }
+            }
+            out.append(line)
+        }
+        if let n = selected {
+            out.append("")
+            out.append("[obfs]")
+            out.append("enabled = \(n.obfs ? "true" : "false")")
+        }
+        return out.joined(separator: "\n")
 }
 
 @MainActor
@@ -388,27 +668,8 @@ final class CoreManager: ObservableObject {
 
     private func makeSocksConfig() {
         guard let text = try? String(contentsOf: configPath, encoding: .utf8) else { return }
-        var out: [String] = []
-        var inserted = false
-        for line in text.components(separatedBy: "\n") {
-            let t = line.trimmingCharacters(in: .whitespaces)
-            if t.hasPrefix("active") && t.contains("=") { out = [t] }
-        }
-        for line in text.components(separatedBy: "\n") {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.hasPrefix("active") && trimmed.contains("=") { continue }
-            if trimmed.hasPrefix("tun-addr") || trimmed.hasPrefix("tun =") || trimmed.hasPrefix("tun=")
-                || trimmed.hasPrefix("socks-listen") {
-                continue
-            }
-            if trimmed.hasPrefix("[") && !inserted {
-                out.append("socks-listen = \"127.0.0.1:1080\"")
-                inserted = true
-            }
-            out.append(line)
-        }
-        if !inserted { out.append("socks-listen = \"127.0.0.1:1080\"") }
-        try? out.joined(separator: "\n").write(to: socksConfigPath, atomically: true, encoding: .utf8)
+        let out = socksConfigText(text)
+        try? out.write(to: socksConfigPath, atomically: true, encoding: .utf8)
     }
 
     func stopCore(completion: (() -> Void)? = nil) {
