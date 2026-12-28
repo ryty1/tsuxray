@@ -1,8 +1,8 @@
-# yamabiko.example.toml — macOS 示例配置（核心 313.33 / 面板 313.33-split12）
+# yamabiko.example.toml — macOS 示例配置（核心 313.34 / 面板 313.34-split14）
 # 首次使用：把 nodes 里的示例链接换成你自己的 tsubasa:// 节点（服务端一键脚本会输出），
 # 保存后启动核心。也可在应用面板「添加节点」里粘贴链接。
 #
-# 313.33 新特性：
+# 313.34 新特性：
 #   • look-name/sni 可留空：QUIC look 客户端按密码+服务器自动从 16 个 HTTP/3 站点选站，
 #     域名被切断时自动换站/换端口（需服务端 313.33+、nftables 防火墙及云安全组放行备用 UDP 端口）。
 #   • 控制接口：control 写 TCP 地址时，313.33 会在配置文件旁额外打开 unix socket（完整 API），

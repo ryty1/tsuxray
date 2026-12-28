@@ -986,6 +986,31 @@ func TestAStreamThatIsOverGoesAndIsRemembered(t *testing.T) {
 	})
 }
 
+// What is still on its way is counted as if each packet were looked at, whichever path it
+// went by and however far each has got.
+func TestWhatIsOnItsWayIsCounted(t *testing.T) {
+	var c Conn
+	ps := make([]*sentPacket, 24)
+	for i := range ps {
+		ps[i] = &sentPacket{pn: uint64(3*i + 1), on: c.laneOf(uint8(i * i % 3))} // a gap after each
+	}
+	for _, c.ways = range [][]uint64{nil, {40, 9, 0}, {0, 73, 40}, {20, 20}} {
+		for n := range len(ps) + 1 {
+			for c.far.settled = range 80 {
+				want := 0
+				for _, p := range ps[:n] {
+					if p.pn >= c.passed(p.on) {
+						want++
+					}
+				}
+				if got := c.flying(ps[:n]); got != want {
+					t.Fatalf("of %d packets, %d settled and the paths at %d, %d are on their way; want %d", n, c.far.settled, c.ways, got, want)
+				}
+			}
+		}
+	}
+}
+
 // Pieces of a stream that overlap, repeat and arrive in any order come out as
 // the stream, once.
 func TestReassemblyOfOverlappingPieces(t *testing.T) {

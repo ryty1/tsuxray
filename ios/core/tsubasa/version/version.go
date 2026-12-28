@@ -26,7 +26,7 @@ import (
 //
 // What two ends need in common is still what they settle in the handshake
 // (crypto.Version and the capabilities), not this.
-var Version = "313.33" // TsuXray local patch: upstream v313.33
+var Version = "313.34" // TsuXray local patch: upstream v313.34
 
 // String is the line a command prints for -version. Its last item is what does
 // the error correction's arithmetic on this processor (gfni512, gfni, avx2,

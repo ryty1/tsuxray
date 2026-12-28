@@ -13,6 +13,25 @@ What two ends of a tunnel settle in the handshake is still the **wire
 protocol version** and what each can do; `-version` on any command prints
 the release and that version both.
 
+## 313.34 — 2026-12-28
+
+A mend of 313.33, for a client that reaches its server by a route made for that. It works with any
+310, 312 or 313 at the other end.
+
+### Fixed
+
+- **A server that has a route of its own is reached by it again**, by the second of two lines say
+  (`-routes`, and yamabiko's adapter). 313.33 took such a route for one by which a network leads
+  traffic around the tunnel, and removed it: nothing got through at all. (On Windows such routes were
+  left alone.)
+
+### Faster
+
+- **Losses in bursts take less of the processor.** How much is still on its way was counted packet by
+  packet at each report, over all the repairs that a burst had called for. It is looked up now, in 5 ns
+  and not 60 to 1000. Where a fifth of the packets go in bursts both ends together take some 17 %
+  less. (By PatchouliTC, pull request 62, whose measurement that is.)
+
 ## 313.33 — 2026-12-28
 
 The QUIC look goes on where a network cuts its site's name off, a download and an upload are

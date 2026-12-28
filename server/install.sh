@@ -3,9 +3,14 @@
 # 菜单形式参考 bigcow666/tsuxray 的服务端一键脚本；核心二进制来自官方
 # AFK-in-RL/tsubasa release，下载后做 sha256 校验。
 #
-# 313.33 说明（脚本默认行为）：
-#   - -mesh（多机组网）与 -update（核心自更新）不默认启用：前者需机主签名组网，
-#     后者是一次性命令；本脚本的更新走菜单 2 / update 子命令（带备份与回滚）。
+# 313.34 说明（脚本默认行为）：
+#   - 核心默认 313.34（313.33 的修复版：恢复自定义路由/直连路由，突发丢包 CPU 降低）。
+#   - 多 VPS Mesh 组网：菜单 11（或 mesh 子命令）支持创建网络、生成邀请码、加入、
+#     查看成员、共享端口/出口、设置客户端出口 -out、设置本机公网地址、关闭 Mesh。
+#     启用后服务参数自动带 -mesh <DIR>（-mesh 隐含 -multi）和可选 -out。
+#     Mesh 需机主签名组网（首台 -can own,server 保存网络密钥），默认不启用，按需开启。
+#   - -update（核心自更新）不默认启用（一次性命令）；本脚本更新走菜单 2 / update
+#     子命令（带备份与回滚）。
 #   - -firewall 脚本不传参，沿核心默认（Linux/nftables 下自有表防陌生流量刷爆，
 #     并让 -gateway 的 UDP 回包穿过宿主防火墙）；如需完全不动宿主防火墙，
 #     手动在服务参数里加 -firewall=false。313.33 的 QUIC look 换端口容错
@@ -31,7 +36,7 @@
 #   - -client-to-client 本脚本不启用；如手动启用，被访问的 yamabiko 客户端需
 #     在配置里加 let-in = true 才能接受别的客户端主动连入（313.33 起）。
 set -u
-VERSION="${TSUBASA_VERSION:-313.33}"
+VERSION="${TSUBASA_VERSION:-313.34}"
 BIN="${TSUBASA_BIN:-/usr/local/bin/tsubasa-tun}"
 DIR="${TSUBASA_DIR:-/etc/tsubasa-onekey}"
 CONF="$DIR/config.env"
@@ -72,6 +77,7 @@ sanitize_look_name(){
 
 load_conf(){
   PORT=15300; PORT_END=""; PASSWORD=""; LOOK=""; LOOK_NAME=""; NAME="tsubasa"; CC=auto
+  MESH_DIR=""; MESH_OUT=""; MESH_NAME=""
   # shellcheck disable=SC1090
   [ -f "$CONF" ] && . "$CONF"
   unset PATHS 2>/dev/null || true   # 死字段：paths 只由客户端全局设置控制
@@ -87,15 +93,25 @@ LOOK=$LOOK
 LOOK_NAME='$LOOK_NAME'
 NAME='$NAME'
 CC=$CC
+MESH_DIR='$MESH_DIR'
+MESH_OUT='$MESH_OUT'
+MESH_NAME='$MESH_NAME'
 EOF
   chmod 600 "$CONF" 2>/dev/null || true
 }
 listen_addr(){ if [ -n "${PORT_END:-}" ]; then echo ":$PORT-$PORT_END"; else echo ":$PORT"; fi; }
+mesh_dir(){ printf '%s' "${MESH_DIR:-$DIR/mesh}"; }
+mesh_enabled(){ [ -n "${MESH_DIR:-}" ]; }
 
 flags(){
   # 312 起伪装形态由客户端决定，服务端自动识别，故不再传 -obfs/-look，
-  # 更不传已删除的 -obfs-prefix tls。-mesh/-update 不默认启用（见文件头）。
+  # 更不传已删除的 -obfs-prefix tls。-update 不默认启用（见文件头）。
+  # 313.05+ Mesh：启用后带 -mesh <DIR>（隐含 -multi），可选 -out 指定客户端出口。
   local f="-mode server -listen $(listen_addr) -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec -streams -multi -transport auto"
+  if mesh_enabled; then
+    f="$f -mesh '$(mesh_dir)'"
+    [ -n "${MESH_OUT:-}" ] && f="$f -out '$MESH_OUT'"
+  fi
   # warp 网卡 MTU 1400 时降 tun-mtu 防大包 DF 丢弃
   ip link show warp >/dev/null 2>&1 && f="$f -tun-mtu 1280"
   echo "$f"
@@ -287,8 +303,8 @@ do_install(){
   cleanup_stage
   do_status; show_link
   echo "防火墙请放行 UDP/TCP $PORT${PORT_END:+-$PORT_END} (云安全组+本机)；-transport auto 要求该端口 TCP 也归本服务独占。"
-  echo "313.33: QUIC look 换端口容错还需云安全组放行服务端 nftables 自动挑选的备用 UDP 端口（只放单端口时备用端口被云侧拦下，只能等约三分钟恢复）；-firewall 沿核心默认（关：服务参数加 -firewall=false，但会失去备用端口）。"
-  echo "313.33: -mesh/-update 未默认启用；未启用 -client-to-client（手动开启时被连入的 yamabiko 需 let-in = true）。"
+  echo "313.33+: QUIC look 换端口容错还需云安全组放行服务端 nftables 自动挑选的备用 UDP 端口（只放单端口时备用端口被云侧拦下，只能等约三分钟恢复）；-firewall 沿核心默认（关：服务参数加 -firewall=false，但会失去备用端口）。"
+  echo "313.34: 多 VPS Mesh 未默认启用，可用菜单 11 创建/加入网络（服务自动加 -mesh，详见菜单 11 -> 9）；未启用 -client-to-client（手动开启时被连入的 yamabiko 需 let-in = true）。"
 }
 
 do_update(){
@@ -300,7 +316,7 @@ do_update(){
   fi
   load_conf   # 保留现有配置：端口/密码/look/cc/节点名全部沿用
   local migrated=${SANITIZED_LOOK_NAME:-0}
-  echo "更新核心到 $VERSION（保留配置: 端口 $(listen_addr) look=${LOOK:-无} cc=$CC）..."
+  echo "更新核心到 ${VERSION}（保留配置: 端口 $(listen_addr) look=${LOOK:-无} cc=${CC}）..."
   download_stage || { cleanup_stage; echo "错误: 下载/校验失败，旧版未动" >&2; return 1; }
   backup_binary || { cleanup_stage; return 1; }
   install_staged || { rollback_and_fail "新二进制安装失败"; return 1; }
@@ -314,7 +330,7 @@ do_update(){
 }
 
 do_status(){
-  load_conf; echo "版本目标 $VERSION 端口 $(listen_addr) look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} cc=$CC"
+  load_conf; echo "版本目标 $VERSION 端口 $(listen_addr) look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} cc=$CC mesh=$(mesh_enabled && echo "启用(-mesh $(mesh_dir)${MESH_OUT:+ -out $MESH_OUT})" || echo 未启用)"
   [ -x "$BIN" ] && echo "二进制: $BIN ($("$BIN" -version 2>&1 | head -1))"
   if [ "$(init_sys)" = systemd ]; then systemctl --no-pager status tsubasa-onekey 2>&1 | head -8;
   else rc-service tsubasa-onekey status; fi
@@ -326,7 +342,7 @@ do_config(){
   need_root
   [ -f "$CONF" ] || { echo "尚未安装，先选安装"; do_install; return $?; }
   load_conf
-  echo "当前: 端口 $(listen_addr) cc=$CC look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} 名=$NAME（paths 在客户端设置里调）"
+  echo "当前: 端口 $(listen_addr) cc=$CC look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} 名=${NAME}（paths 在客户端设置里调）"
   PORT=$(ask "监听端口" "$PORT")
   PORT_END=$(ask "多端口结束(留空单端口, 输入 - 清除)" "${PORT_END:-}")
   [ "$PORT_END" = "-" ] && PORT_END=""
@@ -344,12 +360,249 @@ do_config(){
   do_status; show_link
   echo "防火墙请放行 UDP/TCP $PORT${PORT_END:+-$PORT_END}。"
 }
+# ---------- Mesh（多 VPS 组网） ----------
+
+mesh_require_installed(){ [ -x "$BIN" ] || { echo "尚未安装核心，请先安装（菜单 1 / install）" >&2; return 1; }; }
+
+mesh_public_at_default(){
+  local ip; ip=$(public_ip 2>/dev/null || true)
+  if [ -n "$ip" ]; then printf '%s:%s' "$ip" "$PORT"; fi
+}
+
+do_mesh_help(){
+  cat <<'EOF'
+========== Mesh 多 VPS 组网使用说明 ==========
+前置：每台 VPS 先运行本脚本安装核心（313.34+，Mesh 自 313.05 起支持，建议全部升级到 313.34）。
+      每台机器的主监听端口（默认 15300 起的端口段）同时用于 Mesh 节点间通信，云安全组/
+      本机防火墙需放行对应 UDP/TCP 端口。
+
+1) 首台 VPS（创建网络，成为 owner）
+   菜单 11 -> 1（或 ./install.sh mesh new 机器名 公网IP:端口）
+   - 自动执行：tsubasa-tun mesh new <DIR> <机器名> -can own,server（拥有全部能力）
+   - 屏幕会打印一次“网络密钥”(tsubasa-owner:...)：只显示一次，请离线保存！
+     它相当于整个网络的根权限，平时不要放在 VPS 上或发给别人。
+   - 填写本机公网地址 ADDR:PORT（默认自动取公网 IP + 主端口），供其他 VPS 连入。
+   - 脚本把 -mesh <DIR> 写入服务参数并重启。
+
+2) 邀请其他 VPS 加入
+   在任意有 admit 权限的成员上（默认就是首台 owner）：
+   菜单 11 -> 2（或 ./install.sh mesh invite）
+   - 默认给新机器 server 权限（relay,exit,leave：可做中转、出口、经别人出口）；
+     需要新机器也能邀请/管理，权限填 own 或 server,admit。
+   - 生成一行 tsubasa-join:... 邀请码（一次性、24 小时有效）。
+
+3) 其他 VPS 加入
+   先在那台 VPS 上安装本脚本，然后：
+   菜单 11 -> 3（或 ./install.sh mesh join 'tsubasa-join:...' 机器名 [公网IP:端口]）
+   - 粘贴邀请码，脚本执行 tsubasa-tun mesh join 并写入 -mesh，重启服务。
+   - 加入后自动尝试把本机公网地址写入 Mesh（供其他成员直连）；之后可在
+     菜单 11 -> 8 修改。
+
+4) 查看成员 / 排障
+   菜单 11 -> 4（./install.sh mesh show）
+   - 显示每台机器的名字、Mesh 内网地址(10.x)、权限、是否带公网地址。
+   - 日志：菜单 8 / ./install.sh logs。
+
+5) 使用方式
+   • 客户端仍连接各自 VPS 的 tsubasa:// 链接，无需改客户端配置。
+   • 想让某台 VPS 的客户端从另一台 VPS 的线路出网：
+     在该 VPS 菜单 11 -> 6 设置 -out 出口机器名（如 hk-vps）；
+     或填 中转>出口（如 jp>hk）强制经中转（中转看不到内容）。
+     出口机器默认 server 权限就带 exit；本机需有 leave 权限。
+     -out 只影响本机客户端；别的成员经本机出去仍走本机线路。
+   • 用 yamabiko（macOS/iPhone，313.34+）访问其他成员：
+     - 把首台/成员生成的邀请码粘贴到 yamabiko 的 Machines(/mesh/join)，电脑/手机也成为
+       Mesh 一员，可用 机器名.internal 访问其他成员（如 ssh nas.internal）。
+     - 或让成员生成分享码（菜单 11 -> 5 / ./install.sh mesh share 机器名:端口），
+       对方 yamabiko 粘贴后只获得该端口/该出口（机器名:* 表示经该机上网）。
+   • 共享示例：菜单 11 -> 5 填 nas:8096 或 vps-hk:*（把该机线路给朋友的 yamabiko）。
+
+6) 权限与安全
+   • 首台自动 -can own,server（relay,exit,open,leave,manage,admit 全部能力）；邀请默认 server（relay,exit,leave）。
+   • 只有带 admit 的机器能邀请/改权限/踢人；网络密钥 tsubasa-owner:... 可恢复管理权。
+   • Mesh 流量端到端加密（节点间会话只有两端能解密；中转节点看不到内容）。
+   • 关闭本机 Mesh：菜单 11 -> 7（保留 <DIR> 数据；要重新加入同一目录需手动清空该目录）。
+EOF
+}
+
+do_mesh_new(){
+  need_root; load_conf; mesh_require_installed || return 1
+  local md name key at defat; md=$(mesh_dir)
+  if [ -f "$md/network" ]; then
+    echo "本机已在 Mesh 网络中（$md/network 已存在）。如需重建请先关闭 Mesh 并清理 $md" >&2
+    return 1
+  fi
+  if [ $# -ge 1 ] && [ -n "$1" ]; then name=$1; else
+    name=$(ask "本机在 Mesh 中的名字 (字母/数字/短横线)" "${MESH_NAME:-$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo vps1)}")
+  fi
+  [ -n "$name" ] || { echo "名字不能为空" >&2; return 1; }
+  key=$("$BIN" mesh new "$md" "$name" -can own,server) || { echo "创建 Mesh 网络失败" >&2; return 1; }
+  echo "Mesh 网络已创建，本机名: $name"
+  echo "网络密钥(只显示一次，请离线保存；丢失后无法找回管理权): $key"
+  MESH_DIR="$md"; MESH_NAME="$name"
+  defat=$(mesh_public_at_default)
+  if [ $# -ge 2 ]; then at=$2; else
+    at=$(ask "本机 Mesh 公网地址 ADDR:PORT (其他 VPS 用它连本机；留空跳过)" "$defat")
+  fi
+  if [ -n "$at" ] && [ "$at" != "-" ]; then
+    "$BIN" mesh change "$md" "$name" -at "$at" || echo "提示: 设置公网地址失败，可稍后在菜单 11 -> 8 重试" >&2
+  fi
+  save_conf; write_service
+  restart_and_verify || { echo "服务启动失败，请查看日志（菜单 8）" >&2; return 1; }
+  echo "Mesh 已启用（服务参数带 -mesh ${md}）。下一步：菜单 11 -> 2 生成邀请码，在另一台 VPS 上选 11 -> 3 加入。"
+}
+
+do_mesh_invite(){
+  need_root; load_conf; mesh_require_installed || return 1
+  local md can at line; md=$(mesh_dir)
+  [ -f "$md/network" ] || { echo "本机尚未加入 Mesh 网络（先创建 11->1 或加入 11->3）" >&2; return 1; }
+  if [ $# -ge 1 ] && [ -n "$1" ]; then can=$1; else
+    can=$(ask "新 VPS 权限 (默认 server=relay,exit,leave；own=也可管理/邀请；可逗号分隔)" "server")
+  fi
+  if [ $# -ge 2 ]; then at=$2; else
+    at=$(ask "新 VPS 若可被外网访问可填 ADDR:PORT (可选；留空=用现有成员公网地址)" "")
+  fi
+  local args=()
+  [ -n "$can" ] && [ "$can" != "-" ] && args+=(-can "$can")
+  [ -n "$at" ] && [ "$at" != "-" ] && args+=(-at "$at")
+  line=$("$BIN" mesh invite "$md" ${args[@]+"${args[@]}"}) || { echo "生成邀请码失败：需要 admit 权限（首台请用 -can own,server 创建），且网络里至少有一台成员有公网地址（11->8 设置）" >&2; return 1; }
+  echo "邀请码(一次性，24 小时内有效；在另一台 VPS 上安装后 菜单 11 -> 3 粘贴):"
+  echo "$line"
+}
+
+do_mesh_join(){
+  need_root; load_conf; mesh_require_installed || return 1
+  local md line name at defat; md=$(mesh_dir)
+  if [ -f "$md/network" ]; then
+    echo "本机已在 Mesh 网络中（$md/network 已存在）。如需重来请先关闭 Mesh 并清理 $md" >&2
+    return 1
+  fi
+  if [ $# -ge 1 ] && [ -n "$1" ]; then line=$1; else line=$(ask "粘贴邀请码 (tsubasa-join:...)" ""); fi
+  [ -n "$line" ] || { echo "邀请码不能为空" >&2; return 1; }
+  if [ $# -ge 2 ] && [ -n "$2" ]; then name=$2; else
+    name=$(ask "本机在 Mesh 中的名字" "${MESH_NAME:-$(hostname -s 2>/dev/null || hostname 2>/dev/null || echo vps2)}")
+  fi
+  "$BIN" mesh join "$md" "$line" -name "$name" || { echo "加入失败（邀请码过期/已使用/格式不对，或本机已有网络）" >&2; return 1; }
+  MESH_DIR="$md"; MESH_NAME="$name"
+  save_conf; write_service
+  restart_and_verify || { echo "服务启动失败，请查看日志（菜单 8）" >&2; return 1; }
+  defat=$(mesh_public_at_default)
+  if [ $# -ge 3 ]; then at=$3; else
+    at=$(ask "本机 Mesh 公网地址 ADDR:PORT (供其他 VPS 连本机；可留空)" "$defat")
+  fi
+  if [ -n "$at" ] && [ "$at" != "-" ]; then
+    "$BIN" mesh change "$md" "$name" -at "$at" 2>/dev/null || echo "提示: 公网地址暂未写入（等 Mesh 连上后可在菜单 11 -> 8 设置）" >&2
+  fi
+  echo "已加入 Mesh 网络并启用 -mesh $md"
+  "$BIN" mesh show "$md" || true
+}
+
+do_mesh_show(){
+  need_root; load_conf; mesh_require_installed || return 1
+  local md; md=$(mesh_dir)
+  [ -f "$md/network" ] || { echo "本机尚未加入 Mesh 网络（菜单 11 -> 1 创建 / 11 -> 3 加入）" >&2; return 1; }
+  "$BIN" mesh show "$md"
+}
+
+do_mesh_share(){
+  need_root; load_conf; mesh_require_installed || return 1
+  local md thing line; md=$(mesh_dir)
+  [ -f "$md/network" ] || { echo "本机尚未加入 Mesh 网络" >&2; return 1; }
+  if [ $# -ge 1 ] && [ -n "$1" ]; then thing=$1; else
+    thing=$(ask "要共享的内容 (如 本机名:15300 或 本机名:* 表示经本机出口上网，逗号分隔)" "")
+  fi
+  [ -n "$thing" ] || { echo "内容不能为空" >&2; return 1; }
+  line=$("$BIN" mesh share "$md" "$thing") || { echo "生成分享码失败：本机需有 open 权限（首台 -can own,server 自带），且网络已有可被外网访问的成员" >&2; return 1; }
+  echo "分享码(给对方的 yamabiko 粘贴，一次性 24h 有效):"
+  echo "$line"
+}
+
+do_mesh_out(){
+  need_root; load_conf; mesh_require_installed || return 1
+  local md out old; md=$(mesh_dir)
+  [ -f "$md/network" ] || { echo "本机尚未加入 Mesh 网络" >&2; return 1; }
+  echo "当前 -out: ${MESH_OUT:-无（本机客户端流量走本机线路）}"
+  echo "网络成员:"; "$BIN" mesh show "$md" 2>/dev/null || true
+  if [ $# -ge 1 ]; then out=$1; else
+    out=$(ask "本机客户端出口机器名 (留空/- = 本机线路；NAME = 经该机器；BY>NAME = 强制经 BY 到 NAME)" "${MESH_OUT:-}")
+  fi
+  [ "$out" = "-" ] && out=""
+  old="$MESH_OUT"; MESH_OUT="$out"
+  save_conf; write_service
+  if ! restart_and_verify; then
+    MESH_OUT="$old"; save_conf; write_service
+    restart_and_verify >/dev/null 2>&1 || true
+    echo "设置 -out 失败（机器名不存在或无 exit/leave 权限？），已恢复原设置" >&2
+    return 1
+  fi
+  echo "已设置 -out ${MESH_OUT:-无}。本机客户端流量出口已更新。"
+}
+
+do_mesh_off(){
+  need_root; load_conf; mesh_require_installed || return 1
+  local ans md; md=$(mesh_dir)
+  if [ $# -ge 1 ]; then ans=$1; else
+    ans=$(ask "确认关闭本机 Mesh？(y/N；数据保留在 $md)" "n")
+  fi
+  case "$ans" in y|Y|yes) ;; *) echo "已取消"; return 0;; esac
+  MESH_DIR=""; MESH_OUT=""
+  save_conf; write_service
+  restart_and_verify || return 1
+  echo "已关闭本机 Mesh（服务不再带 -mesh；数据保留在 ${md}，重新加入前如需重来请手动删除该目录）"
+}
+
+do_mesh_change_at(){
+  need_root; load_conf; mesh_require_installed || return 1
+  local md name at defat; md=$(mesh_dir)
+  [ -f "$md/network" ] || { echo "本机尚未加入 Mesh 网络" >&2; return 1; }
+  name="${MESH_NAME:-}"
+  if [ -z "$name" ]; then
+    if [ $# -ge 2 ] && [ -n "$2" ]; then name=$2; else name=$(ask "本机在 Mesh 中的名字" ""); fi
+  fi
+  [ -n "$name" ] || { echo "缺少机器名" >&2; return 1; }
+  defat=$(mesh_public_at_default)
+  if [ $# -ge 1 ] && [ -n "$1" ]; then at=$1; else
+    at=$(ask "本机 Mesh 公网地址 ADDR:PORT (其他 VPS 连这里)" "$defat")
+  fi
+  [ -n "$at" ] || { echo "地址不能为空" >&2; return 1; }
+  "$BIN" mesh change "$md" "$name" -at "$at" || { echo "设置失败（可先在首台 VPS 上邀请，或检查机器名）" >&2; return 1; }
+  MESH_NAME="$name"; save_conf
+  echo "已设置 $name 的 Mesh 公网地址: $at"
+}
+
+mesh_menu(){
+  local c
+  while true; do
+    load_conf
+    echo "========== Mesh 组网（多 VPS） =========="
+    if mesh_enabled; then echo "  状态: 已启用 -mesh $(mesh_dir)${MESH_OUT:+ -out $MESH_OUT}"; else echo "  状态: 未启用"; fi
+    echo "  1) 创建新网络（首台 VPS，输出网络密钥）"
+    echo "  2) 生成邀请码（邀请另一台 VPS）"
+    echo "  3) 加入现有网络（粘贴邀请码）"
+    echo "  4) 查看网络成员"
+    echo "  5) 共享端口/出口给朋友的 yamabiko（share）"
+    echo "  6) 设置客户端出口 -out（经其他 VPS 上网）"
+    echo "  7) 关闭本机 Mesh（保留数据）"
+    echo "  8) 设置本机 Mesh 公网地址"
+    echo "  9) 使用说明"
+    echo "  0) 返回"
+    echo "--------------------------------------"
+    read -r -p "选择: " c || return 0
+    case $c in
+      1) do_mesh_new;; 2) do_mesh_invite;; 3) do_mesh_join;; 4) do_mesh_show;;
+      5) do_mesh_share;; 6) do_mesh_out;; 7) do_mesh_off;; 8) do_mesh_change_at;;
+      9) do_mesh_help;; 0) return 0;; *) echo "无效";;
+    esac
+  done
+}
+
+
 do_uninstall(){
   need_root; svc stop || true
   local sf; sf=$(service_file)
   if [ "$(init_sys)" = systemd ]; then systemctl disable tsubasa-onekey >/dev/null 2>&1; rm -f "$sf"; systemctl daemon-reload;
   else rc-update del tsubasa-onekey default >/dev/null 2>&1; rm -f "$sf"; fi
-  rm -f "$BIN"; echo "已卸载(二进制+服务)，配置保留在 $DIR，手动删: rm -rf $DIR"
+  rm -f "$BIN"; echo "已卸载(二进制+服务)，配置保留在 ${DIR}，手动删: rm -rf $DIR"
 }
 menu(){
   echo "======================================"
@@ -365,12 +618,14 @@ menu(){
   echo "  8) 日志"
   echo "  9) 修改配置"
   echo " 10) 卸载"
+  echo " 11) Mesh 组网（多 VPS）"
   echo "  0) 退出"
   echo "--------------------------------------"
   read -r -p "选择: " c
   case $c in
     1) do_install;; 2) do_update;; 3) do_status;; 4) show_link;; 5) do_password;;
     6) do_port;; 7) need_root; svc restart;; 8) do_logs;; 9) do_config;; 10) do_uninstall;;
+    11) mesh_menu;;
     0) exit 0;; *) echo "无效";;
   esac
 }
@@ -384,6 +639,16 @@ case "${1:-menu}" in
   status) do_status;; link) show_link;;
   password) do_password;; port) do_port;; restart) need_root; svc restart;;
   logs) do_logs;; config) do_config; exit $?;; uninstall) do_uninstall;;
+  mesh)
+    sub="${2:-help}"; [ $# -ge 2 ] && shift 2
+    case "$sub" in
+      new) do_mesh_new "$@";; invite) do_mesh_invite "$@";; join) do_mesh_join "$@";;
+      show) do_mesh_show;; share) do_mesh_share "$@";; out) do_mesh_out "$@";;
+      off|disable) do_mesh_off "$@";; at|change-at) do_mesh_change_at "$@";;
+      help|-h|--help) do_mesh_help;;
+      *) echo "用法: $0 mesh [new [NAME] [AT] | invite [RIGHTS] [AT] | join LINE [NAME] [AT] | show | share THING | out [NAME|BY>NAME] | at [ADDR:PORT] [NAME] | off | help]"; exit 1;;
+    esac
+    exit $?;;
   menu) while true; do menu; done;;
-  *) echo "用法: $0 [install|update|status|link|password|port|restart|logs|config|uninstall]"; exit 1;;
+  *) echo "用法: $0 [install|update|status|link|password|port|restart|logs|config|uninstall|mesh]"; exit 1;;
 esac

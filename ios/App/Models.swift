@@ -69,10 +69,10 @@ struct Node: Codable, Identifiable, Hashable {
 
     var isTsubasa: Bool { type == "tsubasa" }
 
-    /// 313.33：QUIC look 的 look-name/sni 可以留空，客户端按密码+服务器地址
+    /// 313.34：QUIC look 的 look-name/sni 可以留空，客户端按密码+服务器地址
     /// 自动从 16 个 HTTP/3 站点里选站（被切断时换站/换端口）。
     /// 旧版曾被拦的 google/youtube/facebook 伪装域名统一映射为空=自动选站；
-    /// 服务端 313.33 的 -link 也是这样省略 sni 的。
+    /// 服务端 313.34 的 -link 也是这样省略 sni 的。
     var effectiveSNI: String {
         if isTsubasa, look == "quic",
            ["www.google.com", "google.com", "www.youtube.com", "youtube.com",
@@ -117,7 +117,7 @@ struct Node: Codable, Identifiable, Hashable {
         guard isTsubasa else { return nil }
         let lk = look == "none" ? "" : look
         if !lk.isEmpty {
-            // 313.33：look 不再要求 sni（留空自动选 16 个 HTTP/3 站点）
+            // 313.34：look 不再要求 sni（留空自动选 16 个 HTTP/3 站点）
             // 核心 subscribe 的搭配：quic 走 udp/faketcp-auto，tls 走 tcp/faketcp
             if lk == "quic" && !["udp", "auto", "faketcp-auto"].contains(transport) { return "look=quic 只能走 udp" }
             if lk == "tls" && !["tcp", "faketcp"].contains(transport) { return "look=tls 只能走 faketcp" }
@@ -886,8 +886,8 @@ enum LinkCodec {
             node.paths = max(1, min(4, Int(q["paths"] ?? "") ?? 4))
             let look = (q["look"] ?? "").lowercased()
             node.look = ["quic", "tls", "none"].contains(look) ? look : ""
-            // look 节点的伪装域名：313.33 可留空（自动选 16 个 HTTP/3 站点）；
-            // 官方 313.33 -link 在 look-name 留空时就不带 sni。
+            // look 节点的伪装域名：313.34 可留空（自动选 16 个 HTTP/3 站点）；
+            // 官方 313.34 -link 在 look-name 留空时就不带 sni。
             node.sni = q["sni"] ?? q["look-name"] ?? ""
             node.via = q["via"] ?? ""
             // 310.34 的 ip=：服务端给这个客户端绑定的隧道内地址（形如 10.9.0.5/24）。
@@ -999,7 +999,7 @@ enum LinkCodec {
 extension Node {
     /// 给 yamabiko 多节点配置用的 URI（nodes = ["tsubasa://…"]）。核心的 URI
     /// 解析器只认 password / transport / obfs / sni / look / hello / via 和 #名字，
-    /// 别的参数它不认，所以不能直接复用 link。313.33 的 look=quic 可以不带 sni。
+    /// 别的参数它不认，所以不能直接复用 link。313.34 的 look=quic 可以不带 sni。
     var tsubasaCoreURI: String {
         let credential = password.addingPercentEncoding(withAllowedCharacters: .urlUserAllowed) ?? password
         var query: [String] = []
@@ -1042,7 +1042,7 @@ extension Node {
         switch type {
         case "tsubasa":
             let credential = password.addingPercentEncoding(withAllowedCharacters: .urlUserAllowed) ?? password
-            // 分享链接字段对齐 313.33 官方 -link：transport=faketcp-auto / look=quic [+ 可选 sni] 或 obfs=tls / ip / fec / cc / streams / hop / hello。
+            // 分享链接字段对齐 313.34 官方 -link：transport=faketcp-auto / look=quic [+ 可选 sni] 或 obfs=tls / ip / fec / cc / streams / hop / hello。
             // paths 是本机客户端参数，不进分享链接（核心 URI 里照样带，见 tsubasaCoreURI）。
             let shareTransport = transport == "auto" ? "faketcp-auto" : (transport == "tcp" ? "faketcp" : transport)
             var out = "tsubasa://\(credential)@\(endpoint)?transport=\(shareTransport)"

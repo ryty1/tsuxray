@@ -51,6 +51,7 @@ type routeTable struct {
 	write     func([]routeChange) error // in order, going on past one that fails
 	add       func(routeSpec) (existed bool, err error)
 	del       func(routeSpec) error                                                                       // one that is gone is no error
+	leave     func(by any, want []routeSpec)                                                              // around.leave, nil: none is there
 	reach     func(servers []string) []string                                                             // those that a route can lead to, nil: all
 	inside    func(netip.Addr) bool                                                                       // whether what is sent there goes into the tunnel, or nowhere
 	several   bool                                                                                        // a network may have a route by each interface

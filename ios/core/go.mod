@@ -3,10 +3,10 @@ module github.com/pingmike2/tsuxray/ios/core
 go 1.27.5
 
 require (
-	// vendored 313.33 (58b7241f1b)
+	// vendored 313.34 (see docs/ios.md)
 	// yamabiko vendored at
-	// b1fcffbec8. See replace below.
-	github.com/AFK-in-RL/tsubasa v1.313.33
+	// v313.34. See replace below.
+	github.com/AFK-in-RL/tsubasa v1.313.34
 	github.com/xtls/libxray v1.261222.0
 	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0

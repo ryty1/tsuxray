@@ -67,8 +67,8 @@ struct NodeEditorView: View {
                     Section(
                         header: Text("look 伪装 / 313 服务端"),
                         footer: Text("""
-                        look：QUIC 伪装。开着时混淆不生效（两者不共用），服务端 313.33 一键脚本默认开启。
-                        伪装域名可留空：313.33 客户端按密码+服务器自动从 16 个 HTTP/3 站点选站并在被拦时换站/换端口。
+                        look：QUIC 伪装。开着时混淆不生效（两者不共用），服务端 313.34 一键脚本默认开启。
+                        伪装域名可留空：313.34 客户端按密码+服务器自动从 16 个 HTTP/3 站点选站并在被拦时换站/换端口。
                         """)) {
                         Picker("伪装 look", selection: $node.look) {
                             Text("关").tag("")
@@ -89,7 +89,7 @@ struct NodeEditorView: View {
                             .autocapitalization(.none).disableAutocorrection(true)
                             .disabled(node.look.isEmpty)
                         if node.look == "quic" && node.effectiveSNI != node.sni {
-                            Text("313.33: google/youtube/facebook 域名易被拦截，连接时改用自动选站（留空）")
+                            Text("313.34: google/youtube/facebook 域名易被拦截，连接时改用自动选站（留空）")
                                 .font(.caption).foregroundColor(.secondary)
                         }
                         TextField("端口跳跃 hop（如 10m，空=关）", text: $node.hop)

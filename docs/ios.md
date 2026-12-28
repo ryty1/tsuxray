@@ -3,9 +3,15 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.4` → `TsuXray-0.4.4-build73.ipa`。
+下载：Releases 里的 `ios-v0.4.5` → `TsuXray-0.4.5-build74.ipa`。
 
-当前版本 **0.4.4 / build 73**，隧道核心跟上上游 **yamabiko/tsubasa 313.33**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+当前版本 **0.4.5 / build 74**，隧道核心跟上上游 **yamabiko/tsubasa 313.34**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+
+## 0.4.5 / build 74（313.34）
+
+- 核心 vendored 同步 313.34：tsubasa 恢复自定义路由/直连路由（修复 313.33 误删服务器路由导致经自定义路由的服务器连不上）、突发丢包处理 CPU 降低约 17%；yamabiko 同步 313.34。保留全部本地补丁（省电静默阈值 1.5s、空闲多路径停止 5s 轮询、paths 上限 4、逐通道接力、懒加载 lane、route.default-lane、wake 统计、hello=browser 探测一致）。
+- 在线规则保持 build 73：去掉 Antigravity 分组/规则；保留王者荣耀国际服 v12 规则。
+- 服务端一键脚本同步 313.34 并新增多 VPS Mesh 组网（菜单 11 / `mesh` 子命令，详见 `server/README.md`）。
 
 ## 0.4.4 / build 73（省电修复 + 去掉 Antigravity）
 
