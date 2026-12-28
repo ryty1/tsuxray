@@ -153,7 +153,7 @@ func twoKeys(n subscribe.Node) bool { return n.Look != "" && n.Hello == "browser
 // with: the same look/hello shape as a real connection (shapeNode), so a
 // node that connects with a browser hello is probed with one too.
 func probeConfig(n subscribe.Node, password string) relay.Config {
-	cfg := relay.Config{PSK: pskFor(password), MaxWire: 1452, Obfs: n.Obfs, Control: probeControl, Hellos: &hellos}
+	cfg := relay.Config{PSK: pskFor(password), MaxWire: 1452, Obfs: n.Obfs, Control: probeControl, Hellos: &hellos, Sites: &sites}
 	if n.Look != "" { // the node takes sessions from the look's handshake alone
 		cfg.Look, cfg.LookName, cfg.Obfs, cfg.TwoKeys = n.Look, n.SNI, false, twoKeys(n)
 	}

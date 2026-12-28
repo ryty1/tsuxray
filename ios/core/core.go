@@ -39,7 +39,7 @@ func init() {
 }
 
 // Version is this binding's version.
-func Version() string { return "0.4.3" }
+func Version() string { return "0.4.4" }
 
 // TsubasaVersion is the tunnel core's version.
 func TsubasaVersion() string { return yam.Version() }

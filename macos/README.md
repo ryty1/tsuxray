@@ -1,37 +1,46 @@
-# Yamabiko macOS（313.05-split11 / build 11）
+# Yamabiko macOS（313.33-split12 / build 12）
 
-Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + split11 Go 核心（arm64）+ 内嵌网页面板。
-源码在本目录，发布包为 `Yamabiko-313.05-macOS-arm64.dmg`。
+Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + 官方 yamabiko 313.33 核心（arm64）+ 本地 Go 面板。
+源码在本目录，发布包为 `Yamabiko-313.33-macOS-arm64.dmg`。
 
 ## 目录
 
 | 路径 | 说明 |
 | --- | --- |
 | `Yamabiko/` | SwiftUI 源码（窗口、核心进程管理、设置、内嵌 WebView 面板） |
-| `Yamabiko/Resources/yamabiko` | 预编译的 split11 核心（arm64，构建脚本只做无损 strip，不重新编译） |
+| `Yamabiko/Resources/yamabiko` | 官方 yamabiko 313.33 核心（darwin/arm64） |
 | `Yamabiko/Resources/yamabiko-helper`、`run-core.sh`、`yamabiko.example.toml`、`安装说明.txt`、`AppIcon.icns` | 运行时辅助脚本、示例配置、说明、图标 |
-| `panel/index.html` | 首页/多路径/节点/分组/规则/日志面板的源码（Go `//go:embed` 单页 HTML） |
-| `tools/patch_panel_html.py` | 把 `panel/index.html` 等长嵌入 `yamabiko-panel` 二进制（Go embed 要求固定长度 81,822 字节） |
+| `panel/` | `yamabiko-panel` Go 源码 + `index.html` + `rules/groups/*.txt`（v12 规则回退，含王者荣耀国际服） |
 | `tools/trim_dwarf.py` | 移除 Go 二进制里 `strip(1)` 去不掉的压缩 `__DWARF` 段 |
-| `backup/yamabiko-panel-313.05-split11.base` | 原始 `yamabiko-panel` 二进制，用于重新嵌入 HTML |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
+
+## 313.33 适配
+
+- 核心控制接口：`control = "127.0.0.1:9301"` 时 TCP 仅提供只读状态，完整 API 在配置文件旁的
+  unix socket（`yamabiko.sock`；或 `control = "unix:..."` 指定的路径）。面板从 `-config` 推导
+  socket 路径，所有操作走 unix socket；核心未运行时面板直接离线读写配置文件（字段模型与
+  313.33 `/config/fields` 对齐，写出的 TOML 通过 `yamabiko -check`）。
+- Swift 外壳通过面板 `/api/status` 读取状态（兼容嵌套 `stats` 与 offline），停止核心走面板
+  `/api/quit` → unix `/quit`。
+- 节点/链接：支持 `look=quic` 无 `sni`（自动选站）；面板添加/订阅/切换/规则/模式/默认 v12
+  分组恢复（含王者荣耀国际服、苹果服务默认直连、保留现有策略组选择与自定义规则）。
 
 ## 构建 DMG
 
-需要 macOS arm64、Xcode（含命令行工具）和 Python 3：
+需要 macOS arm64、Xcode（含命令行工具）、Go 1.27+ 和 Python 3：
 
 ```bash
 cd macos
 bash build-dmg.sh
-# 默认输出：~/Desktop/Yamabiko-313.05-macOS-arm64.dmg
+# 默认输出：~/Desktop/Yamabiko-313.33-macOS-arm64.dmg
 # 也可以指定路径：bash build-dmg.sh /path/to/out.dmg
 ```
 
 脚本会：
 
-1. 用 `tools/patch_panel_html.py` 把 `panel/index.html` 嵌入 `yamabiko-panel`（HTML 必须不超过 81,822 字节，不足补空格，超出会失败）；
+1. 用 Go 从 `panel/` 构建 arm64 `yamabiko-panel`（内嵌 `panel/index.html` 与 v12 规则回退）；
 2. 在临时目录里 `xcodebuild`（Release，不污染源码树），`strip -x` 主程序、核心与面板；
-3. 用 `tools/trim_dwarf.py` 移除核心的 Go 压缩 `__zdebug_*` / `__DWARF` 段；
+3. 用 `tools/trim_dwarf.py` 移除核心的 Go 压缩 `__zdebug_*` / `__DWARF` 段（官方核心已无 DWARF）；
 4. 先签内嵌工具、最后签 app bundle（ad-hoc），校验签名/版本/嵌入 HTML；
 5. 在临时目录生成压缩 DMG、挂载校验后原子替换目标文件。
 
@@ -43,11 +52,12 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 面板修改说明
 
-- 面板逻辑在 `panel/index.html`，每 2 秒轮询核心 `/api/status`。
+- 面板页面在 `panel/index.html`，每 2 秒轮询 `/api/status`；后端在 `panel/main.go`、`panel/fields.go`。
 - 多路径卡片：绿条为**累计流量占比**（按各线路累计 `sent+received` 包量分摊全局累计 `bytes_up+bytes_down`，核心没有单线路字节计数），悬停行可看估算累计流量与收/发包数。
-- Go 二进制内嵌 HTML 是定长 blob，修改页面时保持总字节数不超过 81,822；`build-dmg.sh` 会在打包时校验嵌入内容与 `panel/index.html` 一致。
+- 修改面板后重新运行 `build-dmg.sh` 即可，不再需要定长嵌入补丁。
 
 ## 版本
 
-- 应用版本：`313.05-split11`，build `11`
-- 核心：`yamabiko 313.05 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)` split11
+- 应用版本：`313.33-split12`，build `12`
+- 核心：`yamabiko 313.33 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`
+- 面板：`yamabiko-panel 313.33-split12`

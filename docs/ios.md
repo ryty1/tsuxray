@@ -3,9 +3,16 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.3` → `TsuXray-0.4.3-build71.ipa`。
+下载：Releases 里的 `ios-v0.4.4` → `TsuXray-0.4.4-build72.ipa`。
 
-当前版本 **0.4.3 / build 71**，隧道核心跟上上游 **yamabiko/tsubasa 313.05**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+当前版本 **0.4.4 / build 72**，隧道核心跟上上游 **yamabiko/tsubasa 313.33**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+
+## 0.4.4 / build 72（313.33）
+
+- 核心 vendored 同步 313.33：tsubasa `58b7241`、yamabiko `b1fcffb`；保留本地补丁（路径空闲收敛/relay 替换、probeIdle=15s、wake 统计、懒加载 lane、route.default-lane、paths 上限 4、hello=browser 探测一致）。
+- 313.33 服务端链接适配：`look=quic` 可省略 `sni`（客户端自动从 16 个 HTTP/3 站点选站并在被拦时换站/换端口）；导入/导出链接改用官方 `transport=faketcp-auto` 格式并带 `ip=`；旧 google/youtube/facebook 伪装域名自动映射为留空自动选站。
+- 设置与规则：在线规则 v12 王者荣耀国际服；支持 `let-in` 等 313.33 新字段透传；导出/导入校验放宽 look 无 sni。
+- 服务端一键脚本同步 313.33（见 `server/`）。
 （`github.com/xtls/libxray` `v1.261222.0`）。
 
 ## 0.4.3 / build 71（在线规则 v12：王者荣耀国际服）

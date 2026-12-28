@@ -1,4 +1,4 @@
-Yamabiko 313.05-split11（build 11）— macOS（Apple Silicon / M 系列芯片）
+Yamabiko 313.33-split12（build 12）— macOS（Apple Silicon / M 系列芯片）
 ================================================================
 
 1. 安装
@@ -18,9 +18,16 @@ Yamabiko 313.05-split11（build 11）— macOS（Apple Silicon / M 系列芯片�
 3. 配置
    首次打开 Yamabiko 会在
    ~/Library/Application Support/Yamabiko/yamabiko.toml
-   生成示例配置。至少填写 password，以及 exits（或节点 nodes），
-   改成你自己的服务器后保存。配置可在应用「设置」页或菜单栏
-   「打开配置文件」中打开编辑。
+   生成示例配置。把 nodes 里的示例链接换成服务端一键脚本输出的
+   tsubasa:// 链接（或在面板「添加节点」粘贴），保存后再启动。
+
+   313.33 一键脚本默认链接形如：
+   tsubasa://密码@服务器:15300?transport=faketcp-auto&look=quic&ip=10.9.0.0/24&fec=1&cc=auto&streams=1&hop=10m&hello=browser#名字
+   • look=quic 且没有 sni：客户端按密码+服务器自动从 16 个 HTTP/3 站点选站，
+     域名被切断时自动换站/换端口（需服务端 313.33+、nftables 防火墙开着且
+     云安全组放行备用 UDP 端口）。
+   • 需要指定伪装域名时才在链接里加 &sni=你的域名（勿用 google/youtube/facebook）。
+   • let-in 默认 false（普通客户端不需要改）。
 
 4. 使用（原生图形界面）
    打开 Yamabiko 后是类似 Clash Verge 的主窗口，顶部可切换
@@ -29,27 +36,28 @@ Yamabiko 313.05-split11（build 11）— macOS（Apple Silicon / M 系列芯片�
    启停核心、进入设置或退出。
 
    • TUN 全局模式：需要管理员密码，所有流量经隧道，
-     国内地址直连（route.china-direct），停止时自动恢复路由与 DNS。
+     国内地址直连（route.domestic = "cn"），停止时自动恢复路由与 DNS。
    • 本地代理模式：免密码，SOCKS5 / HTTP 共用 127.0.0.1:1080，
      不接管系统流量，在应用或系统网络设置里手动填代理。
    • 主窗口左侧：首页（当前节点、延迟/丢包、流量曲线、快速切换）、
      代理（节点卡片、添加 tsubasa:// 节点）、订阅、连接、日志、
-     规则、设置（协议、MTU、DNS、FEC、混淆等 + 原始 TOML 编辑）。
+     规则（v12 含王者荣耀国际服）、设置（协议、MTU、DNS、FEC、混淆等 +
+     原始 TOML 编辑）。
    • 应用设置（⌘,）：开机自启、打开应用时自动启动核心、
      默认模式、外观（跟随系统/浅色/深色）。
 
    注意：
-   • 新增节点/订阅后，需要先「停止」再「启动」才会使用新节点；
-     切换已在运行的出口立即生效（新节点除外）。
+   • 313.33 配置修改多数会热生效；切换出口/策略组节点立即生效；
+     新增节点/订阅后如核心未运行，先启动或重启核心再使用。
    • macOS 不支持按应用路由；启动 TUN 前应用会自动调整
      [apps] enabled 与 route.rules 中的地址规则，原配置先备份为
      yamabiko.toml.bak-时间戳。
-   • 修改配置后需停止并重新启动核心生效。
 
 5. 说明与限制
    macOS 版支持 utun 全局分流与本地代理；不支持按应用路由和
    网关模式。本地面板仅监听 127.0.0.1:9377，控制接口
-   127.0.0.1:9301，均不对外开放。
+   127.0.0.1:9301（313.33 起 TCP 仅只读，完整控制 API 走配置文件旁
+   的 unix socket yamabiko.sock，由面板自动连接），均不对外开放。
 
    日志：~/Library/Logs/Yamabiko/yamabiko.log
 
@@ -57,8 +65,9 @@ Yamabiko 313.05-split11（build 11）— macOS（Apple Silicon / M 系列芯片�
    Yamabiko.app 由以下部分组成：
    • 原生 SwiftUI 外壳（主窗口 + 菜单栏图标 + 设置），
      由本机 Xcode 编译；
-   • yamabiko 核心 313.05-split11（darwin/arm64，
-     github.com/AFK-in-RL/yamabiko，核心 313.05 + split11 补丁）；
-   • 本地代理/节点/订阅/规则面板组件 yamabiko-panel。
+   • yamabiko 核心 313.33（darwin/arm64，官方
+     github.com/AFK-in-RL/yamabiko v313.33）；
+   • 本地面板 yamabiko-panel 313.33-split12（Go 源码在 panel/，
+     内嵌 dashboard 页面与 v12 分组规则回退，适配 unix 控制接口）。
 
    项目主页：https://github.com/AFK-in-RL/yamabiko

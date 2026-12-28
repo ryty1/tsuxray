@@ -2,9 +2,19 @@ import Foundation
 import AppKit
 import ServiceManagement
 
+struct CoreStatusStats: Decodable {
+    var rtt_ms: Double?
+    var loss_pct: Double?
+    var bytes_up: Int64?
+    var bytes_down: Int64?
+}
+
 struct CoreStatus: Decodable {
     var active: String?
     var version: String?
+    var offline: Bool?
+    var stats: CoreStatusStats?
+    // Legacy flat fields (older cores/panel), kept as fallback.
     var rtt_ms: Double?
     var loss_pct: Double?
     var bytes_up: Int64?
@@ -41,7 +51,6 @@ final class CoreManager: ObservableObject {
     @Published var launchAtLogin: Bool = false
 
     let panelURL = URL(string: "http://127.0.0.1:9377/")!
-    private let controlBase = "http://127.0.0.1:9301"
     private var panelProcess: Process?
     private var timer: Timer?
 
@@ -194,7 +203,9 @@ final class CoreManager: ObservableObject {
     }
 
     func refreshStatus() async {
-        guard let url = URL(string: "\(controlBase)/status") else { return }
+        // 313.33: ask the panel (which talks to the core's unix control socket)
+        // so status works whether control is TCP+unix or unix only.
+        guard let url = URL(string: "http://127.0.0.1:9377/api/status") else { return }
         var req = URLRequest(url: url)
         req.timeoutInterval = 1.5
         do {
@@ -204,16 +215,27 @@ final class CoreManager: ObservableObject {
                 return
             }
             let status = try JSONDecoder().decode(CoreStatus.self, from: data)
+            if status.offline == true {
+                running = false
+                activeNode = status.active ?? ""
+                coreVersion = ""
+                rttText = "—"
+                speedText = ""
+                lastBytes = nil
+                return
+            }
             running = true
             activeNode = status.active ?? ""
             coreVersion = status.version ?? ""
-            if let rtt = status.rtt_ms {
+            let st = status.stats
+            let rtt = st?.rtt_ms ?? status.rtt_ms
+            if let rtt = rtt, rtt > 0 {
                 rttText = String(format: "%.0f ms", rtt)
             } else {
                 rttText = "—"
             }
             let now = Date()
-            if let up = status.bytes_up, let down = status.bytes_down {
+            if let up = st?.bytes_up ?? status.bytes_up, let down = st?.bytes_down ?? status.bytes_down {
                 if let last = lastBytes {
                     let dt = max(now.timeIntervalSince(last.at), 0.1)
                     let upRate = Double(max(up - last.up, 0)) / dt
@@ -395,10 +417,11 @@ final class CoreManager: ObservableObject {
         busy = true
         message = "正在停止…"
         Task {
-            if let url = URL(string: "\(controlBase)/quit") {
+            if let url = URL(string: "http://127.0.0.1:9377/api/quit") {
                 var req = URLRequest(url: url)
                 req.httpMethod = "POST"
-                req.timeoutInterval = 3
+                req.setValue("1", forHTTPHeaderField: "X-Yamabiko-Panel")
+                req.timeoutInterval = 5
                 _ = try? await URLSession.shared.data(for: req)
             }
             for _ in 0..<6 {

@@ -3,22 +3,35 @@
 # 菜单形式参考 bigcow666/tsuxray 的服务端一键脚本；核心二进制来自官方
 # AFK-in-RL/tsubasa release，下载后做 sha256 校验。
 #
-# 313 说明（脚本默认行为）：
+# 313.33 说明（脚本默认行为）：
 #   - -mesh（多机组网）与 -update（核心自更新）不默认启用：前者需机主签名组网，
 #     后者是一次性命令；本脚本的更新走菜单 2 / update 子命令（带备份与回滚）。
 #   - -firewall 脚本不传参，沿核心默认（Linux/nftables 下自有表防陌生流量刷爆，
 #     并让 -gateway 的 UDP 回包穿过宿主防火墙）；如需完全不动宿主防火墙，
-#     手动在服务参数里加 -firewall=false。
+#     手动在服务参数里加 -firewall=false。313.33 的 QUIC look 换端口容错
+#     （域名被网络切断后 1~3 秒自动换站/换端口恢复）依赖这个默认防火墙：
+#     服务端在 nftables 里把本机空闲端口导到本服务，并在握手应答里告诉客户端
+#     备用端口；因此需要 Linux + root/CAP_NET_ADMIN + nft，且云安全组需放行
+#     这些备用 UDP 端口（只放行单个端口时备用端口会被云侧拦下，只能等三分钟
+#     自动恢复）。关掉 -firewall 或旧核心则没有备用端口。
 #   - 服务端不再传 -obfs-prefix tls（313 起 UDP 数据报不再以 TLS 记录头开头；
 #     旧链接里的 obfs=tls 无需改，313 客户端自动按新方式发）。
-#   - look-name 不要用 www.google.com / www.youtube.com / www.facebook.com
-#     （部分网络会拦这些名字，隧道会停滞约三分钟）；默认 www.fastly.com。
+#   - look-name 可留空：313.33 客户端按密码+服务器地址自动从 16 个 HTTP/3 站点
+#     里选（每条路径各选一个），某个名字被网络拦截时换站恢复；本脚本默认留空，
+#     不写 sni=。也可填自定义域名，但不要用 www.google.com / www.youtube.com /
+#     www.facebook.com（部分网络会拦这些名字）；旧配置命中会在更新/保存时
+#     自动迁移为留空（自动选择）。
 #   - 节点链接带 hello=browser，表示服务端为 313 新版（浏览器式 hello 的
 #     密钥修正需两端都新，客户端据此启用）。
 #   - paths 由客户端全局设置控制，不进节点链接、服务端也不需要，故本脚本
 #     不再提问/保存 paths（旧配置里的 PATHS 行会在下次保存配置时被清掉）。
+#   - 313.33 安全修正：-control TCP 只留只读查询（本脚本不启用 -control）；
+#     单客户端模式在 TUN 读不到时退出由 systemd 拉起（本脚本用 -multi 且
+#     systemd 配了 Restart=on-failure，OpenRC 用 supervise-daemon 守护）。
+#   - -client-to-client 本脚本不启用；如手动启用，被访问的 yamabiko 客户端需
+#     在配置里加 let-in = true 才能接受别的客户端主动连入（313.33 起）。
 set -u
-VERSION="${TSUBASA_VERSION:-313.05}"
+VERSION="${TSUBASA_VERSION:-313.33}"
 BIN="${TSUBASA_BIN:-/usr/local/bin/tsubasa-tun}"
 DIR="${TSUBASA_DIR:-/etc/tsubasa-onekey}"
 CONF="$DIR/config.env"
@@ -26,7 +39,7 @@ LOG="${TSUBASA_LOG:-/var/log/tsubasa-onekey.log}"
 SERVICE_FILE="${TSUBASA_SERVICE_FILE:-}"   # 测试可覆盖；默认按 init 系统取
 INIT_OVERRIDE="${TSUBASA_INIT:-}"          # 测试可覆盖：systemd|openrc
 RELEASE_BASE="${TSUBASA_RELEASE_BASE:-https://github.com/AFK-in-RL/tsubasa/releases/download}"
-DEFAULT_LOOK_NAME="www.fastly.com"
+DEFAULT_LOOK_NAME=""   # 313.33: 留空 = 客户端自动选 16 个 HTTP/3 站点
 STAGED_BIN=""
 STAGE_TMP=""
 BACKUP_BIN=""
@@ -46,12 +59,13 @@ service_file(){
   else echo /etc/init.d/tsubasa-onekey; fi
 }
 
-# look-name 黑名单（313 升级说明）：命中则换默认并提示，返回 0 表示改过。
+# look-name 黑名单（313 升级说明）：命中则迁移为留空（313.33 自动选站）并提示，
+# 返回 0 表示改过。
 sanitize_look_name(){
   case "$(printf '%s' "${LOOK_NAME:-}" | tr 'A-Z' 'a-z')" in
     www.google.com|google.com|www.youtube.com|youtube.com|www.facebook.com|facebook.com)
-      echo "提示: look-name $LOOK_NAME 在 313 下可能被部分网络拦截，已改为 $DEFAULT_LOOK_NAME" >&2
-      LOOK_NAME="$DEFAULT_LOOK_NAME"; SANITIZED_LOOK_NAME=1; return 0;;
+      echo "提示: look-name $LOOK_NAME 在 313 下可能被部分网络拦截，已改为留空（客户端自动选择 16 个 HTTP/3 站点）" >&2
+      LOOK_NAME=""; SANITIZED_LOOK_NAME=1; return 0;;
   esac
   return 1
 }
@@ -165,7 +179,9 @@ EOF
 name="tsubasa-onekey"
 command="$BIN"
 command_args="$(flags)"
-command_background=true
+supervisor=supervise-daemon
+respawn_delay=3
+respawn_max=0
 pidfile="/run/tsubasa-onekey.pid"
 output_log="$LOG"
 error_log="$LOG"
@@ -227,20 +243,22 @@ rollback_and_fail(){
 public_ip(){ curl -fsS4 --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}'; }
 show_link(){
   load_conf; local ip link; ip=$(public_ip)
-  # 字段与 313 客户端一致：x-transport/look/sni（或 obfs）/fec/cc/streams/hop/hello。
+  # 字段与 313.33 官方 -link 一致：transport=faketcp-auto/look/sni（或 obfs）/ip/fec/cc/streams/hop/hello。
+  # 313.33 起 sni 可省略：留空表示客户端自动选 16 个 HTTP/3 站点。
+  # ip=10.9.0.0/24 与 -tun-addr 10.9.0.1/24 + -multi 对应：客户端在网段里自选内网地址。
   # paths 不进链接（客户端全局设置）；hello=browser 表示服务端为 313 新版。
-  link="tsubasa://$PASSWORD@$ip:$PORT?x-transport=auto"
+  link="tsubasa://$PASSWORD@$ip:$PORT?transport=faketcp-auto"
   if [ -n "$LOOK" ]; then
     link="$link&look=$LOOK"
-    [ -n "$LOOK_NAME" ] && link="$link&sni=$LOOK_NAME"
+    if [ -n "$LOOK_NAME" ]; then link="$link&sni=$LOOK_NAME"; fi
   else
     link="$link&obfs=tls"
   fi
-  link="$link&fec=1&cc=$CC&streams=1&hop=10m&hello=browser#$NAME"
+  link="$link&ip=10.9.0.0/24&fec=1&cc=$CC&streams=1&hop=10m&hello=browser#$NAME"
   echo "节点链接: $link"
-  echo "注: x-transport=auto 客户端映射 faketcp-auto (UDP优先/faketcp回退)；hello=browser 表示服务端 313；paths 在客户端设置里调，不进链接。"
+  echo "注: transport=faketcp-auto = UDP优先/faketcp回退；look=quic 且无 sni 时客户端自动从 16 个 HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需服务端 313.33+、Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 表示服务端 313；paths 在客户端设置里调，不进链接。"
 }
-ask(){ local prompt=$1 def=$2 ans; read -r -p "$prompt [$def]: " ans; echo "${ans:-$def}"; }
+ask(){ local prompt=$1 def=$2 ans; if [ -n "$def" ]; then read -r -p "$prompt [$def]: " ans; else read -r -p "$prompt (留空=自动): " ans; fi; echo "${ans:-$def}"; }
 is_installed(){ [ -x "$BIN" ] && [ -f "$CONF" ]; }
 
 do_install(){
@@ -253,7 +271,7 @@ do_install(){
   local lk; lk=$(ask "look quic 伪装? y/N" "$([ -n "$LOOK" ] && echo y || echo n)")
   if [ "$lk" = y ] || [ "$lk" = Y ]; then
     LOOK=quic
-    LOOK_NAME=$(ask "look-name/sni (支持HTTP/3的域名, 勿用google/youtube/facebook)" "${LOOK_NAME:-$DEFAULT_LOOK_NAME}")
+    LOOK_NAME=$(ask "look-name/sni (自定义 HTTP/3 域名；留空=自动选 16 站；勿用 google/youtube/facebook)" "${LOOK_NAME:-$DEFAULT_LOOK_NAME}")
     sanitize_look_name || true
   else LOOK=""; LOOK_NAME=""; fi
   CC=$(ask "Copa cc(auto自动/1开/0关)" "$CC")
@@ -269,7 +287,8 @@ do_install(){
   cleanup_stage
   do_status; show_link
   echo "防火墙请放行 UDP/TCP $PORT${PORT_END:+-$PORT_END} (云安全组+本机)；-transport auto 要求该端口 TCP 也归本服务独占。"
-  echo "313: -mesh/-update 未默认启用；-firewall 沿核心默认（关：服务参数加 -firewall=false）。"
+  echo "313.33: QUIC look 换端口容错还需云安全组放行服务端 nftables 自动挑选的备用 UDP 端口（只放单端口时备用端口被云侧拦下，只能等约三分钟恢复）；-firewall 沿核心默认（关：服务参数加 -firewall=false，但会失去备用端口）。"
+  echo "313.33: -mesh/-update 未默认启用；未启用 -client-to-client（手动开启时被连入的 yamabiko 需 let-in = true）。"
 }
 
 do_update(){
@@ -295,7 +314,7 @@ do_update(){
 }
 
 do_status(){
-  load_conf; echo "版本目标 $VERSION 端口 $(listen_addr) look=${LOOK:-无} sni=${LOOK_NAME:-无} cc=$CC"
+  load_conf; echo "版本目标 $VERSION 端口 $(listen_addr) look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} cc=$CC"
   [ -x "$BIN" ] && echo "二进制: $BIN ($("$BIN" -version 2>&1 | head -1))"
   if [ "$(init_sys)" = systemd ]; then systemctl --no-pager status tsubasa-onekey 2>&1 | head -8;
   else rc-service tsubasa-onekey status; fi
@@ -307,7 +326,7 @@ do_config(){
   need_root
   [ -f "$CONF" ] || { echo "尚未安装，先选安装"; do_install; return $?; }
   load_conf
-  echo "当前: 端口 $(listen_addr) cc=$CC look=${LOOK:-无} sni=${LOOK_NAME:-无} 名=$NAME（paths 在客户端设置里调）"
+  echo "当前: 端口 $(listen_addr) cc=$CC look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} 名=$NAME（paths 在客户端设置里调）"
   PORT=$(ask "监听端口" "$PORT")
   PORT_END=$(ask "多端口结束(留空单端口, 输入 - 清除)" "${PORT_END:-}")
   [ "$PORT_END" = "-" ] && PORT_END=""
@@ -316,7 +335,7 @@ do_config(){
   local lk; lk=$(ask "look quic 伪装? y/N" "$([ -n "$LOOK" ] && echo y || echo n)")
   if [ "$lk" = y ] || [ "$lk" = Y ]; then
     LOOK=quic
-    LOOK_NAME=$(ask "look-name/sni 域名(勿用google/youtube/facebook)" "${LOOK_NAME:-$DEFAULT_LOOK_NAME}")
+    LOOK_NAME=$(ask "look-name/sni (自定义 HTTP/3 域名；留空=自动选 16 站；勿用 google/youtube/facebook)" "${LOOK_NAME:-$DEFAULT_LOOK_NAME}")
     sanitize_look_name || true
   else LOOK=""; LOOK_NAME=""; fi
   NAME=$(ask "节点名" "$NAME")

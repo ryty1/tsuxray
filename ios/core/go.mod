@@ -3,10 +3,10 @@ module github.com/pingmike2/tsuxray/ios/core
 go 1.27.5
 
 require (
-	// vendored 313.05 (14fe23b, past v1.313.5 which lacks the socket-room fix)
-	// plus post-release main commits through f7778d3; yamabiko vendored at
-	// ae31ce7. See replace below.
-	github.com/AFK-in-RL/tsubasa v1.313.6-0.20261227080004-14fe23b6c97e
+	// vendored 313.33 (58b7241f1b)
+	// yamabiko vendored at
+	// b1fcffbec8. See replace below.
+	github.com/AFK-in-RL/tsubasa v1.313.33
 	github.com/xtls/libxray v1.261222.0
 	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0
@@ -43,7 +43,7 @@ require (
 	github.com/quic-go/qpack v0.6.0 // indirect
 	github.com/refraction-networking/utls v1.8.3-0.20261108164504-a13c59ffe98b // indirect
 	github.com/robfig/cron/v3 v3.0.1 // indirect
-	github.com/sagernet/gvisor v0.0.0-20250811.0-sing-box-mod.1 // indirect
+	github.com/sagernet/gvisor v0.0.0-20260727.0-sing-box-mod.3 // indirect
 	github.com/vishvananda/netlink v1.3.1 // indirect
 	github.com/vishvananda/netns v0.0.5 // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect

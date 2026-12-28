@@ -12,9 +12,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="Yamabiko"
-CORE_VERSION="313.05"
-APP_VERSION="313.05-split11"
-BUILD_NUMBER="11"
+CORE_VERSION="313.33"
+APP_VERSION="313.33-split12"
+BUILD_NUMBER="12"
 OUT="${1:-$HOME/Desktop/Yamabiko-${CORE_VERSION}-macOS-arm64.dmg}"
 BACKUP_DIR="$ROOT/backup"
 
@@ -31,12 +31,14 @@ for f in yamabiko yamabiko-panel yamabiko-helper run-core.sh yamabiko.example.to
   [ -f "$ROOT/Yamabiko/Resources/$f" ] || fail "missing resource: Yamabiko/Resources/$f"
 done
 
-# Keep the dashboard HTML editable in panel/index.html: embed it into a fresh
-# copy of the split11 panel binary (same byte length, so Go offsets stay valid).
-PANEL_BASE="$BACKUP_DIR/yamabiko-panel-313.05-split11.base"
-if [ -f "$ROOT/panel/index.html" ] && [ -f "$PANEL_BASE" ]; then
-  step "Embedding panel/index.html into yamabiko-panel"
-  python3 "$ROOT/tools/patch_panel_html.py" "$PANEL_BASE" "$ROOT/panel/index.html" "$ROOT/Yamabiko/Resources/yamabiko-panel" >/dev/null
+# Build yamabiko-panel from panel/ (embeds panel/index.html and the v12
+# rules/groups fallback; talks to yamabiko 313.33's unix control socket).
+if [ -f "$ROOT/panel/main.go" ]; then
+  GO_BIN="${GO_BIN:-/Users/serok/Desktop/tsubasa/tsuxray-src/tsuxray/go/bin/go}"
+  if [ ! -x "$GO_BIN" ]; then GO_BIN="$(command -v go || true)"; fi
+  [ -n "$GO_BIN" ] && [ -x "$GO_BIN" ] || fail "go toolchain not found (set GO_BIN)"
+  step "Building yamabiko-panel from panel/ ($APP_VERSION)"
+  (cd "$ROOT/panel" && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 "$GO_BIN" build -trimpath -ldflags "-s -w" -o "$ROOT/Yamabiko/Resources/yamabiko-panel" .) || fail "yamabiko-panel build failed"
   chmod 755 "$ROOT/Yamabiko/Resources/yamabiko-panel"
   codesign --force --sign - --identifier org.afk-in-rl.yamabiko.panel "$ROOT/Yamabiko/Resources/yamabiko-panel" >/dev/null 2>&1
 fi

@@ -13,7 +13,7 @@
       <div class="logo">Y</div>
       <div>
         <div class="brand-name">Yamabiko</div>
-        <div class="brand-ver" id="sideVer">v313.05-split11</div>
+        <div class="brand-ver" id="sideVer">v313.33-split12</div>
       </div>
     </div>
     <nav class="nav" id="nav">
@@ -147,7 +147,7 @@
             <button class="btn sm" id="btnLaneAdd">添加策略组</button>
           </div>
           <div id="lanesList"><div class="empty">加载中…</div></div>
-          <p class="hint">内置远程分组与 TsuXray IPA 同步（全球拦截/应用净化/全球直连/微软服务/苹果服务/电报信息/OpenAI/Antigravity/油管视频/奈飞视频/TikTok/国外媒体；苹果服务默认直连，未命中走首页节点）。启动时自动拉取远程规则并缓存，拉取失败用缓存/内置 v11；各组现有选择、自定义策略组与自定义规则保留（自定义规则排在内置规则之后）。也可点「更新远程规则」立即更新。组内换节点立即生效；换到直连/拒绝/跟随首页、新建/删除策略组与规则修改需要重启 Yamabiko 后生效。</p>
+          <p class="hint">内置远程分组与 TsuXray IPA 同步（全球拦截/应用净化/王者荣耀国际服/全球直连/微软服务/苹果服务/电报信息/OpenAI/Antigravity/油管视频/奈飞视频/TikTok/国外媒体；苹果服务默认直连，未命中走首页节点）。启动时自动拉取远程规则并缓存，拉取失败用内置 v12；各组现有选择、自定义策略组与自定义规则保留（自定义规则排在内置规则之后）。也可点「更新远程规则」立即更新。组内换节点立即生效；换到直连/拒绝/跟随首页、新建/删除策略组与规则修改需要重启 Yamabiko 后生效。</p>
           <div id="laneMsg" class="result hidden"></div>
         </div>
         <div class="card">
@@ -916,14 +916,14 @@ async function saveFields(mutate, msgId, okMsg) {
   }
 }
 
-const LANE_LABELS = { microsoft: 'Ⓜ️ 微软服务', apple: '🍏 苹果服务', telegram: '📲 电报信息', openai: '🤖 OpenAI', antigravity: '🛰️ Antigravity', youtube: '📹 油管视频', netflix: '🎬 奈飞视频', tiktok: '🎵 TikTok', 'foreign-media': '🌐 国外媒体', ai: '💬 AI 服务', google: '🔍 谷歌服务', github: '🐱 Github', social: '🌐 社交媒体', streaming: '🎬 流媒体' };
+const LANE_LABELS = { 'honor-of-kings': '👑 王者荣耀国际服', microsoft: 'Ⓜ️ 微软服务', apple: '🍏 苹果服务', telegram: '📲 电报信息', openai: '🤖 OpenAI', antigravity: '🛰️ Antigravity', youtube: '📹 油管视频', netflix: '🎬 奈飞视频', tiktok: '🎵 TikTok', 'foreign-media': '🌐 国外媒体', ai: '💬 AI 服务', google: '🔍 谷歌服务', github: '🐱 Github', social: '🌐 社交媒体', streaming: '🎬 流媒体' };
 function laneLabel(lane) { return LANE_LABELS[lane] ? LANE_LABELS[lane] + '（' + lane + '）' : lane; }
 
 function renderRules(f) {
   if (!f) return;
   const direct = Array.isArray(f.direct) ? f.direct : [];
   const lanes = (f.lanes && typeof f.lanes === 'object') ? f.lanes : {};
-  const LANE_ORDER = ['microsoft','apple','telegram','openai','antigravity','youtube','netflix','tiktok','foreign-media']; const laneNames = Object.keys(lanes).sort((a,b)=>{const ia=LANE_ORDER.indexOf(a),ib=LANE_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});
+  const LANE_ORDER = ['honor-of-kings','microsoft','apple','telegram','openai','antigravity','youtube','netflix','tiktok','foreign-media']; const laneNames = Object.keys(lanes).sort((a,b)=>{const ia=LANE_ORDER.indexOf(a),ib=LANE_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});
   const summary = $('rulesSummary');
   const items = [
     ['国内直连', (f.domestic && f.domestic !== 'none') || f.china_direct ? '开启' : '关闭', ((f.domestic && f.domestic !== 'none') || f.china_direct) ? 'green' : ''],
@@ -1156,7 +1156,7 @@ async function saveSettings() {
     f.domestic = $('setChinaDirect').checked ? 'cn' : 'none'; delete f.china_direct;
     f.fec_enabled = $('setFec').checked;
     f.cc_mode = $('setCCMode').value; f.cc_enabled = f.cc_mode === 'on';
-    f.obfs_enabled = $('setObfs').checked; delete f.obfs_prefix; // 313.05: obfs prefix removed, never send it back
+    f.obfs_enabled = $('setObfs').checked; delete f.obfs_prefix; // 313.33: obfs prefix removed, never send it back
     f.reorder = $('setReorder').checked;
     f.verbose = $('setVerbose').checked;
     f.streams_tcp = $('setStreamsTcp').checked;
@@ -1280,7 +1280,7 @@ $('btnRefreshLogs').addEventListener('click', () => loadLogs(true));
 $('btnRefreshRules').addEventListener('click', () => loadFields(true).then(renderRules).catch((e) => showMsg('ruleMsg', false, e.message)));
 $('btnLaneAdd').addEventListener('click', addLane);
 $('btnRestoreDefaults').addEventListener('click', async () => {
-  if (!(await askConfirm('立即更新远程规则？会拉取内置远程分组规则（失败用缓存/内置 v11），保留各组现有选择与自定义策略组/规则，重启 Yamabiko 后生效。'))) return;
+  if (!(await askConfirm('立即更新远程规则？会拉取内置远程分组规则（失败用内置 v12），保留各组现有选择与自定义策略组/规则，重启 Yamabiko 后生效。'))) return;
   try {
     const r = await api('/api/defaults/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     showMsg('laneMsg', !!r.ok, r.message || '已更新远程规则。');
