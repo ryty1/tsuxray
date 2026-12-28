@@ -419,6 +419,7 @@ type Conn struct {
 	fullAt           time.Time
 	connConsumedBase uint64                // what streams since forgotten had consumed
 	forgotten        map[uint64]goneStream // streams forgotten lately
+	goneOrder        []uint64              // ids in forgotten, oldest first
 }
 
 // goneStream is a stream forgotten lately: a peer's is not opened again by a
@@ -1050,7 +1051,6 @@ func (c *Conn) run() {
 		c.look()
 		c.onTimers(now)
 		c.sendAll(now)
-		c.reap()
 		c.publish()
 		if c.idles() && now.Sub(c.lastRecv) >= restAfter {
 			if c.rest(); next == len(in) {
@@ -1319,7 +1319,7 @@ func (c *Conn) onFrames(frames []frame, now time.Time) {
 				s.mu.Unlock()
 				s.fail(ErrReset)
 			} else {
-				c.givenUp(f.id, now)
+				c.givenUp(f.id)
 			}
 		}
 	}
@@ -1328,11 +1328,11 @@ func (c *Conn) onFrames(frames []frame, now time.Time) {
 // givenUp notes that the peer has reset a stream of its own that nothing was heard of yet. What
 // opens it is late, or lost and still to be rebuilt, and is not to open it: the peer knows of
 // it no more, and it would be here for as long as the connection.
-func (c *Conn) givenUp(id uint64, now time.Time) {
+func (c *Conn) givenUp(id uint64) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if _, gone := c.forgotten[id]; !gone && (id%2 == 1) != c.cfg.Client {
-		c.forgotten[id] = goneStream{at: now}
+		c.forget(id, 0)
 	}
 }
 
@@ -1350,7 +1350,7 @@ func (c *Conn) peerStream(id uint64) *Stream {
 	if full {
 		// Refused, and said to be; what it sends all the same is given back to the
 		// connection's window (lateData).
-		c.forgotten[id] = goneStream{at: time.Now()}
+		c.forget(id, 0)
 		c.ctrl = append(c.ctrl, ctrlFrame{typ: fReset, id: id, code: 1})
 	}
 	return s
@@ -1788,7 +1788,19 @@ func (c *Conn) wantSend() bool {
 }
 
 func (c *Conn) sendAll(now time.Time) {
-	c.queueWindowUpdates(now)
+	c.mu.Lock()
+	ss := make([]*Stream, 0, len(c.streams))
+	for _, s := range c.streams {
+		ss = append(ss, s)
+	}
+	c.mu.Unlock()
+	candidates := c.queueWindowUpdates(now, ss)
+	c.sendQueued(now)
+	c.reap(candidates)
+}
+
+// sendQueued finishes the send, including the deferred flush and writer wakeups, before reap.
+func (c *Conn) sendQueued(now time.Time) {
 	c.queueAckFrequency()
 	defer func() {
 		c.flush(now, false)
@@ -2271,7 +2283,7 @@ func (c *Conn) sendFailed(now time.Time, n int, err error) {
 // waits behind no download, and downloads go evenly. Lately is halved for each
 // round trip gone by: with all it ever sent counted, a connection that has
 // brought pages for an hour would wait for a new download to come level.
-func (c *Conn) queueWindowUpdates(now time.Time) {
+func (c *Conn) queueWindowUpdates(now time.Time, ss []*Stream) []*Stream {
 	c.backlog, c.busiest, c.long = 0, 0, false
 	rtt := c.rtt()
 	renew := max(c.free()/creditStep, 1) // by the last turn's count of what was read: no more than now
@@ -2280,12 +2292,8 @@ func (c *Conn) queueWindowUpdates(now time.Time) {
 		c.halvedAt = now
 	}
 	c.ready = c.ready[:0]
-	c.mu.Lock()
-	ss := make([]*Stream, 0, len(c.streams))
-	for _, s := range c.streams {
-		ss = append(ss, s)
-	}
-	c.mu.Unlock()
+	// Reuse the snapshot for reap, overwriting only entries already visited.
+	candidates := ss[:0]
 	var consumed uint64
 	var resets []*Stream
 	for _, s := range ss {
@@ -2295,6 +2303,11 @@ func (c *Conn) queueWindowUpdates(now time.Time) {
 		}
 		if s.wantReset && !s.resetSent {
 			resets = append(resets, s)
+		}
+		// Only the connection loop can receive a FIN or reset or their acks.
+		// A reader can still drain the stream before reap checks finished.
+		if s.resetRecv || s.resetAcked || (s.finRecv && s.finAcked) {
+			candidates = append(candidates, s)
 		}
 		consumed += s.consumedTotal()
 		if !s.resetSent && !s.resetRecv {
@@ -2332,6 +2345,7 @@ func (c *Conn) queueWindowUpdates(now time.Time) {
 		c.connRecvMax = next
 		c.ctrl = append(c.ctrl, ctrlFrame{typ: fMaxData, id: 0, max: c.connRecvMax})
 	}
+	return candidates
 }
 
 // free is what unread bytes leave of the connection's window.
@@ -2519,11 +2533,13 @@ func (c *Conn) resetStream(s *Stream, code byte) {
 	s.fail(ErrReset)
 }
 
-// reap forgets streams that are finished both ways.
-func (c *Conn) reap() {
+// reap forgets streams that are finished both ways. Even with no candidates,
+// old entries in forgotten may need to expire.
+func (c *Conn) reap(candidates []*Stream) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	for id, s := range c.streams {
+	for _, s := range candidates {
+		id := s.id
 		s.mu.Lock()
 		done := s.finished()
 		consumed, high := s.consumedTotal(), s.recvHigh
@@ -2534,17 +2550,20 @@ func (c *Conn) reap() {
 			if (id%2 == 1) != c.cfg.Client {
 				c.theirs--
 			}
-			c.forgotten[id] = goneStream{time.Now(), high}
+			c.forget(id, high)
 		}
 	}
-	if len(c.forgotten) > 1024 {
-		cut := time.Now().Add(-time.Minute)
-		for id, g := range c.forgotten {
-			if g.at.Before(cut) {
-				delete(c.forgotten, id)
-			}
-		}
+	for len(c.goneOrder) > 0 && time.Since(c.forgotten[c.goneOrder[0]].at) > time.Minute {
+		delete(c.forgotten, c.goneOrder[0])
+		c.goneOrder = c.goneOrder[1:]
 	}
+}
+
+// forget adds a new entry under c.mu. Stamp it here, not with the receive
+// batch's earlier time, so that entries expire in the order they were added.
+func (c *Conn) forget(id, high uint64) {
+	c.forgotten[id] = goneStream{time.Now(), high}
+	c.goneOrder = append(c.goneOrder, id)
 }
 
 // lateData takes what arrives for a stream forgotten here as read: the peer

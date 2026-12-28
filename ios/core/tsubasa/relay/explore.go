@@ -216,8 +216,11 @@ func (c *Client) explore(l *link.Link, mw *multiWire) {
 	if len(said.ports) < 2 {
 		c.tellCarry(l, mw, link.CarryFew, true)
 	}
-	if !l.Busy() {
+	if c.cfg.paths() > 1 && !l.Busy() {
 		// Local patch: idle collapse to 1 keeper, recycle extra sockets after 60s.
+		// Only with several paths: a single-path config (and mesh, whose paths
+		// default to 1) keeps upstream's behaviour, where an idle session still
+		// holds the ways it has.
 		if e.idleAt.IsZero() {
 			e.idleAt = now
 		}
@@ -385,7 +388,11 @@ func (c *Client) explore(l *link.Link, mw *multiWire) {
 		// As many flows as may carry traffic each way -- the two ends need
 		// not use the same -- and the session's first, which is kept whether
 		// it carries or not, and the one on trial.
-		if len(stats) >= c.cfg.paths() { // TsuXray: hard cap = user paths setting
+		limit := min(2*c.cfg.paths()+2+len(e.kept), crypto.MaxPaths)
+		if c.cfg.paths() > 1 {
+			limit = c.cfg.paths() // TsuXray: hard cap = user paths setting
+		}
+		if len(stats) >= limit {
 			return // every flow is in use, and there are as many as there may be
 		}
 		if path, found = l.SparePath(); !found {
@@ -509,7 +516,7 @@ func (c *Client) holdEach(l *link.Link, mw *multiWire, places []netip.AddrPort) 
 		if len(at) == 0 || slices.ContainsFunc(slices.Collect(maps.Keys(e.kept)), func(p uint8) bool { return e.places[p].Addr() == a.Addr() }) {
 			continue
 		}
-		if len(l.Paths()) >= c.cfg.paths() {
+		if c.cfg.paths() > 1 && len(l.Paths()) >= c.cfg.paths() {
 			return
 		} // local patch hard cap
 		path, ok := l.SparePath()

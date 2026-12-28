@@ -1,10 +1,14 @@
 # TsuXray
 
-支持 tsubasa 隧道与 Xray 核心的 iOS 客户端，并提供服务端一键安装脚本。
+支持 tsubasa 隧道与 Xray 核心的 iOS 客户端、Yamabiko macOS 客户端，并提供服务端一键安装脚本。
 
 ## iOS 客户端
 
-  源码见 [`ios/`](ios/) 目录。
+  源码见 [`ios/`](ios/) 目录，说明见 [`docs/ios.md`](docs/ios.md)。发布包为 `TsuXray-0.4.3-build70.ipa`。
+
+## macOS 客户端（Yamabiko）
+
+  源码见 [`macos/`](macos/) 目录，构建说明见 [`macos/README.md`](macos/README.md)。发布包为 `Yamabiko-313.05-macOS-arm64.dmg`。
 
 ## 服务端一键安装
 

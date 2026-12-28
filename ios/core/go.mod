@@ -3,8 +3,9 @@ module github.com/pingmike2/tsuxray/ios/core
 go 1.27.5
 
 require (
-	// vendored 313.05 pinned at 14fe23b (past v1.313.5, which lacks the
-	// socket-room fix); yamabiko vendored at ae31ce7. See replace below.
+	// vendored 313.05 (14fe23b, past v1.313.5 which lacks the socket-room fix)
+	// plus post-release main commits through f7778d3; yamabiko vendored at
+	// ae31ce7. See replace below.
 	github.com/AFK-in-RL/tsubasa v1.313.6-0.20261227080004-14fe23b6c97e
 	github.com/xtls/libxray v1.261222.0
 	golang.org/x/net v0.65.0

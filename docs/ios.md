@@ -3,7 +3,7 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.1` → `TsuXray.ipa`。
+下载：Releases 里的 `ios-v0.4.3` → `TsuXray-0.4.3-build70.ipa`。
 
 当前版本 **0.4.3 / build 70**，隧道核心跟上上游 **yamabiko/tsubasa 313.05**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
 （`github.com/xtls/libxray` `v1.261222.0`）。
@@ -26,6 +26,7 @@ CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未�
   rebase（会丢本地补丁与 ryty1 规则源）；其 Command/CommandReply 字段修复
   本树已有，核对无缺。
 - 未真机验证（IPA 由用户跑 build-ipa.sh 后测）。
+- 2026-12-28：构建优化（`-trimpath`、仅 arm64、`strip -x`、关闭 dSYM、DerivedData 移出源码树），IPA 约 33.6 MB；首页状态项固定显示不闪动，连接前按配置固定显示待命通道（未连接为灰色），日志改为最新在上倒序。
 
 ## 0.4.1 / build 26（312.25）
 

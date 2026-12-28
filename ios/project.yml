@@ -26,7 +26,9 @@ targets:
     type: application
     platform: iOS
     sources:
-      - App
+      - path: App
+        excludes:
+          - "Info*.plist"
       - Shared
     dependencies:
       - target: TsuXrayTunnel
@@ -46,18 +48,25 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: TsuXray
-        CFBundleShortVersionString: "0.4.3"
-        CFBundleVersion: "70"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
   TsuXrayTunnel:
     type: app-extension
     platform: iOS
     sources:
-      - Tunnel
+      - path: Tunnel
+        excludes:
+          - "Info*.plist"
       - Tunnel/Assets
       - Shared
     dependencies:
@@ -76,8 +85,8 @@ targets:
       path: Tunnel/Info.plist
       properties:
         CFBundleDisplayName: TsuXray Tunnel
-        CFBundleShortVersionString: "0.4.3"
-        CFBundleVersion: "70"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider

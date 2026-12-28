@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yamabiko</title>
+<style>:root{--bg:#081019;--side:#0b1621;--card:#0f1e2b;--card2:#132737;--line:#1b3648;--line2:#24475d;--text:#e7f2f7;--muted:#86a2b3;--dim:#5f7b8c;--accent:#34d399;--accent2:#10b981;--blue:#60a5fa;--amber:#fbbf24;--red:#f87171;--radius:14px;}html{color-scheme:dark;}*{box-sizing:border-box;}::-webkit-scrollbar{width:8px;height:8px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:#24475d;border-radius:999px;}::-webkit-scrollbar-thumb:hover{background:#33617d;}html,body{margin:0;padding:0;height:100%;}body{background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Segoe UI",sans-serif;overflow:hidden;}.app{display:flex;height:100vh;}.sidebar{width:210px;flex:none;background:linear-gradient(180deg,#0c1824,#091420);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 14px;overflow:hidden;}nav.nav{scrollbar-width:none;}nav.nav::-webkit-scrollbar{display:none;}.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;}.logo{width:38px;height:38px;border-radius:11px;flex:none;background:linear-gradient(160deg,#17384a,#0a1d29);border:2px solid var(--accent);display:grid;place-items:center;font-weight:800;font-size:19px;color:#f4fbfd;box-shadow:0 4px 18px rgba(52,211,153,.18);}.brand-name{font-size:16px;font-weight:800;letter-spacing:.3px;}.brand-ver{font-size:11px;color:var(--dim);margin-top:-1px;}nav.nav{display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto;}nav.nav button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;color:var(--muted);font:inherit;font-weight:600;padding:9px 11px;border-radius:10px;cursor:pointer;text-align:left;transition:background .12s,color .12s;}nav.nav button svg{width:17px;height:17px;flex:none;}nav.nav button:hover{color:var(--text);background:rgba(255,255,255,.04);}nav.nav button.on{color:var(--accent);background:rgba(52,211,153,.1);}.side-foot{border-top:1px solid var(--line);padding-top:12px;margin-top:8px;}.conn-line{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted);padding:0 4px 8px;}.conn-line .dot{width:8px;height:8px;border-radius:50%;background:#5b7383;flex:none;}.conn-line.ok .dot{background:var(--accent);box-shadow:0 0 8px rgba(52,211,153,.8);}.conn-line.ok{color:#a7f3d6;}.side-active{font-size:11.5px;color:var(--dim);padding:0 4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.btn-stop{width:100%;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.35);color:#fca5a5;border-radius:9px;padding:7px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;}.btn-stop .short{display:none;}.btn-stop:hover:enabled{background:rgba(248,113,113,.16);}.btn-stop:disabled{opacity:.4;cursor:default;}.btn-stop.arm{background:rgba(248,113,113,.25);color:#fff;border-color:var(--red);}.main{flex:1;min-width:0;display:flex;flex-direction:column;}.topbar{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(9,19,28,.75);backdrop-filter:blur(8px);}.page-title{font-size:17px;font-weight:800;}.top-chips{display:flex;align-items:center;gap:8px;}.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12px;color:var(--muted);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.chip b{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;}.content{flex:1;overflow-y:auto;padding:20px 24px 40px;}.page{display:none;max-width:1080px;margin:0 auto;}.page.on{display:block;}.banner{max-width:1080px;margin:0 auto 14px;padding:11px 15px;border-radius:12px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.4);color:#fecaca;white-space:pre-wrap;font-size:13px;}.banner.hidden{display:none;}.card{background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(0,0,0,.05)),var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;}.card-head h3{margin:0;font-size:14.5px;font-weight:800;}.hint{color:var(--muted);font-size:12.5px;line-height:1.65;margin:8px 0 0;}.footnote{color:var(--dim);font-size:12px;margin:4px 2px 0;}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}.row.end{justify-content:flex-end;}.empty{color:var(--muted);font-size:13px;padding:14px 4px;}.stats{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;}.stat{margin:0;padding:14px 16px;min-width:0;overflow:hidden;}.stat .lbl{color:var(--muted);font-size:12px;margin-bottom:4px;}.stat .v{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.stat .v.sm{font-size:15px;font-weight:700;}.stat .v.accent{color:var(--accent);}.stat .sub{color:var(--dim);font-size:11.5px;margin-top:2px;height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.chart-card{padding-bottom:10px;}.home-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:14px;align-items:stretch;margin-bottom:14px;height:352px;}.home-split > .card{margin:0;min-width:0;height:352px;overflow:hidden;}#pathsBox{overflow-y:auto;scrollbar-width:thin;}.home-split canvas#trafficChart{height:282px;}.paths-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}.paths-head h3{margin:0;font-size:14.5px;font-weight:800;}.paths-count{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums;}.paths-note{color:var(--muted);font-size:12px;margin-bottom:8px;}.path-row{display:grid;grid-template-columns:42px minmax(0,1fr) 44px 66px;gap:5px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.045);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;}.path-row:first-of-type{border-top:0;}.path-rtt{color:var(--muted);text-align:right;}.path-bar{height:8px;background:#1b2b3a;border-radius:99px;overflow:hidden;}.path-bar i{display:block;width:0;height:100%;background:linear-gradient(90deg,#159b74,#2ee6a8);border-radius:99px;transition:width .35s ease;}.path-loss{color:var(--muted);font-size:11.5px;text-align:right;}.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);}.legend b{color:var(--text);font-variant-numeric:tabular-nums;}.legend .up{color:var(--accent);}.legend .down{color:var(--blue);}canvas#trafficChart{width:100%;height:170px;display:block;}.proxy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));grid-auto-rows:96px;gap:10px;min-height:96px;align-content:start;}.proxy-card{position:relative;border:1px solid var(--line);border-radius:12px;padding:11px 12px 9px;background:rgba(8,20,30,.55);cursor:pointer;transition:border-color .12s,transform .12s,background .12s;height:96px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}.valid-ribbon{position:absolute;top:11px;right:-30px;width:96px;transform:rotate(45deg);text-align:center;font-size:10.5px;font-weight:800;letter-spacing:2px;color:#fff;padding:2px 0;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:2;}.valid-ribbon.ok{background:#10b981;}.valid-ribbon.bad{background:#ef4444;}.proxy-card:hover{border-color:var(--line2);background:rgba(18,40,56,.65);}.proxy-card.active{border-color:rgba(52,211,153,.65);background:rgba(16,185,129,.1);box-shadow:0 0 0 1px rgba(52,211,153,.25),0 6px 20px rgba(16,185,129,.1);}.proxy-card.busy{opacity:.55;cursor:default;}.proxy-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;}.proxy-name{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;padding-right:30px;flex:1 1 auto;min-width:0;}.proxy-check{color:var(--accent);font-weight:800;font-size:14px;flex:none;}.proxy-meta{color:var(--muted);font-size:11.5px;margin-top:4px;height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.proxy-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;min-width:0;}.lat{display:inline-block;padding:2px 8px;border-radius:999px;line-height:1.55;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;background:rgba(255,255,255,.06);color:var(--muted);border:1px solid transparent;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;}.lat.fast{color:#a7f3d6;background:rgba(52,211,153,.13);border-color:rgba(52,211,153,.3);}.lat.mid{color:#fde68a;background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.3);}.lat.slow{color:#fecaca;background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.3);}.proxy-type{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;}.profile-card{padding:0;overflow:hidden;}.profile-top{display:flex;align-items:center;gap:14px;padding:18px;border-bottom:1px solid var(--line);}.profile-icon{width:48px;height:48px;border-radius:13px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#1b4158,#0c2231);border:1px solid var(--line2);color:var(--accent);font-weight:800;font-size:20px;}.profile-main{flex:1;min-width:0;}.profile-title{font-weight:800;font-size:15px;}.profile-url{color:var(--muted);font-size:12.5px;word-break:break-all;margin-top:2px;}.profile-meta{color:var(--dim);font-size:12px;margin-top:3px;}.profile-form{padding:16px 18px 18px;}label.fld{display:block;color:var(--muted);font-size:12px;margin-bottom:6px;}input[type=url],input[type=text],input[type=number],select,textarea{width:100%;background:#091722;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;outline:none;}input:focus,select:focus,textarea:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(52,211,153,.12);}input:disabled{opacity:.5;}textarea{min-height:96px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;}textarea.code{min-height:380px;line-height:1.5;}.btn{background:var(--accent2);color:#04211a;border:none;border-radius:9px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}.btn:hover{filter:brightness(1.08);}.btn:disabled{opacity:.45;cursor:default;filter:none;}.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:600;}.btn.ghost:hover{border-color:var(--accent2);}.btn.sm{padding:5px 11px;font-size:12.5px;border-radius:8px;}.result{margin-top:12px;padding:10px 13px;border-radius:10px;white-space:pre-wrap;font-size:13px;border:1px solid var(--line);background:rgba(8,20,28,.7);}.result.ok{border-color:rgba(52,211,153,.45);color:#c9f7e5;background:rgba(16,185,129,.1);}.result.err{border-color:rgba(248,113,113,.45);color:#fecaca;background:rgba(248,113,113,.1);}.result.hidden{display:none;}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;}.form-grid .full{grid-column:1 / -1;}.field .hint{margin-top:4px;}.switch-row{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:rgba(8,20,28,.45);}.switch-row span{font-size:13px;color:var(--text);}.switch-row small{display:block;color:var(--dim);font-size:11.5px;}.switch{position:relative;width:40px;height:22px;flex:none;}.switch input{opacity:0;width:0;height:0;}.switch i{position:absolute;inset:0;background:#234152;border-radius:999px;transition:.15s;cursor:pointer;}.switch i::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#cfe7f2;top:3px;left:3px;transition:.15s;}.switch input:checked + i{background:rgba(52,211,153,.55);}.switch input:checked + i::after{transform:translateX(18px);background:#fff;}.logs{margin:0;background:#06111a;border:1px solid var(--line);border-radius:11px;padding:12px 14px;height:480px;overflow:auto;font-size:12px;line-height:1.6;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;color:#c6dbe6;}.check{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;cursor:pointer;}.check input{accent-color:var(--accent2);}table.tbl{width:100%;border-collapse:collapse;font-size:12.5px;}table.tbl th{text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;}table.tbl td{padding:8px 10px;border-bottom:1px solid rgba(27,54,72,.55);vertical-align:top;word-break:break-all;}table.tbl tr:last-child td{border-bottom:none;}.tbl-wrap{overflow-x:auto;}.rules-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}.rs-item{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:rgba(8,20,28,.45);}.rs-item .k{color:var(--muted);font-size:11.5px;}.rs-item .v{font-weight:700;font-size:14px;margin-top:2px;}.rule-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(27,54,72,.55);font-size:13px;}.rule-row:last-child{border-bottom:none;}.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(96,165,250,.14);color:#bfdbfe;border:1px solid rgba(96,165,250,.3);flex:none;}.badge.green{background:rgba(52,211,153,.14);color:#a7f3d6;border-color:rgba(52,211,153,.35);}.badge.red{background:rgba(248,113,113,.14);color:#fecaca;border-color:rgba(248,113,113,.35);}.rule-val{flex:1;word-break:break-all;}.rule-target{color:var(--muted);font-size:12px;flex:none;}.rule-row.warn .rule-target{color:#fca5a5;}.lane-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(27,54,72,.55);font-size:13px;flex-wrap:wrap;}.lane-row:last-child{border-bottom:none;}.lane-name{font-weight:700;min-width:110px;word-break:break-all;}.lane-row select{width:auto;flex:1;min-width:170px;padding:5px 9px;}.editor-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}.editor-row select,.editor-row input{width:auto;}.editor-row input{flex:1;min-width:170px;}.btn.danger{background:transparent;color:#fca5a5;border:1px solid rgba(248,113,113,.4);font-weight:600;}.lat.stale{opacity:.65;}.modal{position:fixed;inset:0;background:rgba(3,8,13,.65);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px;}.modal.hidden{display:none;}.modal-box{width:min(560px,100%);background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5);}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}.modal-head h3{margin:0;font-size:15px;}.icon-btn{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:4px 8px;border-radius:8px;}.icon-btn:hover{background:rgba(255,255,255,.06);color:var(--text);}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);max-width:min(640px,90vw);background:#12313f;color:var(--text);border:1px solid var(--line2);border-radius:12px;padding:10px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:all .2s ease;white-space:pre-wrap;font-size:13px;z-index:30;}#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}#toast.err{border-color:rgba(248,113,113,.55);}code{background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;font-size:12px;}@media (max-width:860px){.sidebar{width:64px;padding:12px 8px;}.brand-name,.brand-ver,nav.nav button span.lbl,.side-active,.btn-stop .long{display:none;}.btn-stop .short{display:inline;}.brand{justify-content:center;padding:4px 0 14px;}nav.nav button{justify-content:center;padding:10px 0;}.conn-line{justify-content:center;}.conn-line span.txt{display:none;}.stats{grid-template-columns:repeat(2,minmax(0,1fr));}.home-split{grid-template-columns:1fr;}.home-split canvas#trafficChart{height:180px;}.form-grid{grid-template-columns:1fr;}.content{padding:14px;}.top-chips .chip:nth-child(1){display:none;}}</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">Y</div>
+      <div>
+        <div class="brand-name">Yamabiko</div>
+        <div class="brand-ver" id="sideVer">v313.05-split11</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-page="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span class="lbl">首页</span></button>
+      <button data-page="proxies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg><span class="lbl">代理</span></button>
+      <button data-page="profiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg><span class="lbl">订阅</span></button>
+      <button data-page="connections"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span class="lbl">连接</span></button>
+      <button data-page="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 10h16M4 15h10M4 20h13"/></svg><span class="lbl">日志</span></button>
+      <button data-page="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M5 7h14"/><path d="m5 7-3 6a4 4 0 0 0 6 0L5 7Zm14 0-3 6a4 4 0 0 0 6 0l-3-6Z"/></svg><span class="lbl">规则</span></button>
+      <button data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="lbl">设置</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="conn-line" id="sideConn"><span class="dot"></span><span class="txt" id="sideConnTxt">未连接</span></div>
+      <div class="side-active" id="sideActive">当前：—</div>
+      <button class="btn-stop" id="btnStop"><span class="long">停止核心</span><span class="short">停止</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="page-title" id="pageTitle">首页</div>
+      <div class="top-chips">
+        <span class="chip">当前节点 <b id="topActive">—</b></span>
+        <span class="chip">RTT <b id="topRtt">—</b></span>
+        <button class="btn ghost sm" id="btnRefreshTop">刷新</button>
+      </div>
+    </header>
+    <div class="content">
+      <div class="banner hidden" id="banner"></div>
+
+      <section class="page on" id="page-home">
+        <div class="stats">
+          <div class="card stat"><div class="lbl">当前节点 / 出口</div><div class="v accent" id="homeActive">—</div><div class="sub" id="homeExits">—</div></div>
+          <div class="card stat"><div class="lbl">延迟</div><div class="v" id="homeRtt">—</div></div>
+          <div class="card stat"><div class="lbl">丢包</div><div class="v" id="homeLoss">—</div></div>
+          <div class="card stat"><div class="lbl">累计上行</div><div class="v" id="homeUp">—</div></div>
+          <div class="card stat"><div class="lbl">累计下行</div><div class="v" id="homeDown">—</div></div>
+        </div>
+        <div class="home-split">
+          <div class="card chart-card">
+            <div class="card-head" style="margin-bottom:4px">
+              <h3>并发流量</h3>
+              <div class="legend"><span class="up">上行 <b id="rateUp">0 B/s</b></span><span class="down">下行 <b id="rateDown">0 B/s</b></span></div>
+            </div>
+            <canvas id="trafficChart"></canvas>
+          </div>
+          <div class="card" id="pathsBox"></div>
+        </div>
+        <div class="card">
+          <div class="card"><div class="card-head"><h3>代理模式</h3></div><div style="display:flex;gap:12px;padding:12px"><button class="modeBtn" data-mode="rule">规则</button><button class="modeBtn" data-mode="global">全局</button><button class="modeBtn" data-mode="direct">直连</button></div></div>
+        <div class="card-head"><h3>快速切换</h3><div class="row">
+            <label class="check" title="每分钟探测一次；当前节点无响应或明显更慢时自动切换到最快节点"><input type="checkbox" id="autoSelect"> 自动选择最快节点</label>
+            <button class="btn ghost sm" id="btnHomeRefresh">刷新节点</button></div></div>
+          <div class="proxy-grid" id="homeProxies"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-proxies">
+        <div class="card">
+          <div class="card-head">
+            <h3>节点 / 出口</h3>
+            <div class="row">
+              <button class="btn sm" id="btnOpenAdd">＋ 添加节点</button>
+              <button class="btn ghost sm" id="btnRefreshProxies">刷新</button>
+            </div>
+          </div>
+          <div class="proxy-grid" id="proxyGrid"></div>
+        </div>
+        <p class="footnote">点击卡片切换当前节点/出口。未启动时也可以添加节点或更新订阅，点卡片即设为起始节点；运行中切换已有出口立即生效，新添加的节点需重启后生效。</p>
+      </section>
+
+      <section class="page" id="page-profiles">
+        <div class="card profile-card">
+          <div class="profile-top">
+            <div class="profile-icon">Y</div>
+            <div class="profile-main">
+              <div class="profile-title">Yamabiko 订阅</div>
+              <div class="profile-url" id="profUrl">尚未设置</div>
+              <div class="profile-meta" id="profMeta">—</div>
+            </div>
+            <button class="btn" id="btnSubRefetch">更新订阅</button>
+          </div>
+          <div class="profile-form">
+            <label class="fld" for="subUrl">订阅链接</label>
+            <div class="row" style="flex-wrap:nowrap">
+              <input id="subUrl" type="url" placeholder="https://example.com/subscribe?token=..." spellcheck="false">
+              <button class="btn" id="btnSubSave">保存并更新</button>
+            </div>
+            <p class="hint">未启动核心时也可以添加节点、更新订阅。订阅拉取到的节点会覆盖现有节点列表（策略组与分流规则保留），启动 Yamabiko 后生效。</p>
+            <div id="subMsg" class="result hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-connections">
+        <div class="card">
+          <div class="card-head">
+            <h3>活动连接</h3>
+            <div class="row">
+              <label class="check"><input type="checkbox" id="connAuto" checked> 自动刷新</label>
+              <button class="btn ghost sm" id="btnRefreshConn">刷新</button>
+            </div>
+          </div>
+          <div id="connBox"><div class="empty">加载中…</div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-logs">
+        <div class="card">
+          <div class="card-head">
+            <h3>核心日志</h3>
+            <div class="row">
+              <label class="check"><input type="checkbox" id="logAuto" checked> 自动刷新</label>
+              <button class="btn ghost sm" id="btnRefreshLogs">刷新</button>
+            </div>
+          </div>
+          <pre id="logBox" class="logs">暂无日志</pre>
+        </div>
+      </section>
+
+      <section class="page" id="page-rules">
+        <div class="card">
+          <div class="card-head"><h3>路由概览</h3><button class="btn ghost sm" id="btnRefreshRules">刷新</button></div>
+          <div id="rulesSummary" class="rules-summary"><div class="empty">加载中…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>策略组（lanes）</h3><button class="btn ghost sm" id="btnRestoreDefaults">更新远程规则</button></div>
+          <div class="editor-row">
+            <input id="laneNewName" type="text" placeholder="组名（英文/数字/-/_，如 video）" spellcheck="false">
+            <select id="laneNewNode"></select>
+            <button class="btn sm" id="btnLaneAdd">添加策略组</button>
+          </div>
+          <div id="lanesList"><div class="empty">加载中…</div></div>
+          <p class="hint">内置远程分组与 TsuXray IPA 同步（全球拦截/应用净化/全球直连/微软服务/苹果服务/电报信息/OpenAI/Antigravity/油管视频/奈飞视频/TikTok/国外媒体；苹果服务默认直连，未命中走首页节点）。启动时自动拉取远程规则并缓存，拉取失败用缓存/内置 v11；各组现有选择、自定义策略组与自定义规则保留（自定义规则排在内置规则之后）。也可点「更新远程规则」立即更新。组内换节点立即生效；换到直连/拒绝/跟随首页、新建/删除策略组与规则修改需要重启 Yamabiko 后生效。</p>
+          <div id="laneMsg" class="result hidden"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>分流规则（route.rules）</h3></div>
+          <div class="editor-row">
+            <select id="ruleNewKind">
+              <option value="suffix">域名后缀 suffix</option>
+              <option value="domain">完整域名 domain</option>
+              <option value="keyword">关键词 keyword</option>
+              <option value="cidr">地址段 cidr</option>
+              <option value="list">列表文件 list</option>
+            </select>
+            <input id="ruleNewValue" type="text" placeholder="如 youtube.com" spellcheck="false">
+            <select id="ruleNewTarget">
+              <option value="proxy">代理 proxy</option>
+              <option value="direct">直连 direct</option>
+              <option value="block">拒绝 block</option>
+            </select>
+            <button class="btn sm" id="btnRuleAdd">添加规则</button>
+          </div>
+          <div class="switch-row" style="margin-top:12px"><div><span>自动分流（域名分流 names）</span><small>names.enabled；域名规则需要开启，修改后重启生效</small></div><label class="switch"><input type="checkbox" id="namesEnabled"><i></i></label></div>
+          <div id="rulesList"><div class="empty">加载中…</div></div>
+          <p class="hint">自动分流：全球拦截→应用净化→全球直连→各策略组，未命中走首页节点。支持域名/后缀/关键词/CIDR 规则，TUN 与本地代理都分流。规则与自动分流开关的修改需要重启 Yamabiko 后生效。</p>
+          <div id="ruleMsg" class="result hidden"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="card">
+          <div class="card-head">
+            <h3>基础设置</h3>
+            <div class="row">
+              <button class="btn ghost sm" id="btnSettingsReload">重新加载</button>
+              <button class="btn sm" id="btnSettingsSave">保存设置</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label class="fld" for="setTransport">传输协议（transport）</label>
+              <select id="setTransport">
+                <option value="udp">udp（默认）</option>
+                <option value="tcp">tcp（TLS 流）</option>
+                <option value="auto">auto</option>
+                <option value="faketcp">faketcp</option>
+                <option value="faketcp-auto">faketcp-auto</option>
+              </select></div>
+            <div class="field"><label class="fld" for="setMtu">接口 MTU（mtu）</label><input id="setMtu" type="number" min="576" max="65535"></div>
+            <div class="field"><label class="fld" for="setTunMtu">TUN MTU（tun-mtu）</label><input id="setTunMtu" type="number" min="576" max="65535"></div>
+            <div class="field"><label class="fld" for="setPaths">并发路径数（paths）</label><input id="setPaths" type="number" min="1" max="8"></div>
+            <div class="field"><label class="fld" for="setRouteIPv6">IPv6 路由（route.ipv6）</label>
+              <select id="setRouteIPv6"><option value="block">block（默认，拒绝 IPv6）</option><option value="direct">direct（IPv6 直连）</option><option value="tunnel">tunnel（IPv6 走隧道）</option></select></div>
+            <div class="field full"><label class="fld" for="setDns">DNS 解析器（dns，逗号分隔）</label><input id="setDns" type="text" placeholder="1.1.1.1, 8.8.8.8"></div>
+            <div class="field"><label class="fld" for="setControl">控制接口（control）</label><input id="setControl" type="text" placeholder="127.0.0.1:9301"></div>
+            <div class="field"><label class="fld" for="setSocks">本地代理监听（socks-listen，留空为 TUN 模式）</label><input id="setSocks" type="text" placeholder="127.0.0.1:1080"></div>
+            <div class="field full">
+              <div class="form-grid" style="gap:10px">
+                <div class="switch-row"><div><span>国内地址直连</span><small>route.china-direct</small></div><label class="switch"><input type="checkbox" id="setChinaDirect"><i></i></label></div>
+                <div class="switch-row"><div><span>前进纠错 FEC</span><small>fec.enabled</small></div><label class="switch"><input type="checkbox" id="setFec"><i></i></label></div>
+                <div class="field"><label class="fld" for="setCCMode">Copa 拥塞控制（cc.mode，节点链接 cc= 优先）</label>
+                  <select id="setCCMode"><option value="auto">auto（丢包≥10% 自动开）</option><option value="on">on（常开）</option><option value="off">off（关）</option></select></div>
+                <div class="switch-row"><div><span>外层混淆</span><small>obfs.enabled</small></div><label class="switch"><input type="checkbox" id="setObfs"><i></i></label></div>
+                <div class="switch-row"><div><span>乱序重排</span><small>reorder</small></div><label class="switch"><input type="checkbox" id="setReorder"><i></i></label></div>
+                <div class="switch-row"><div><span>TCP 流模式（streams.tcp，关掉走包模式）</span><small>streams.tcp</small></div><label class="switch"><input type="checkbox" id="setStreamsTcp"><i></i></label></div>
+                <div class="switch-row"><div><span>详细日志</span><small>verbose</small></div><label class="switch"><input type="checkbox" id="setVerbose"><i></i></label></div>
+              </div>
+            </div>
+          </div>
+          <div id="setMsg" class="result hidden"></div>
+          <p class="hint">保存时由核心校验并按字段格式重写配置文件（注释会被移除，想保留注释请用下方原始配置）；除出口切换外，其余修改需要重启 Yamabiko 后生效。</p>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>原始配置 yamabiko.toml</h3>
+            <div class="row">
+              <button class="btn ghost sm" id="btnCfgReload">加载</button>
+              <button class="btn sm" id="btnCfgSave">保存原始配置</button>
+            </div>
+          </div>
+          <textarea id="cfgText" class="code" spellcheck="false" placeholder="点击「加载」读取当前配置"></textarea>
+          <div id="cfgMsg" class="result hidden"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="addModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>添加节点</h3><button class="icon-btn" id="btnCloseAdd">✕</button></div>
+    <p class="hint" style="margin-top:0">粘贴 <code>tsubasa://</code> 分享链接，一行一条，例如：<br><code>tsubasa://密码@服务器地址:15300#节点名</code></p>
+    <textarea id="newLinks" placeholder="tsubasa://password@server.example:15300#Tokyo-UDP" spellcheck="false"></textarea>
+    <div class="row end" style="margin-top:12px">
+      <button class="btn ghost" id="btnCancelAdd">取消</button>
+      <button class="btn" id="btnConfirmAdd">添加</button>
+    </div>
+    <div id="addMsg" class="result hidden"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAGE_TITLES = { home: '首页', proxies: '代理', profiles: '订阅', connections: '连接', logs: '日志', rules: '规则', settings: '设置' };
+
+const state = {
+  page: 'home',
+  status: null,
+  nodes: [],
+  connected: false,
+  busy: false,
+  fields: null,
+  traffic: { up: [], down: [], lastTime: 0, lastUp: 0, lastDown: 0, upRate: 0, downRate: 0 },
+  pathBytes: {}, pathShares: {}, pathsKey: '',
+  logsKey: '',
+  stopArmed: false,
+  connectionsTimer: null,
+  lastGood: {},
+  probing: false,
+  autoProbed: false,
+  probePending: false,
+};
+
+function fmtBytes(n) {
+  n = Number(n || 0);
+  if (n < 1024) return Math.round(n) + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(2) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+function fmtTotal(n) {
+  n = Number(n || 0);
+  if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
+  if (n >= 104857600) return (n / 1048576).toFixed(1) + ' MB';
+  return fmtBytes(n);
+}
+function fmtRate(bps) {
+  bps = Number(bps || 0);
+  if (bps < 1024) return Math.round(bps) + ' B/s';
+  if (bps < 1048576) return (bps / 1024).toFixed(1) + ' KB/s';
+  return (bps / 1048576).toFixed(2) + ' MB/s';
+}
+
+async function api(path, opts) {
+  opts = opts || {};
+  const headers = Object.assign({ 'X-Yamabiko-Panel': '1' }, opts.headers || {});
+  let res;
+  try {
+    res = await fetch(path, Object.assign({}, opts, { headers }));
+  } catch (e) {
+    throw new Error('无法连接本地面板服务：' + e.message);
+  }
+  const ct = res.headers.get('content-type') || '';
+  let data;
+  if (ct.indexOf('json') >= 0) {
+    data = await res.json();
+  } else {
+    data = await res.text();
+  }
+  if (!res.ok) {
+    let msg = '';
+    if (data && typeof data === 'object') msg = data.error || data.message || JSON.stringify(data);
+    else msg = String(data || '').trim();
+    throw new Error(msg || ('HTTP ' + res.status));
+  }
+  return data;
+}
+
+let toastTimer = null;
+function toast(msg, isErr) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = isErr ? 'err' : ''; }, isErr ? 8000 : 4500);
+}
+
+function showMsg(id, ok, msg) {
+  const el = $(id);
+  el.textContent = msg;
+  el.className = 'result ' + (ok ? 'ok' : 'err');
+}
+function hideMsg(id) { $(id).className = 'result hidden'; }
+
+function setConnected(ok) {
+  // Core not started is a normal state, not an error: no banner. Nodes,
+  // subscription, policy groups and rules can all be edited offline.
+  state.connected = ok;
+  const line = $('sideConn');
+  line.className = 'conn-line' + (ok ? ' ok' : '');
+  $('sideConnTxt').textContent = ok ? '已连接' : '未启动';
+  $('btnStop').disabled = !ok;
+  $('banner').className = 'banner hidden';
+}
+
+// ---------- status / traffic ------------------------------------------------
+
+function latencyClass(n) {
+  if (!n.probed) return '';
+  if (!n.ok) return 'slow';
+  const base = n.rtt <= 150 ? 'fast' : (n.rtt <= 400 ? 'mid' : 'slow');
+  return base + (n.stale ? ' stale' : '');
+}
+function latencyText(n) {
+  if (!n.probed) return state.connected ? '检测中…' : '未启动';
+  if (!n.ok) return '探测无响应';
+  const parts = [];
+  if (n.udpRtt > 0) parts.push('UDP ' + n.udpRtt);
+  if (n.tcpRtt > 0) parts.push('TCP ' + n.tcpRtt);
+  let t = parts.length ? (parts.join(' · ') + ' ms') : ((n.rtt || 0) + ' ms');
+  if (n.tries > 1 && !parts.length) t += ' · ' + n.okCount + '/' + n.tries;
+  if (n.stale) t += ' · 上次';
+  return t;
+}
+
+function updatePathTraffic(s) {
+  const ps = (s && Array.isArray(s.paths)) ? s.paths : [];
+  const st = (s && s.stats) || {};
+  const totalBytes = Number(st.bytes_up || 0) + Number(st.bytes_down || 0);
+  const idOf = (p, pi) => String(p.id != null ? p.id : pi);
+  const bytes = {}, shares = {};
+  let sumW = 0;
+  ps.forEach((p, pi) => {
+    if (!p || !p.active) return;
+    sumW += Number(p.sent || 0) + Number(p.received || 0);
+  });
+  ps.forEach((p, pi) => {
+    if (!p || !p.active) return;
+    const id = idOf(p, pi), w = Number(p.sent || 0) + Number(p.received || 0);
+    const share = sumW > 0 ? w / sumW : 0;
+    shares[id] = share * 100;
+    bytes[id] = totalBytes * share;
+  });
+  state.pathBytes = bytes; state.pathShares = shares;
+}
+
+function resetPathTraffic() {
+  state.pathBytes = {}; state.pathShares = {};
+}
+
+function renderStatus(s) {
+  state.status = s;
+  const st = (s && s.stats) || {};
+  const active = (s && s.active) || '';
+  $('topActive').textContent = active || '—';
+  $('sideActive').textContent = '当前：' + (active || '—');
+  $('homeActive').textContent = active || '（无）';
+  const exits = (s && Array.isArray(s.exits)) ? s.exits : [];
+  $('homeExits').textContent = exits.length ? ('已配置 ' + exits.length + ' 个出口：' + exits.join('、')) : '尚未配置出口/节点';
+  $('homeRtt').textContent = (st.rtt_ms > 0) ? (Math.round(st.rtt_ms) + ' ms') : '—';
+  $('homeLoss').textContent = (st.loss_pct !== undefined && st.loss_pct !== null) ? (Number(st.loss_pct).toFixed(1) + '%') : '—';
+  $('homeUp').textContent = fmtBytes(st.bytes_up);
+  $('homeDown').textContent = fmtBytes(st.bytes_down);
+  $('topRtt').textContent = (st.rtt_ms > 0) ? (Math.round(st.rtt_ms) + ' ms') : '—';
+  if (s && s.version) {
+    $('sideVer').textContent = 'v' + s.version;
+    document.title = 'Yamabiko · ' + (active || '未连接');
+  }
+
+  // traffic rates
+  const now = Date.now();
+  const tr = state.traffic;
+  const up = Number(st.bytes_up || 0), down = Number(st.bytes_down || 0);
+  if (tr.lastTime > 0 && now > tr.lastTime) {
+    const dt = (now - tr.lastTime) / 1000;
+    if (up >= tr.lastUp && down >= tr.lastDown) {
+      tr.upRate = (up - tr.lastUp) / dt;
+      tr.downRate = (down - tr.lastDown) / dt;
+    } else {
+      tr.upRate = 0; tr.downRate = 0;
+    }
+  }
+  tr.lastTime = now; tr.lastUp = up; tr.lastDown = down;
+  tr.up.push(tr.upRate); tr.down.push(tr.downRate);
+  if (tr.up.length > 70) { tr.up.shift(); tr.down.shift(); }
+  $('rateUp').textContent = fmtRate(tr.upRate);
+  $('rateDown').textContent = fmtRate(tr.downRate);
+  updatePathTraffic(s);
+  if (state.page === 'home') { drawChart(); drawConn(); }
+}
+async function drawConn() {
+  const ps = (state.status && state.status.paths) || [];
+  const f = state.fields || await loadFields().catch(() => ({}));
+  const total = f.paths || ps.length || 1;
+  const shown = ps.map((x, i) => ({ x, i })).filter((o) => o.x && o.x.active);
+  const active = shown.length;
+  const key = active + '/' + total + '|' + shown.map((o) => (o.x.id != null ? o.x.id : o.i) + ':' + o.i).join(',');
+  if (state.pathsKey !== key) {
+    state.pathsKey = key;
+    const rowsHtml = shown.map((o) => '<div class="path-row"><span>轨道 ' + (o.i + 1) + '</span><span class="path-bar"><i></i></span><span class="path-rtt">—</span><span class="path-loss"></span></div>').join('');
+    $('pathsBox').innerHTML = '<div class="paths-head"><h3>多路径</h3><div class="paths-count">' + active + '/' + total + ' 条活跃</div></div><div class="paths-note">绿条 = 累计流量占比 · 悬停查看累计流量</div>' + (rowsHtml || '<div class="empty">暂无活跃路径</div>');
+  }
+  const rows = $('pathsBox').querySelectorAll('.path-row');
+  shown.forEach((o, k) => {
+    const el = rows[k];
+    if (!el) return;
+    const id = String(o.x.id != null ? o.x.id : o.i);
+    const share = Math.max(0, Math.min(100, Number(state.pathShares[id] || 0)));
+    const bytes = Number(state.pathBytes[id] || 0);
+    el.querySelector('.path-bar i').style.width = share.toFixed(1) + '%';
+    el.querySelector('.path-rtt').textContent = Math.round(o.x.rtt_ms || 0) + ' ms';
+    el.querySelector('.path-loss').textContent = '丢包' + (Number(o.x.loss || 0) * 100).toFixed(1) + '%';
+    el.title = '累计流量 ' + fmtTotal(bytes) + '（占 ' + share.toFixed(1) + '%）· 收 ' + Number(o.x.received || 0) + ' / 发 ' + Number(o.x.sent || 0) + ' 包';
+  });
+}
+function clearStatus() {
+  state.status = null;
+  $('topActive').textContent = '—';
+  $('topRtt').textContent = '—';
+  $('sideActive').textContent = '当前：—';
+  $('homeActive').textContent = '—';
+  $('homeExits').textContent = '核心未运行';
+  $('homeRtt').textContent = '—';
+  $('homeLoss').textContent = '—';
+  $('homeUp').textContent = '—';
+  $('homeDown').textContent = '—';
+  $('rateUp').textContent = '0 B/s';
+  $('rateDown').textContent = '0 B/s';
+  state.traffic.lastTime = 0;
+  state.traffic.upRate = 0; state.traffic.downRate = 0;
+  resetPathTraffic();
+  renderProxies();
+  if (state.page === 'home') { drawChart(); drawConn(); }
+}
+
+async function refreshStatus() {
+  try {
+    const s = await api('/api/status');
+    if (s && s.offline) {
+      state.autoProbed = false;
+      setConnected(false);
+      state.status = s;
+      resetPathTraffic();
+      $('topActive').textContent = s.active || '—';
+      $('sideActive').textContent = '当前：' + (s.active || '—');
+      $('homeActive').textContent = s.active || '（未选择）';
+      const exits = Array.isArray(s.exits) ? s.exits : [];
+      $('homeExits').textContent = exits.length
+        ? ('未启动 · 已配置 ' + exits.length + ' 个节点')
+        : '未启动 · 还没有节点';
+      $('homeRtt').textContent = '—'; $('homeLoss').textContent = '—';
+      $('topRtt').textContent = '—';
+      renderProxies();
+      drawConn();
+      return;
+    }
+    setConnected(true);
+    if (!state.nodes.length) await loadFields().catch(() => {});
+    renderStatus(s);
+    renderProxies();
+    if (!state.autoProbed) { state.autoProbed = true; refreshNodes(); }
+  } catch (e) {
+    if (state.connected || state.status) clearStatus();
+    setConnected(false);
+  }
+}
+
+// ---------- traffic chart ----------------------------------------------------
+
+function drawChart() {
+  const cv = $('trafficChart');
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 600, h = cv.clientHeight || 170;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const tr = state.traffic;
+  const n = Math.max(tr.up.length, 2);
+  const maxVal = Math.max(1024, ...tr.up, ...tr.down) * 1.15;
+  const padT = 8, padB = 8, padL = 2, padR = 2;
+  const gw = w - padL - padR, gh = h - padT - padB;
+  // grid lines
+  ctx.strokeStyle = 'rgba(29,56,72,.55)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + (gh * i / 3) + 0.5;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+  }
+  const pts = (arr, color) => {
+    if (!arr.length) return;
+    const step = gw / (n - 1);
+    ctx.beginPath();
+    arr.forEach((v, i) => {
+      const x = padL + (i + (n - arr.length)) * step;
+      const y = padT + gh - Math.min(1, v / maxVal) * gh;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    // fill gradient
+    const lastX = padL + (n - 1) * step;
+    const firstX = padL + (n - arr.length) * step;
+    ctx.lineTo(lastX, padT + gh); ctx.lineTo(firstX, padT + gh); ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + gh);
+    const col = color === '#34d399' ? 'rgba(52,211,153,' : 'rgba(96,165,250,';
+    grad.addColorStop(0, col + '0.22)'); grad.addColorStop(1, col + '0)');
+    ctx.fillStyle = grad; ctx.fill();
+  };
+  pts(tr.down, '#60a5fa');
+  pts(tr.up, '#34d399');
+}
+
+// ---------- nodes / proxies --------------------------------------------------
+
+function buildNodeRows() {
+  const s = state.status;
+  const active = s ? s.active : '';
+  let rows = [];
+  if (state.nodes && state.nodes.length) {
+    rows = state.nodes.map((n) => ({ name: n.name || '', server: n.server || '', transport: n.transport || '', ok: !!n.ok, rtt: n.rtt_ms || 0, udpRtt: n.udp_rtt_ms || 0, tcpRtt: n.tcp_rtt_ms || 0, tries: n.tries || 0, okCount: n.ok_count || 0, stale: !!n.stale, probed: n.probed !== false }));
+  } else if (s && Array.isArray(s.exits)) {
+    const specs = (state.fields && Array.isArray(state.fields.node_specs)) ? state.fields.node_specs : [];
+    const rank = (name) => { const i = specs.findIndex((n) => n && n.name === name); return i < 0 ? 1e9 : i; };
+    rows = s.exits.slice().sort((a, b) => rank(a) - rank(b)).map((name) => {
+      const sp = specs.find((n) => n && n.name === name) || {};
+      return { name: name, server: sp.server || '', transport: sp.transport || '', ok: true, rtt: 0, probed: false };
+    });
+  }
+  const seen = new Set();
+  rows = rows.filter((r) => { const k = r.name + '|' + r.server; if (seen.has(k)) return false; seen.add(k); return true; });
+  return { rows, active };
+}
+
+function renderProxies() {
+  const data = buildNodeRows();
+  const sig = JSON.stringify([data.rows, data.active, state.connected, state.busy]);
+  for (const boxId of ['proxyGrid', 'homeProxies']) {
+    const box = $(boxId);
+    if (!box) continue;
+    if (box._sig === sig) continue;
+    box._sig = sig;
+    box.innerHTML = '';
+    if (!data.rows.length) {
+      const d = document.createElement('div');
+      d.className = 'empty';
+      d.textContent = '还没有节点。未启动时也可以点击「添加节点」，或到「订阅」页更新订阅。';
+      box.appendChild(d);
+      continue;
+    }
+    data.rows.forEach((row) => {
+      const card = document.createElement('div');
+      card.className = 'proxy-card' + (row.name === data.active ? ' active' : '') + (state.busy ? ' busy' : '');
+      const top = document.createElement('div'); top.className = 'proxy-top';
+      const nm = document.createElement('div'); nm.className = 'proxy-name'; nm.textContent = row.name || '未命名';
+      top.appendChild(nm);
+      if (row.name === data.active) {
+        const ck = document.createElement('div'); ck.className = 'proxy-check'; ck.textContent = '✓';
+        top.appendChild(ck);
+      }
+      card.appendChild(top);
+      const validity = row.probed ? ((row.ok && !row.stale) ? 'ok' : 'bad') : ((row.name === data.active && state.connected) ? 'ok' : '');
+      if (validity) {
+        const rb = document.createElement('div');
+        rb.className = 'valid-ribbon ' + validity;
+        rb.textContent = validity === 'ok' ? '有效' : '无效';
+        card.appendChild(rb);
+      }
+      const meta = document.createElement('div'); meta.className = 'proxy-meta';
+      meta.textContent = row.server || (state.connected ? '已配置' : '');
+      if (row.transport) meta.textContent += (meta.textContent ? ' · ' : '') + row.transport.toUpperCase();
+      card.appendChild(meta);
+      const foot = document.createElement('div'); foot.className = 'proxy-foot';
+      const lat = document.createElement('span');
+      lat.className = 'lat ' + (row.name === data.active && !row.probed ? 'fast' : latencyClass(row));
+      lat.textContent = row.name === data.active && !row.probed ? '使用中' : latencyText(row);
+      foot.appendChild(lat);
+      if (boxId === 'proxyGrid') {
+        const del = document.createElement('button');
+        del.className = 'btn danger sm'; del.textContent = '删除';
+        del.addEventListener('click', (ev) => { ev.stopPropagation(); deleteNode(row.name); });
+        foot.appendChild(del);
+      }
+      const ty = document.createElement('span'); ty.className = 'proxy-type';
+      ty.textContent = row.name === data.active ? '当前' : (state.busy ? '…' : '');
+      foot.appendChild(ty);
+      card.appendChild(foot);
+      if (row.name !== data.active) {
+        card.addEventListener('click', () => { if (!state.busy) switchNode(row.name); });
+      }
+      box.appendChild(card);
+    });
+  }
+}
+
+async function refreshNodes() {
+  if (state.probing) { state.probePending = true; return; } // rerun after current round
+  state.probing = true;
+  try {
+    const n = await api('/api/nodes');
+    const list = Array.isArray(n) ? n : [];
+    // A node that answered before but not this round keeps its last good
+    // RTT (marked 上次) instead of flashing red on one bad round; the
+    // core already retries each probe three times.
+    list.forEach((node) => {
+      if (node.ok) {
+        state.lastGood[node.name] = { rtt: node.rtt_ms || 0, udp: node.udp_rtt_ms || 0, tcp: node.tcp_rtt_ms || 0, tries: node.tries || 0, okCount: node.ok_count || 0 };
+      } else if (node.probed !== false && state.lastGood[node.name]) {
+        const g = state.lastGood[node.name];
+        node.ok = true; node.rtt_ms = g.rtt; node.udp_rtt_ms = g.udp; node.tcp_rtt_ms = g.tcp; node.tries = g.tries; node.ok_count = g.okCount; node.stale = true;
+      }
+    });
+    state.nodes = list;
+  } catch (e) {
+    if (!state.nodes.length) state.nodes = [];
+  }
+  state.probing = false;
+  renderProxies();
+  if (state.probePending) { state.probePending = false; refreshNodes(); }
+}
+
+async function loadAuto() {
+  try {
+    const a = await api('/api/auto');
+    $('autoSelect').checked = !!a.enabled;
+  } catch (e) { /* older panel backend: leave the toggle as-is */ }
+}
+async function saveAuto() {
+  try {
+    const r = await api('/api/auto', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: $('autoSelect').checked }),
+    });
+    toast(r.message || '已保存', !r.ok);
+  } catch (e) {
+    toast('保存失败：' + e.message, true);
+    loadAuto();
+  }
+}
+
+function askConfirm(text) {
+  return new Promise((resolve) => {
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99';
+    const box = document.createElement('div');
+    box.style.cssText = 'background:#0f172a;border:1px solid #334155;border-radius:12px;padding:20px;max-width:420px;color:#e2e8f0';
+    const msg = document.createElement('p'); msg.textContent = text; msg.style.margin = '0 0 16px';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;justify-content:flex-end';
+    const no = document.createElement('button'); no.className = 'btn'; no.textContent = '取消';
+    const yes = document.createElement('button'); yes.className = 'btn danger'; yes.textContent = '确认';
+    no.onclick = () => { ov.remove(); resolve(false); };
+    yes.onclick = () => { ov.remove(); resolve(true); };
+    row.append(no, yes); box.append(msg, row); ov.appendChild(box); document.body.appendChild(ov);
+  });
+}
+
+async function deleteNode(name) {
+  if (!(await askConfirm('删除节点「' + name + '」？指向它的策略组会改到剩余的第一个节点。'))) return;
+  try {
+    const f = JSON.parse(JSON.stringify(await loadFields(true)));
+    const specs = Array.isArray(f.node_specs) ? f.node_specs : [];
+    const links = Array.isArray(f.nodes) ? f.nodes : [];
+    const kept = [];
+    links.forEach((link, i) => {
+      const n = specs[i] && specs[i].name;
+      if (n !== name) kept.push(link);
+    });
+    if (kept.length === links.length) { toast('没找到这个节点，可能需要先刷新。', true); return; }
+    f.nodes = kept;
+    const keptNames = specs.filter((n) => n && n.name && n.name !== name).map((n) => n.name);
+    if (f.active === name) f.active = keptNames[0] || '';
+    if (f.lanes) {
+      Object.keys(f.lanes).forEach((lane) => {
+        if (f.lanes[lane] === name) f.lanes[lane] = keptNames[0] || 'direct';
+      });
+    }
+    const r = await api('/api/fields', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(f),
+    });
+    if (!r.ok) throw new Error(r.message || '删除失败');
+    state.fields = null;
+    state.nodes = (state.nodes || []).filter((n) => n.name !== name);
+    toast('节点「' + name + '」已删除。运行中需重启 Yamabiko 后完全生效。', false);
+    renderProxies(); refreshStatus(); refreshNodes();
+  } catch (e) {
+    toast('删除失败：' + e.message, true);
+  }
+}
+
+async function switchNode(name) {
+  if (state.busy) return;
+  state.busy = true;
+  renderProxies();
+  try {
+    const r = await api('/api/switch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name }),
+    });
+    toast(r.message || ('已切换到 ' + name), !r.ok);
+  } catch (e) {
+    toast('切换失败：' + e.message, true);
+  }
+  state.busy = false;
+  await refreshStatus();
+  await refreshNodes();
+}
+
+// ---------- add node modal ---------------------------------------------------
+
+function openAddModal() {
+  hideMsg('addMsg');
+  $('addModal').className = 'modal';
+  $('newLinks').focus();
+}
+function closeAddModal() { $('addModal').className = 'modal hidden'; }
+
+async function confirmAddNode() {
+  const text = $('newLinks').value.trim();
+  hideMsg('addMsg');
+  if (!text) { showMsg('addMsg', false, '请先粘贴 tsubasa:// 节点链接。'); return; }
+  const btn = $('btnConfirmAdd');
+  btn.disabled = true; btn.textContent = '添加中…';
+  try {
+    const r = await api('/api/nodes/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ links: text }),
+    });
+    showMsg('addMsg', !!r.ok, r.message || (r.ok ? '已添加' : '添加失败'));
+    toast(r.message || '已添加节点', !r.ok);
+    if (r.ok) {
+      $('newLinks').value = '';
+      await refreshNodes();
+      setTimeout(closeAddModal, 1200);
+    }
+  } catch (e) {
+    showMsg('addMsg', false, '添加失败：' + e.message);
+    toast('添加失败：' + e.message, true);
+  }
+  btn.disabled = false; btn.textContent = '添加';
+}
+
+// ---------- subscription -----------------------------------------------------
+
+async function loadSubscription() {
+  try {
+    const info = await api('/api/subscription');
+    if (info.url) {
+      $('profUrl').textContent = info.url;
+      $('profMeta').textContent = '上次更新：' + (info.updated || '未知') + ' · 订阅节点 ' + (info.nodes || 0) + ' 个';
+      if (!$('subUrl').value) $('subUrl').value = info.url;
+    } else {
+      $('profUrl').textContent = '尚未设置订阅';
+      $('profMeta').textContent = '在下方填入订阅链接并保存';
+    }
+  } catch (e) {
+    $('profUrl').textContent = '无法读取订阅信息';
+    $('profMeta').textContent = e.message;
+  }
+}
+
+async function doSubscription(url, disabledBtnIds) {
+  hideMsg('subMsg');
+  const btns = disabledBtnIds.map((id) => $(id));
+  btns.forEach((b) => { b.disabled = true; });
+  try {
+    const r = await api('/api/subscription', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: url }),
+    });
+    showMsg('subMsg', !!r.ok, r.message || (r.ok ? '订阅已更新' : '订阅更新失败'));
+    toast(r.message || '订阅已更新', !r.ok);
+    if (r.ok) { await loadSubscription(); await refreshNodes(); }
+  } catch (e) {
+    showMsg('subMsg', false, '订阅更新失败：' + e.message);
+    toast('订阅更新失败：' + e.message, true);
+  }
+  btns.forEach((b) => { b.disabled = false; });
+}
+
+// ---------- connections ------------------------------------------------------
+
+async function loadConnections() {
+  const box = $('connBox');
+  try {
+    const list = await api('/api/connections');
+    if (!Array.isArray(list) || !list.length) {
+      box.innerHTML = '<div class="empty">暂无活动连接。</div>';
+      return;
+    }
+    const rows = list.map((c) => '<tr><td>' + esc(c.app || ('PID ' + (c.pid || ''))) + '</td><td>' + esc(c.proto || '') +
+      '</td><td>' + esc(c.host || '—') + '</td><td>' + esc(c.remote || '—') + '</td><td>' + esc(c.policy || '—') + '</td></tr>').join('');
+    box.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>应用</th><th>协议</th><th>域名</th><th>目标地址</th><th>策略</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  } catch (e) {
+    box.innerHTML = '';
+    const d = document.createElement('div');
+    d.className = 'empty';
+    d.textContent = '无法读取连接列表：' + e.message;
+    box.appendChild(d);
+  }
+}
+
+// ---------- logs -------------------------------------------------------------
+
+async function loadLogs(force) {
+  try {
+    const data = await api('/api/logs');
+    const lines = (data && Array.isArray(data.lines)) ? data.lines : [];
+    const box = $('logBox');
+    const text = lines.map((l) => l.text).join('\n');
+    const key = ((data && data.last) || 0) + ':' + text.length;
+    if (key !== state.logsKey) {
+      const near = box.scrollHeight - box.scrollTop - box.clientHeight < 70;
+      state.logsKey = key;
+      box.textContent = lines.length ? text : '暂无日志';
+      if (force || near) box.scrollTop = box.scrollHeight;
+    }
+  } catch (e) {
+    $('logBox').textContent = '无法读取日志：' + e.message;
+  }
+}
+
+
+// ---------- fields / rules / settings ---------------------------------------
+
+async function loadFields(force) {
+  if (state.fields && !force) return state.fields;
+  const f = await api('/api/fields');
+  state.fields = f;
+  return f;
+}
+
+function nodeNames(f) {
+  const names = [];
+  (state.nodes || []).forEach((n) => { if (n.name && !names.includes(n.name)) names.push(n.name); });
+  (Array.isArray(f && f.node_specs) ? f.node_specs : []).forEach((n) => { if (n && n.name && !names.includes(n.name)) names.push(n.name); });
+  if (state.status && Array.isArray(state.status.exits)) {
+    state.status.exits.forEach((n) => { if (n && !names.includes(n)) names.push(n); });
+  }
+  return names;
+}
+
+// Save the whole fields object back, preserving every other field exactly
+// as loaded; mutate(f) edits only lanes / route_rules / names_enabled.
+async function saveFields(mutate, msgId, okMsg) {
+  hideMsg(msgId);
+  try {
+    const f = JSON.parse(JSON.stringify(await loadFields(true)));
+    mutate(f);
+    const r = await api('/api/fields', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(f),
+    });
+    if (!r.ok) throw new Error(r.message || '保存失败');
+    state.fields = null;
+    const nf = await loadFields(true);
+    renderRules(nf);
+    showMsg(msgId, true, okMsg);
+    toast(okMsg, false);
+    return true;
+  } catch (e) {
+    showMsg(msgId, false, '保存失败：' + e.message);
+    toast('保存失败：' + e.message, true);
+    return false;
+  }
+}
+
+const LANE_LABELS = { microsoft: 'Ⓜ️ 微软服务', apple: '🍏 苹果服务', telegram: '📲 电报信息', openai: '🤖 OpenAI', antigravity: '🛰️ Antigravity', youtube: '📹 油管视频', netflix: '🎬 奈飞视频', tiktok: '🎵 TikTok', 'foreign-media': '🌐 国外媒体', ai: '💬 AI 服务', google: '🔍 谷歌服务', github: '🐱 Github', social: '🌐 社交媒体', streaming: '🎬 流媒体' };
+function laneLabel(lane) { return LANE_LABELS[lane] ? LANE_LABELS[lane] + '（' + lane + '）' : lane; }
+
+function renderRules(f) {
+  if (!f) return;
+  const direct = Array.isArray(f.direct) ? f.direct : [];
+  const lanes = (f.lanes && typeof f.lanes === 'object') ? f.lanes : {};
+  const LANE_ORDER = ['microsoft','apple','telegram','openai','antigravity','youtube','netflix','tiktok','foreign-media']; const laneNames = Object.keys(lanes).sort((a,b)=>{const ia=LANE_ORDER.indexOf(a),ib=LANE_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});
+  const summary = $('rulesSummary');
+  const items = [
+    ['国内直连', (f.domestic && f.domestic !== 'none') || f.china_direct ? '开启' : '关闭', ((f.domestic && f.domestic !== 'none') || f.china_direct) ? 'green' : ''],
+    ['自动分流', (f.route_mode||'rule')==='rule' ? '开启' : '关闭', ''],
+    ['策略组', String(laneNames.length) + ' 个', ''],
+    ['IPv6 策略', f.route_ipv6 || 'block', ''],
+    ['直连网段', String(direct.length) + ' 条', ''],
+    ['DNS', (Array.isArray(f.dns) ? f.dns.join(', ') : '默认') || '系统默认', ''],
+  ];
+  summary.innerHTML = items.map((it) => '<div class="rs-item"><div class="k">' + esc(it[0]) + '</div><div class="v">' + esc(it[1]) + '</div></div>').join('');
+  $('namesEnabled').checked = f.names_enabled !== false;
+
+  // --- policy groups (lanes) ---
+  const names = nodeNames(f);
+  const laneBox = $('lanesList');
+  laneBox.innerHTML = '';
+  if (!laneNames.length) {
+    laneBox.innerHTML = '<div class="empty">还没有策略组。添加后，在下方规则里把目标选为组名，该类流量就固定走组里选的节点。</div>';
+  }
+  laneNames.forEach((lane) => {
+    const row = document.createElement('div'); row.className = 'lane-row';
+    const nm = document.createElement('span'); nm.className = 'lane-name'; nm.textContent = laneLabel(lane);
+    const sel = document.createElement('select');
+    const opts = (names.includes(lanes[lane]) || ['direct', 'block', 'proxy'].includes(lanes[lane])) ? names : [lanes[lane]].concat(names);
+    [['proxy', '🏠 跟随首页（当前节点）']].forEach((pair) => {
+      const o = document.createElement('option'); o.value = pair[0]; o.textContent = pair[1]; sel.appendChild(o);
+    });
+    opts.forEach((n) => {
+      const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o);
+    });
+    [['direct', '🔗 直连 direct'], ['block', '🚫 拒绝 block']].forEach((pair) => {
+      const o = document.createElement('option'); o.value = pair[0]; o.textContent = pair[1]; sel.appendChild(o);
+    });
+    sel.value = lanes[lane];
+    sel.dataset.prev = lanes[lane]; sel.addEventListener('change', () => changeLaneNode(lane, sel.value, sel.dataset.prev));
+    const del = document.createElement('button'); del.className = 'btn danger sm'; del.textContent = '删除';
+    del.addEventListener('click', () => deleteLane(lane));
+    row.appendChild(nm); row.appendChild(sel); row.appendChild(del);
+    laneBox.appendChild(row);
+  });
+  const newNodeSel = $('laneNewNode');
+  newNodeSel.innerHTML = '';
+  [['proxy', '🏠 跟随首页（当前节点）']].forEach((pair) => {
+    const o = document.createElement('option'); o.value = pair[0]; o.textContent = pair[1]; newNodeSel.appendChild(o);
+  });
+  names.forEach((n) => {
+    const o = document.createElement('option'); o.value = n; o.textContent = n; newNodeSel.appendChild(o);
+  });
+  [['direct', '🔗 直连 direct'], ['block', '🚫 拒绝 block']].forEach((pair) => {
+    const o = document.createElement('option'); o.value = pair[0]; o.textContent = pair[1]; newNodeSel.appendChild(o);
+  });
+  if (!names.length) {
+    const o = document.createElement('option'); o.value = ''; o.textContent = '（暂无节点）'; newNodeSel.appendChild(o);
+  }
+  // --- rules ---
+  const targetSel = $('ruleNewTarget');
+  const prevTarget = targetSel.value;
+  targetSel.innerHTML = '';
+  [['proxy', '代理 proxy'], ['direct', '直连 direct'], ['block', '拒绝 block']]
+    .concat(laneNames.map((l) => [l, '策略组 ' + laneLabel(l)]))
+    .forEach((pair) => {
+      const o = document.createElement('option'); o.value = pair[0]; o.textContent = pair[1]; targetSel.appendChild(o);
+    });
+  if ([...targetSel.options].some((o) => o.value === prevTarget)) targetSel.value = prevTarget;
+
+  const list = $('rulesList');
+  const rules = Array.isArray(f.route_rules) ? f.route_rules : [];
+  const nameKinds = { domain: 1, full: 1, suffix: 1, 'domain-suffix': 1, keyword: 1, 'domain-keyword': 1, list: 1, cidr: 1, 'ip-cidr': 1, ip: 1 };
+  list.innerHTML = '';
+  if (!rules.length) {
+    list.innerHTML = '<div class="empty">未配置 route.rules。内置远程规则会在启动时自动同步，也可点「更新远程规则」立即拉取；国内直连由 route.domestic 控制。</div>';
+    return;
+  }
+  rules.forEach((line, idx) => {
+    const parts = String(line).split(',');
+    const kind = (parts[0] || '').trim();
+    const val = (parts[1] || '').trim();
+    const target = parts.slice(2).join(',').trim();
+    const ok = !!nameKinds[kind.toLowerCase()];
+    const row = document.createElement('div');
+    row.className = 'rule-row' + (ok ? '' : ' warn');
+    const badge = document.createElement('span');
+    badge.className = 'badge' + (ok ? ' green' : ' red');
+    badge.textContent = kind.toUpperCase() || '?';
+    const v = document.createElement('span'); v.className = 'rule-val'; v.textContent = val;
+    const t = document.createElement('span'); t.className = 'rule-target';
+    t.textContent = '→ ' + (LANE_LABELS[target] ? laneLabel(target) : target);
+    const del = document.createElement('button'); del.className = 'btn danger sm'; del.textContent = '删除';
+    del.addEventListener('click', () => deleteRule(idx));
+    row.appendChild(badge); row.appendChild(v); row.appendChild(t); row.appendChild(del);
+    list.appendChild(row);
+  });
+}
+
+async function changeLaneNode(lane, node, prev) {
+  // Persist first, then live-switch the running core.
+  const verdict = ['direct','block','proxy'].includes(node) || ['direct','block','proxy'].includes(prev);
+  const saved = await saveFields((f) => {
+    f.lanes = f.lanes || {};
+    f.lanes[lane] = node;
+  }, 'laneMsg', '策略组「' + laneLabel(lane) + '」已设为 ' + (node === 'direct' ? '直连' : node === 'block' ? '拒绝' : node === 'proxy' ? '跟随首页' : node) + '。' + (verdict ? '重启 Yamabiko 后生效。' : ''));
+  if (!saved || node === 'direct' || node === 'block' || node === 'proxy') return;
+  try {
+    const r = await api('/api/switch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: node, lane: lane }),
+    });
+    if (r.ok) showMsg('laneMsg', true, r.message);
+  } catch (e) { /* core not running or lane not live yet: restart applies it */ }
+}
+
+async function addLane() {
+  const name = $('laneNewName').value.trim().toLowerCase();
+  const node = $('laneNewNode').value;
+  if (!/^[a-z0-9_-]{1,32}$/.test(name) || ['direct', 'proxy', 'block', 'reject', 'smart'].includes(name)) {
+    showMsg('laneMsg', false, '组名只能用小写英文、数字、- 和 _（1-32 个字符），且不能是 direct/proxy/block。');
+    return;
+  }
+  if (!node) { showMsg('laneMsg', false, '请先添加节点，再建策略组。'); return; }
+  const ok = await saveFields((f) => {
+    f.lanes = f.lanes || {};
+    if (f.lanes[name]) throw new Error('策略组「' + name + '」已存在。');
+    f.lanes[name] = node;
+  }, 'laneMsg', '策略组「' + name + '」已添加（节点：' + node + '）。重启 Yamabiko 后生效，再把规则目标选为该组。');
+  if (ok) $('laneNewName').value = '';
+}
+
+async function deleteLane(lane) {
+  await saveFields((f) => {
+    if (f.lanes) delete f.lanes[lane];
+    if (!f.lanes) f.lanes = {}; // send {} so offline save clears the last lane too
+  }, 'laneMsg', '策略组「' + lane + '」已删除。重启 Yamabiko 后生效；指向它的规则请一并删除。');
+}
+
+async function addRule() {
+  const kind = $('ruleNewKind').value;
+  const value = $('ruleNewValue').value.trim().toLowerCase();
+  const target = $('ruleNewTarget').value;
+  if (!value || /[\s,]/.test(value)) {
+    showMsg('ruleMsg', false, '请输入域名/关键词（不能含空格或逗号）。');
+    return;
+  }
+  const line = kind + ',' + value + ',' + target;
+  const ok = await saveFields((f) => {
+    f.route_rules = Array.isArray(f.route_rules) ? f.route_rules : [];
+    if (f.route_rules.includes(line)) throw new Error('这条规则已存在。');
+    f.route_rules.push(line);
+    if (f.names_enabled === false) f.names_enabled = true; // domain rules need the names desk
+  }, 'ruleMsg', '规则已添加：' + line + '。重启 Yamabiko 后生效（域名分流已确保开启）。');
+  if (ok) $('ruleNewValue').value = '';
+}
+
+async function deleteRule(idx) {
+  await saveFields((f) => {
+    if (Array.isArray(f.route_rules)) f.route_rules.splice(idx, 1);
+  }, 'ruleMsg', '规则已删除。重启 Yamabiko 后生效。');
+}
+
+async function saveNamesEnabled() {
+  await saveFields((f) => { f.names_enabled = $('namesEnabled').checked; },
+    'ruleMsg', '域名分流已' + ($('namesEnabled').checked ? '开启' : '关闭') + '。重启 Yamabiko 后生效。');
+}
+
+function fillSettings(f) {
+  if (!f) return;
+  const transport = $('setTransport');
+  const tv = f.transport || 'udp';
+  if (![...transport.options].some((o) => o.value === tv)) {
+    const o = document.createElement('option'); o.value = tv; o.textContent = tv; transport.appendChild(o);
+  }
+  transport.value = tv;
+  $('setMtu').value = f.mtu || 1452;
+  $('setTunMtu').value = f.tun_mtu || 1380;
+  $('setPaths').value = Math.min(8, f.paths || 1);
+  $('setDns').value = Array.isArray(f.dns) ? f.dns.join(', ') : '';
+  $('setRouteIPv6').value = f.route_ipv6 || 'block'; setModeUI(f.route_mode || 'rule');
+  $('setControl').value = f.control || '';
+  $('setSocks').value = f.socks_listen || '';
+  $('setChinaDirect').checked = f.domestic ? f.domestic !== 'none' : !!f.china_direct;
+  $('setFec').checked = !!f.fec_enabled;
+  $('setCCMode').value = ['auto','on','off'].includes(f.cc_mode) ? f.cc_mode : 'auto';
+  $('setObfs').checked = !!f.obfs_enabled;
+  $('setReorder').checked = !!f.reorder;
+  $('setVerbose').checked = !!f.verbose;
+  $('setStreamsTcp').checked = f.streams_tcp !== false;
+  const defOpt = document.createElement('option');
+  defOpt.value = ''; defOpt.textContent = '（默认：使用第一个节点 / 出口）';
+  const opts = [];
+  (Array.isArray(f.exits) ? f.exits : []).forEach((e) => {
+    const name = String(e).split('=')[0].trim();
+    if (name && !opts.includes(name)) opts.push(name);
+  });
+  if (f.active && !opts.includes(f.active)) opts.push(f.active);
+  opts.forEach((name) => {
+  });
+}
+
+let currentMode='rule'; setTimeout(()=>setModeUI(currentMode),0); loadFields(true).then(f=>setModeUI(f.route_mode||'rule')); function setModeUI(v){currentMode=v; document.querySelectorAll('.modeBtn').forEach(b=>{b.style.cssText='flex:1;padding:12px;border-radius:10px;border:1px solid #333;background:'+(b.dataset.mode===v?'#0a84ff':'#1c1c22')+';color:#fff;cursor:pointer'});} document.querySelectorAll('.modeBtn').forEach(b=>b.addEventListener('click',async()=>{const v=b.dataset.mode; setModeUI(v); await api('/api/mode',{method:'POST',body:JSON.stringify({mode:v})});}));
+async function openSettingsPage() {
+  hideMsg('setMsg');
+  try {
+    const f = await loadFields(true);
+    fillSettings(f);
+  } catch (e) {
+    showMsg('setMsg', false, '读取设置失败：' + e.message);
+  }
+}
+
+async function saveSettings() {
+  hideMsg('setMsg');
+  if (!state.fields) { showMsg('setMsg', false, '尚未加载设置，请先点击「重新加载」。'); return; }
+  const btn = $('btnSettingsSave');
+  btn.disabled = true;
+  try {
+    const f = JSON.parse(JSON.stringify(state.fields));
+    f.transport = $('setTransport').value;
+    f.mtu = parseInt($('setMtu').value, 10) || f.mtu;
+    f.tun_mtu = parseInt($('setTunMtu').value, 10) || f.tun_mtu;
+    f.paths = Math.min(8, Math.max(1, parseInt($('setPaths').value, 10) || 1)); // Mac paths cap 8
+    const dnsRaw = $('setDns').value.trim();
+    f.dns = dnsRaw ? dnsRaw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    f.route_ipv6 = $('setRouteIPv6').value; f.route_mode = currentMode;
+    if (f.tun_addr) {
+      const v4 = String(f.tun_addr).split(',')[0].trim();
+      f.tun_addr = f.route_ipv6 === 'tunnel' ? v4 + ',fd09::2/64' : v4;
+    }
+    f.control = $('setControl').value.trim();
+    f.socks_listen = $('setSocks').value.trim();
+    f.domestic = $('setChinaDirect').checked ? 'cn' : 'none'; delete f.china_direct;
+    f.fec_enabled = $('setFec').checked;
+    f.cc_mode = $('setCCMode').value; f.cc_enabled = f.cc_mode === 'on';
+    f.obfs_enabled = $('setObfs').checked; delete f.obfs_prefix; // 313.05: obfs prefix removed, never send it back
+    f.reorder = $('setReorder').checked;
+    f.verbose = $('setVerbose').checked;
+    f.streams_tcp = $('setStreamsTcp').checked;
+    f.active = (state.status && state.status.active) || '';
+    const r = await api('/api/fields', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(f),
+    });
+    showMsg('setMsg', !!r.ok, r.message || (r.ok ? '设置已保存' : '保存失败'));
+    toast(r.message || '设置已保存', !r.ok);
+    if (r.ok) {
+      state.fields = null;
+      await loadFields(true).then((nf) => { fillSettings(nf); renderRules(nf); }).catch(() => {});
+    }
+  } catch (e) {
+    showMsg('setMsg', false, '保存失败：' + e.message);
+    toast('保存失败：' + e.message, true);
+  }
+  btn.disabled = false;
+}
+
+async function loadConfig() {
+  hideMsg('cfgMsg');
+  try {
+    const text = await api('/api/config');
+    $('cfgText').value = typeof text === 'string' ? text : JSON.stringify(text, null, 2);
+  } catch (e) {
+    showMsg('cfgMsg', false, '读取配置失败：' + e.message);
+  }
+}
+
+async function saveConfig() {
+  hideMsg('cfgMsg');
+  const text = $('cfgText').value;
+  if (!text.trim()) { showMsg('cfgMsg', false, '配置内容为空。'); return; }
+  const btn = $('btnCfgSave');
+  btn.disabled = true;
+  try {
+    const r = await api('/api/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      body: text,
+    });
+    showMsg('cfgMsg', !!r.ok, r.message || (r.ok ? '已保存' : '保存失败'));
+    toast(r.message || '配置已保存', !r.ok);
+  } catch (e) {
+    showMsg('cfgMsg', false, '保存失败：' + e.message);
+    toast('保存失败：' + e.message, true);
+  }
+  btn.disabled = false;
+}
+
+// ---------- sidebar stop -----------------------------------------------------
+
+async function stopCore() {
+  if (!state.connected) return;
+  const btn = $('btnStop');
+  if (!state.stopArmed) {
+    state.stopArmed = true;
+    btn.classList.add('arm');
+    btn.textContent = '再点一次确认停止';
+    setTimeout(() => {
+      if (state.stopArmed) {
+        state.stopArmed = false;
+        btn.classList.remove('arm');
+        btn.innerHTML = '<span class="long">停止核心</span><span class="short">停止</span>';
+      }
+    }, 4000);
+    return;
+  }
+  state.stopArmed = false;
+  btn.classList.remove('arm');
+  btn.innerHTML = '<span class="long">停止核心</span><span class="short">停止</span>';
+  try {
+    const r = await api('/api/quit', { method: 'POST' });
+    toast(r.message || '已请求停止核心', !r.ok);
+    setTimeout(refreshStatus, 1200);
+  } catch (e) {
+    toast('停止失败：' + e.message, true);
+  }
+}
+
+// ---------- navigation -------------------------------------------------------
+
+function selectPage(name) {
+  state.page = name;
+  document.querySelectorAll('nav.nav button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-page') === name));
+  document.querySelectorAll('section.page').forEach((s) => s.classList.toggle('on', s.id === 'page-' + name));
+  $('pageTitle').textContent = PAGE_TITLES[name] || name;
+  if (name === 'home') { drawChart(); refreshNodes(); }
+  if (name === 'proxies') refreshNodes();
+  if (name === 'profiles') loadSubscription();
+  if (name === 'connections') loadConnections();
+  if (name === 'logs') loadLogs(true);
+  if (name === 'rules') loadFields(true).then(renderRules).catch((e) => { $('rulesSummary').innerHTML = '<div class="empty">无法读取：' + esc(e.message) + '</div>'; });
+  if (name === 'settings') openSettingsPage();
+}
+
+// ---------- wire events ------------------------------------------------------
+
+document.querySelectorAll('nav.nav button').forEach((b) => {
+  b.addEventListener('click', () => selectPage(b.getAttribute('data-page')));
+});
+$('btnRefreshTop').addEventListener('click', () => { refreshStatus(); refreshNodes(); });
+$('btnHomeRefresh').addEventListener('click', () => { refreshStatus(); refreshNodes(); });
+$('btnRefreshProxies').addEventListener('click', () => { refreshStatus(); refreshNodes(); });
+$('btnOpenAdd').addEventListener('click', openAddModal);
+$('btnCloseAdd').addEventListener('click', closeAddModal);
+$('btnCancelAdd').addEventListener('click', closeAddModal);
+$('btnConfirmAdd').addEventListener('click', confirmAddNode);
+$('addModal').addEventListener('click', (e) => { if (e.target === $('addModal')) closeAddModal(); });
+$('btnSubSave').addEventListener('click', () => {
+  const u = $('subUrl').value.trim();
+  if (!u) { showMsg('subMsg', false, '请输入订阅链接。'); return; }
+  doSubscription(u, ['btnSubSave', 'btnSubRefetch']);
+});
+$('btnSubRefetch').addEventListener('click', () => doSubscription('', ['btnSubSave', 'btnSubRefetch']));
+$('btnRefreshConn').addEventListener('click', loadConnections);
+$('btnRefreshLogs').addEventListener('click', () => loadLogs(true));
+$('btnRefreshRules').addEventListener('click', () => loadFields(true).then(renderRules).catch((e) => showMsg('ruleMsg', false, e.message)));
+$('btnLaneAdd').addEventListener('click', addLane);
+$('btnRestoreDefaults').addEventListener('click', async () => {
+  if (!(await askConfirm('立即更新远程规则？会拉取内置远程分组规则（失败用缓存/内置 v11），保留各组现有选择与自定义策略组/规则，重启 Yamabiko 后生效。'))) return;
+  try {
+    const r = await api('/api/defaults/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    showMsg('laneMsg', !!r.ok, r.message || '已更新远程规则。');
+    toast(r.message || '已更新远程规则', !r.ok);
+    if (r.ok) renderRules(await loadFields(true));
+  } catch (e) { showMsg('laneMsg', false, '更新失败：' + e.message); }
+});
+$('btnRuleAdd').addEventListener('click', addRule);
+$('namesEnabled').addEventListener('change', saveNamesEnabled);
+$('autoSelect').addEventListener('change', saveAuto);
+$('btnSettingsReload').addEventListener('click', openSettingsPage);
+$('btnSettingsSave').addEventListener('click', saveSettings);
+$('btnCfgReload').addEventListener('click', loadConfig);
+$('btnCfgSave').addEventListener('click', saveConfig);
+$('btnStop').addEventListener('click', stopCore);
+
+window.addEventListener('resize', () => { if (state.page === 'home') drawChart(); });
+
+// initial
+refreshStatus();
+refreshNodes();
+loadAuto();
+setInterval(refreshStatus, 2000);
+setInterval(() => {
+  if (state.page === 'logs' && $('logAuto').checked) loadLogs(false);
+}, 2000);
+setInterval(() => {
+  if (state.page === 'connections' && $('connAuto').checked && state.connected) loadConnections();
+}, 3000);
+setInterval(() => {
+  if (state.page === 'proxies' && state.connected && !state.busy) refreshNodes();
+}, 20000);
+})();
+</script>
+</body>
+</html>
