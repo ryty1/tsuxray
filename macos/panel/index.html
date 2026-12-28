@@ -435,25 +435,29 @@ async function drawConn() {
   const ps = (state.status && state.status.paths) || [];
   const f = state.fields || await loadFields().catch(() => ({}));
   const total = f.paths || ps.length || 1;
-  const shown = ps.map((x, i) => ({ x, i })).filter((o) => o.x && o.x.active);
+  // 核心会为多路径额外打开备用/试探通道（最多 2*paths+2，上限 16）；只把
+  // 真正被选为承载流量的路径（selected，旧核心回退 active）算作活跃轨道，
+  // 轨道号按活跃顺序 1..N 排，不再用打开数组的下标（会出现 轨道 14、9/8）。
+  const chosen = (x) => x && (x.selected === true || (x.selected === undefined && x.active === true));
+  const shown = ps.filter(chosen).map((x, k) => ({ x, k }));
   const active = shown.length;
-  const key = active + '/' + total + '|' + shown.map((o) => (o.x.id != null ? o.x.id : o.i) + ':' + o.i).join(',');
+  const key = active + '/' + total + '|' + shown.map((o) => (o.x.id != null ? o.x.id : '') + ':' + o.k).join(',');
   if (state.pathsKey !== key) {
     state.pathsKey = key;
-    const rowsHtml = shown.map((o) => '<div class="path-row"><span>轨道 ' + (o.i + 1) + '</span><span class="path-bar"><i></i></span><span class="path-rtt">—</span><span class="path-loss"></span></div>').join('');
+    const rowsHtml = shown.map((o) => '<div class="path-row"><span>轨道 ' + (o.k + 1) + '</span><span class="path-bar"><i></i></span><span class="path-rtt">—</span><span class="path-loss"></span></div>').join('');
     $('pathsBox').innerHTML = '<div class="paths-head"><h3>多路径</h3><div class="paths-count">' + active + '/' + total + ' 条活跃</div></div><div class="paths-note">绿条 = 累计流量占比 · 悬停查看累计流量</div>' + (rowsHtml || '<div class="empty">暂无活跃路径</div>');
   }
   const rows = $('pathsBox').querySelectorAll('.path-row');
   shown.forEach((o, k) => {
     const el = rows[k];
     if (!el) return;
-    const id = String(o.x.id != null ? o.x.id : o.i);
+    const id = String(o.x.id != null ? o.x.id : o.k);
     const share = Math.max(0, Math.min(100, Number(state.pathShares[id] || 0)));
     const bytes = Number(state.pathBytes[id] || 0);
     el.querySelector('.path-bar i').style.width = share.toFixed(1) + '%';
     el.querySelector('.path-rtt').textContent = Math.round(o.x.rtt_ms || 0) + ' ms';
     el.querySelector('.path-loss').textContent = '丢包' + (Number(o.x.loss || 0) * 100).toFixed(1) + '%';
-    el.title = '累计流量 ' + fmtTotal(bytes) + '（占 ' + share.toFixed(1) + '%）· 收 ' + Number(o.x.received || 0) + ' / 发 ' + Number(o.x.sent || 0) + ' 包';
+    el.title = '路径 #' + (o.x.id != null ? o.x.id : o.k) + ' · 累计流量 ' + fmtTotal(bytes) + '（占 ' + share.toFixed(1) + '%）· 收 ' + Number(o.x.received || 0) + ' / 发 ' + Number(o.x.sent || 0) + ' 包';
   });
 }
 function clearStatus() {

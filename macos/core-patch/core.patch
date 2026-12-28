@@ -31,7 +31,16 @@ diff -ruN a/internal/yamabiko/configvalidate_test.go b/internal/yamabiko/configv
  		{"network tun address", strings.Replace(base, `tun-addr = "10.9.0.2/24"`, `tun-addr = "10.9.0.0/24"`, 1)},
 diff -ruN a/internal/yamabiko/control.go b/internal/yamabiko/control.go
 --- a/internal/yamabiko/control.go	2026-12-28 17:11:07
-+++ b/internal/yamabiko/control.go	2026-12-28 20:16:34
++++ b/internal/yamabiko/control.go	2026-12-28 20:32:36
+@@ -114,7 +114,7 @@
+ func pathsJSON(paths []link.PathStat) []map[string]any {
+ 	out := make([]map[string]any, len(paths))
+ 	for i, p := range paths {
+-		e := map[string]any{"id": p.ID, "active": p.CarriesOut(), "dead": p.Dead, "rtt_ms": p.MinRTT.Milliseconds(), "sent": p.Sent, "received": p.Recv}
++		e := map[string]any{"id": p.ID, "active": p.CarriesOut(), "selected": p.Active, "dead": p.Dead, "rtt_ms": p.MinRTT.Milliseconds(), "sent": p.Sent, "received": p.Recv}
+ 		if p.Known {
+ 			e["loss"] = p.Loss
+ 		}
 @@ -740,8 +740,10 @@
  					n := job.n
  					// Under TCP headers too it is asked over UDP, which a server commonly takes
