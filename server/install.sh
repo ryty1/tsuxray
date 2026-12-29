@@ -73,6 +73,9 @@ sanitize_look_name(){
     www.google.com|google.com|www.youtube.com|youtube.com|www.facebook.com|facebook.com)
       echo "提示: look-name $LOOK_NAME 在 313 下可能被部分网络拦截，已改为留空（客户端自动选择 16 个 HTTP/3 站点）" >&2
       LOOK_NAME=""; SANITIZED_LOOK_NAME=1; return 0;;
+    -|-*|none|auto)
+      echo "提示: look-name '$LOOK_NAME' 无效（清除标记），已改为留空（客户端自动选择 16 个 HTTP/3 站点）" >&2
+      LOOK_NAME=""; SANITIZED_LOOK_NAME=1; return 0;;
   esac
   return 1
 }
