@@ -202,6 +202,73 @@ diff -ruN a/internal/yamabiko/liveclient.go b/internal/yamabiko/liveclient.go
  			l.want[lane] = exit
  			if l.asked[lane] == "" {
  				l.asked[lane] = exit
+diff -ruN a/internal/yamabiko/main.go b/internal/yamabiko/main.go
+--- a/internal/yamabiko/main.go	2026-12-28 22:34:45
++++ b/internal/yamabiko/main.go	2026-12-29 15:59:21
+@@ -29,6 +29,7 @@
+ 	"net"
+ 	"net/netip"
+ 	"os"
++	"os/exec"
+ 	"os/signal"
+ 	"path/filepath"
+ 	"runtime"
+@@ -36,6 +37,7 @@
+ 	"slices"
+ 	"strings"
+ 	"syscall"
++	"time"
+ 
+ 	"github.com/AFK-in-RL/tsubasa/anew"
+ 	"github.com/AFK-in-RL/tsubasa/conf"
+@@ -49,6 +51,31 @@
+ 	"github.com/AFK-in-RL/yamabiko/internal/names"
+ )
+ 
++// flushDNSCache clears macOS's resolver cache when the tunnel takes the
++// system's resolvers over (or gives them back). TsuXray local patch: without
++// this, a name cached before TUN started (for example from local-proxy mode)
++// is never asked through the tunnel, so domain rules and lanes cannot see it
++// and the connection falls back to the default exit.
++func flushDNSCache() {
++	if runtime.GOOS != "darwin" {
++		return
++	}
++	if out, err := exec.Command("/usr/bin/dscacheutil", "-flushcache").CombinedOutput(); err != nil {
++		log.Printf("yamabiko: dscacheutil -flushcache: %v: %s", err, strings.TrimSpace(string(out)))
++	}
++	if out, err := exec.Command("/usr/bin/killall", "-HUP", "mDNSResponder").CombinedOutput(); err != nil {
++		log.Printf("yamabiko: killall -HUP mDNSResponder: %v: %s", err, strings.TrimSpace(string(out)))
++	}
++	// A plain terminate makes launchd start mDNSResponder anew, which also
++	// drops the per-name host cache on macOS releases where HUP only reloads
++	// the configuration.
++	if out, err := exec.Command("/usr/bin/killall", "mDNSResponder").CombinedOutput(); err != nil {
++		log.Printf("yamabiko: killall mDNSResponder: %v: %s", err, strings.TrimSpace(string(out)))
++	}
++	_ = exec.Command("/usr/bin/killall", "mDNSResponderHelper").Run()
++	time.Sleep(500 * time.Millisecond)
++}
++
+ // knownKeys is every config key yamabiko reads. Unknown keys are rejected so a
+ // typo cannot silently disable a security or routing setting.
+ var knownKeys = map[string]bool{
+@@ -800,6 +827,7 @@
+ 	defer func() {
+ 		if undoDNS != nil {
+ 			undoDNS()
++			flushDNSCache()
+ 		}
+ 	}()
+ 	begin(func(d *conf.Doc) error {
+@@ -812,6 +840,7 @@
+ 			}
+ 			undoDNS = undo
+ 			log.Printf("yamabiko: DNS via the tunnel: %v (dns = [] leaves the system's resolvers alone)", to)
++			flushDNSCache()
+ 			return nil
+ 		}
+ 		if desk != nil {
 diff -ruN a/internal/yamabiko/namesdesk.go b/internal/yamabiko/namesdesk.go
 --- a/internal/yamabiko/namesdesk.go	2026-12-28 22:34:45
 +++ b/internal/yamabiko/namesdesk.go	2026-12-29 13:00:44

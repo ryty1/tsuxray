@@ -1,4 +1,4 @@
-# yamabiko.example.toml — macOS 示例配置（核心 313.43 / 面板 313.43-split2）
+# yamabiko.example.toml — macOS 示例配置（核心 313.43 / 面板 313.43-split4）
 # 首次使用：把 nodes 里的示例链接换成你自己的 tsubasa:// 节点（服务端一键脚本会输出），
 # 保存后启动核心。也可在应用面板「添加节点」里粘贴链接。
 #

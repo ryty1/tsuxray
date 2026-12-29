@@ -1,4 +1,4 @@
-# Yamabiko macOS（313.43-split2 / build 22）
+# Yamabiko macOS（313.43-split4 / build 24）
 
 Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.43 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
 源码在本目录，发布包为 `Yamabiko-313.43-macOS-arm64.dmg`。
@@ -46,6 +46,8 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.43 核心（a
   支持这些目标，导致“本地代理有效、TUN 分流无效”。`core.patch` 现在在 TUN 模式下把指向这些策略组的规则改写为
   对应的 `direct`/`block`/`proxy` 规则并跳过客户端启动：`direct` 走直连/国内 DNS、`block` 拒绝、`proxy` 跟随当前节点，
   节点策略组行为不变；`lanes_control_test.go` 覆盖该行为。
+- TUN 模式 DNS 学习修复：TUN 启动接管系统 DNS 时刷新 macOS 解析缓存（`dscacheutil -flushcache` + 重启
+  mDNSResponder），避免切到 TUN 前缓存的域名/IP 绕过核心，导致按域名/策略组的分流规则失效（需重启 TUN 核心生效）。
 - 313.43 核心适配：面板字段模型新增 `names.at-once`（`names_at_once`）与 `route.default-lane`（`route_default_lane`），
   离线读写/保存配置时不再丢失这两个字段；核心自带首次访问站点提前建连（`-streams`，需服务端 313.43+）、
   流尾速提升、防火墙重载后恢复规则、`-gateway` nftables 修复等，TUN 模式直接生效；本地代理模式继续使用同一套
@@ -84,6 +86,6 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 版本
 
-- 应用版本：`313.43-split2`，build `22`
+- 应用版本：`313.43-split4`，build `24`
 - 核心：`yamabiko 313.43 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.43 修复 nftables 下 `-gateway` 规则循环/防火墙重载、首次访问提前建连、流尾速等）
-- 面板：`yamabiko-panel 313.43-split2`
+- 面板：`yamabiko-panel 313.43-split4`
