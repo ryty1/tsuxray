@@ -3,9 +3,19 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.5` → `TsuXray-0.4.5-build75.ipa`。
+下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build76.ipa`。
 
-当前版本 **0.4.5 / build 75**，隧道核心跟上上游 **yamabiko/tsubasa 313.34**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+当前版本 **0.4.6 / build 76**，隧道核心跟上上游 **yamabiko/tsubasa 313.43**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
+
+## 0.4.6 / build 76（313.43）
+
+- 核心 vendored 同步 **tsubasa / yamabiko 313.43**：
+  - 313.42/313.43 修复：nftables 主机上 `-gateway` 防火墙规则反复重装占满 CPU；防火墙清空链后自动恢复规则；`-routes` 下 Linux 客户端本机服务被外网访问的回包问题；Mesh 刚加入时首个连接偶发被切断。
+  - 313.43 新增首次访问站点提前建连（`-streams`，需两端 313.43+）：客户端 DNS 未返回时先给站点一个代表地址（`names/stand.go`），服务端同时解析并建连，首访站点快约 1 个 RTT；页面在 60 字节小包后不再被拖慢（流尾速）；`names.at-once = false` 可关闭提前建连；`[gateway]` 支持仅 nft 的 Linux 路由/OpenWrt 部署。
+  - 适配 `mobile.TunnelControl` 新返回类型 `*mobile.Answer`（桥接仍输出 `{"status","body"}`），`mobile.Logs()` 改为增量日志；新增 `names/stand.go`、`standpackets.go`、`standin.go` 等 313.43 源码。
+  - 保留全部本地补丁：省电静默阈值 1.5s、空闲多路径停止 5s 轮询、paths 上限 4、逐通道接力、懒加载 lane、`route.default-lane`、wake 统计、`hello=browser` 探测一致、`Tracef` 启动追踪；`lanes.go` 的 `StandIns` 处理与 `route.default-lane` 兼容。
+- 在线规则保持 build 73：去掉 Antigravity 分组/规则；保留王者荣耀国际服 v12 规则。
+- 服务端一键脚本同步 313.43（见 `server/README.md`）。
 
 ## 0.4.5 / build 75（节点链接去掉默认 ip=）
 

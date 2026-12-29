@@ -3,8 +3,10 @@
 # 菜单形式参考 bigcow666/tsuxray 的服务端一键脚本；核心二进制来自官方
 # AFK-in-RL/tsubasa release，下载后做 sha256 校验。
 #
-# 313.34 说明（脚本默认行为）：
-#   - 核心默认 313.34（313.33 的修复版：恢复自定义路由/直连路由，突发丢包 CPU 降低）。
+# 313.43 说明（脚本默认行为）：
+#   - 核心默认 313.43（修复 313.42 在 nftables 主机上 -gateway 防火墙规则反复重装占满 CPU；
+#     含 313.42 的首次访问站点提前建连/流尾速、防火墙重载后恢复规则、-routes 下本机服务
+#     回包修复等；与 310/312/313 客户端互通）。
 #   - 多 VPS Mesh 组网：菜单 11（或 mesh 子命令）支持创建网络、生成邀请码、加入、
 #     查看成员、共享端口/出口、设置客户端出口 -out、设置本机公网地址、关闭 Mesh。
 #     启用后服务参数自动带 -mesh <DIR>（-mesh 隐含 -multi）和可选 -out。
@@ -36,7 +38,7 @@
 #   - -client-to-client 本脚本不启用；如手动启用，被访问的 yamabiko 客户端需
 #     在配置里加 let-in = true 才能接受别的客户端主动连入（313.33 起）。
 set -u
-VERSION="${TSUBASA_VERSION:-313.34}"
+VERSION="${TSUBASA_VERSION:-313.43}"
 BIN="${TSUBASA_BIN:-/usr/local/bin/tsubasa-tun}"
 DIR="${TSUBASA_DIR:-/etc/tsubasa-onekey}"
 CONF="$DIR/config.env"
@@ -259,7 +261,7 @@ rollback_and_fail(){
 public_ip(){ curl -fsS4 --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}'; }
 show_link(){
   load_conf; local ip link; ip=$(public_ip)
-  # 字段与 313.34 官方 -link 一致：transport=faketcp-auto/look/sni（或 obfs）/fec/cc/streams/hop/hello。
+  # 字段与 313.43 官方 -link 一致：transport=faketcp-auto/look/sni（或 obfs）/fec/cc/streams/hop/hello。
   # 313.33+ 起 sni 可省略：留空表示客户端自动选 16 个 HTTP/3 站点。
   # 隧道网段固定默认 10.9.0.0/24（客户端默认 tun-addr 10.9.0.2/24，与服务端
   # -tun-addr 10.9.0.1/24 + -multi 对应），不再在每个节点链接里写 ip=；
@@ -306,7 +308,7 @@ do_install(){
   do_status; show_link
   echo "防火墙请放行 UDP/TCP $PORT${PORT_END:+-$PORT_END} (云安全组+本机)；-transport auto 要求该端口 TCP 也归本服务独占。"
   echo "313.33+: QUIC look 换端口容错还需云安全组放行服务端 nftables 自动挑选的备用 UDP 端口（只放单端口时备用端口被云侧拦下，只能等约三分钟恢复）；-firewall 沿核心默认（关：服务参数加 -firewall=false，但会失去备用端口）。"
-  echo "313.34: 多 VPS Mesh 未默认启用，可用菜单 11 创建/加入网络（服务自动加 -mesh，详见菜单 11 -> 9）；未启用 -client-to-client（手动开启时被连入的 yamabiko 需 let-in = true）。"
+  echo "313.43: 多 VPS Mesh 未默认启用，可用菜单 11 创建/加入网络（服务自动加 -mesh，详见菜单 11 -> 9）；未启用 -client-to-client（手动开启时被连入的 yamabiko 需 let-in = true）。"
 }
 
 do_update(){
@@ -374,7 +376,7 @@ mesh_public_at_default(){
 do_mesh_help(){
   cat <<'EOF'
 ========== Mesh 多 VPS 组网使用说明 ==========
-前置：每台 VPS 先运行本脚本安装核心（313.34+，Mesh 自 313.05 起支持，建议全部升级到 313.34）。
+前置：每台 VPS 先运行本脚本安装核心（313.43+，Mesh 自 313.05 起支持，建议全部升级到 313.43）。
       每台机器的主监听端口（默认 15300 起的端口段）同时用于 Mesh 节点间通信，云安全组/
       本机防火墙需放行对应 UDP/TCP 端口。
 
@@ -412,7 +414,7 @@ do_mesh_help(){
      或填 中转>出口（如 jp>hk）强制经中转（中转看不到内容）。
      出口机器默认 server 权限就带 exit；本机需有 leave 权限。
      -out 只影响本机客户端；别的成员经本机出去仍走本机线路。
-   • 用 yamabiko（macOS/iPhone，313.34+）访问其他成员：
+   • 用 yamabiko（macOS/iPhone，313.43+）访问其他成员：
      - 把首台/成员生成的邀请码粘贴到 yamabiko 的 Machines(/mesh/join)，电脑/手机也成为
        Mesh 一员，可用 机器名.internal 访问其他成员（如 ssh nas.internal）。
      - 或让成员生成分享码（菜单 11 -> 5 / ./install.sh mesh share 机器名:端口），

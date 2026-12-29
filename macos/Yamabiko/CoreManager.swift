@@ -213,7 +213,7 @@ private func socksConfigText(_ text: String) -> String {
     let originalControl = topLevelString(lines, key: "control") ?? ""
     let socksControl = originalControl.hasPrefix("unix:") ? originalControl : "unix:yamabiko.sock"
 
-    // 313.34 + TsuXray core patch: keep nodes/active/[lanes] and route rules
+    // 313.43 + TsuXray core patch: keep nodes/active/[lanes] and route rules
     // intact so the local proxy can use every node a policy lane names (and
     // direct/block/proxy lanes), instead of collapsing to one exit.
     var out: [String] = []

@@ -1,5 +1,5 @@
 // TsuXray local patch: split routing and per-lane node selection for the
-// SOCKS/HTTP local-proxy mode (upstream 313.33/313.34 ignores route rules,
+// SOCKS/HTTP local-proxy mode (upstream 313.33-313.43 ignores route rules,
 // route.direct, route.domestic and lanes in socks mode).
 package yamabiko
 

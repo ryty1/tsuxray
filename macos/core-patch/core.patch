@@ -1,6 +1,6 @@
 diff -ruN a/internal/yamabiko/configvalidate.go b/internal/yamabiko/configvalidate.go
---- a/internal/yamabiko/configvalidate.go	2026-12-28 17:11:07
-+++ b/internal/yamabiko/configvalidate.go	2026-12-28 19:45:29
+--- a/internal/yamabiko/configvalidate.go	2026-12-28 22:34:45
++++ b/internal/yamabiko/configvalidate.go	2026-12-29 11:45:01
 @@ -293,9 +293,7 @@
  		if active := configActive(d); active != "" && !seen[active] {
  			return fmt.Errorf("active node %q does not exist", active)
@@ -12,26 +12,9 @@ diff -ruN a/internal/yamabiko/configvalidate.go b/internal/yamabiko/configvalida
  		return nil
  	}
  	if d.Has("exits") {
-diff -ruN a/internal/yamabiko/configvalidate_test.go b/internal/yamabiko/configvalidate_test.go
---- a/internal/yamabiko/configvalidate_test.go	2026-12-28 17:11:07
-+++ b/internal/yamabiko/configvalidate_test.go	2026-12-28 19:45:29
-@@ -112,12 +112,7 @@
- [fec]
- enabled = true
- `},
--		{"nodes in socks mode", `
--password = "pw"
--nodes = ["tsubasa://pw@127.0.0.1:15300#n"]
--tun-addr = "10.9.0.2/24"
--socks-listen = "127.0.0.1:1080"
--`},
-+		// TsuXray local patch: nodes in socks mode are supported now (moved to the valid tests).
- 		{"bad mtu type", strings.Replace(base, `server = "127.0.0.1:15300"`, "mtu = nope\nserver = \"127.0.0.1:15300\"", 1)},
- 		{"missing tun addr", `password = "pw"` + "\n" + `server = "127.0.0.1:15300"` + "\n"},
- 		{"network tun address", strings.Replace(base, `tun-addr = "10.9.0.2/24"`, `tun-addr = "10.9.0.0/24"`, 1)},
 diff -ruN a/internal/yamabiko/control.go b/internal/yamabiko/control.go
---- a/internal/yamabiko/control.go	2026-12-28 17:11:07
-+++ b/internal/yamabiko/control.go	2026-12-28 20:32:36
+--- a/internal/yamabiko/control.go	2026-12-28 22:34:45
++++ b/internal/yamabiko/control.go	2026-12-29 11:45:01
 @@ -114,7 +114,7 @@
  func pathsJSON(paths []link.PathStat) []map[string]any {
  	out := make([]map[string]any, len(paths))
@@ -41,7 +24,7 @@ diff -ruN a/internal/yamabiko/control.go b/internal/yamabiko/control.go
  		if p.Known {
  			e["loss"] = p.Loss
  		}
-@@ -740,8 +740,10 @@
+@@ -795,8 +795,10 @@
  					n := job.n
  					// Under TCP headers too it is asked over UDP, which a server commonly takes
  					// beside: a check is not to load a driver. One that does not answer so may
@@ -55,8 +38,8 @@ diff -ruN a/internal/yamabiko/control.go b/internal/yamabiko/control.go
  					}
  					password := n.Password
 diff -ruN a/internal/yamabiko/lanes.go b/internal/yamabiko/lanes.go
---- a/internal/yamabiko/lanes.go	2026-12-28 17:11:07
-+++ b/internal/yamabiko/lanes.go	2026-12-28 19:45:29
+--- a/internal/yamabiko/lanes.go	2026-12-28 22:34:45
++++ b/internal/yamabiko/lanes.go	2026-12-29 11:45:01
 @@ -76,9 +76,7 @@
  	if err != nil || len(lanes) == 0 {
  		return nil, err
@@ -69,8 +52,8 @@ diff -ruN a/internal/yamabiko/lanes.go b/internal/yamabiko/lanes.go
  		return nil, fmt.Errorf("[lanes] sets each lane to a node: list the exits in nodes, as tsubasa:// links")
  	}
 diff -ruN a/internal/yamabiko/socksmode.go b/internal/yamabiko/socksmode.go
---- a/internal/yamabiko/socksmode.go	2026-12-28 17:11:07
-+++ b/internal/yamabiko/socksmode.go	2026-12-28 19:45:29
+--- a/internal/yamabiko/socksmode.go	2026-12-28 22:34:45
++++ b/internal/yamabiko/socksmode.go	2026-12-29 11:45:01
 @@ -97,14 +97,30 @@
  // It runs until parent is done or the inbound fails. ready, when not nil, is
  // called once the inbound is listening, with the address it listens on.
@@ -116,7 +99,7 @@ diff -ruN a/internal/yamabiko/socksmode.go b/internal/yamabiko/socksmode.go
  	if err != nil {
 diff -ruN a/internal/yamabiko/socksnodes.go b/internal/yamabiko/socksnodes.go
 --- a/internal/yamabiko/socksnodes.go	1970-01-01 08:00:00
-+++ b/internal/yamabiko/socksnodes.go	2026-12-28 20:23:57
++++ b/internal/yamabiko/socksnodes.go	2026-12-29 11:51:46
 @@ -0,0 +1,406 @@
 +// TsuXray local patch: multi-node and per-lane routing for the SOCKS/HTTP
 +// local-proxy mode. Each node used by the active lane or a policy lane gets
@@ -526,7 +509,7 @@ diff -ruN a/internal/yamabiko/socksnodes.go b/internal/yamabiko/socksnodes.go
 +}
 diff -ruN a/internal/yamabiko/socksnodes_test.go b/internal/yamabiko/socksnodes_test.go
 --- a/internal/yamabiko/socksnodes_test.go	1970-01-01 08:00:00
-+++ b/internal/yamabiko/socksnodes_test.go	2026-12-28 19:47:44
++++ b/internal/yamabiko/socksnodes_test.go	2026-12-29 11:45:01
 @@ -0,0 +1,144 @@
 +package yamabiko
 +
@@ -674,10 +657,10 @@ diff -ruN a/internal/yamabiko/socksnodes_test.go b/internal/yamabiko/socksnodes_
 +}
 diff -ruN a/internal/yamabiko/socksroute.go b/internal/yamabiko/socksroute.go
 --- a/internal/yamabiko/socksroute.go	1970-01-01 08:00:00
-+++ b/internal/yamabiko/socksroute.go	2026-12-28 19:44:15
++++ b/internal/yamabiko/socksroute.go	2026-12-29 11:51:46
 @@ -0,0 +1,219 @@
 +// TsuXray local patch: split routing and per-lane node selection for the
-+// SOCKS/HTTP local-proxy mode (upstream 313.33/313.34 ignores route rules,
++// SOCKS/HTTP local-proxy mode (upstream 313.33-313.43 ignores route rules,
 +// route.direct, route.domestic and lanes in socks mode).
 +package yamabiko
 +
@@ -897,7 +880,7 @@ diff -ruN a/internal/yamabiko/socksroute.go b/internal/yamabiko/socksroute.go
 +}
 diff -ruN a/internal/yamabiko/socksroute_test.go b/internal/yamabiko/socksroute_test.go
 --- a/internal/yamabiko/socksroute_test.go	1970-01-01 08:00:00
-+++ b/internal/yamabiko/socksroute_test.go	2026-12-28 19:46:28
++++ b/internal/yamabiko/socksroute_test.go	2026-12-29 11:45:01
 @@ -0,0 +1,61 @@
 +package yamabiko
 +

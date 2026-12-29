@@ -4,11 +4,11 @@
 
 ## iOS 客户端
 
-  源码见 [`ios/`](ios/) 目录，说明见 [`docs/ios.md`](docs/ios.md)。发布包为 `TsuXray-0.4.5-build75.ipa`。
+  源码见 [`ios/`](ios/) 目录，说明见 [`docs/ios.md`](docs/ios.md)。发布包为 `TsuXray-0.4.6-build76.ipa`。
 
 ## macOS 客户端（Yamabiko）
 
-  源码见 [`macos/`](macos/) 目录，构建说明见 [`macos/README.md`](macos/README.md)。发布包为 `Yamabiko-313.34-macOS-arm64.dmg`。
+  源码见 [`macos/`](macos/) 目录，构建说明见 [`macos/README.md`](macos/README.md)。发布包为 `Yamabiko-313.43-macOS-arm64.dmg`。
 
 ## 服务端一键安装
 
@@ -30,7 +30,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 
 菜单 / 子命令：`install | update | status | link | password | port | restart | logs | uninstall`
 
-- 安装/更新：官方 release `tsubasa-313.34-linux-{amd64,arm64}.tar.gz` + `SHA256SUMS-313.34` 校验
+- 安装/更新：官方 release `tsubasa-313.43-linux-{amd64,arm64}.tar.gz` + `SHA256SUMS-313.43` 校验
 - 服务端参数：`-gateway -fec -streams -multi -transport auto`（auto = UDP 优先 + faketcp 回退；313.33 起 look 的自动选站/换端口需要 nftables 防火墙与云安全组放行备用 UDP 端口）
 - 多端口：监听 `FIRST-LAST` 端口段（最多 64 个，核心原生支持）
 - 多 VPS Mesh 组网（菜单 11 / `mesh` 子命令）：创建网络、邀请码加入、成员查看、共享端口/出口、`-out` 指定客户端出口；用法见 `server/README.md`
@@ -42,7 +42,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 ## 注意
 
 - 需 root；云服务器安全组 + 本机防火墙放行所选 UDP/TCP 端口（段）
-- 313.34 服务端与 310/312/313 客户端可互通；新特性（QUIC look 自动选站/换端口、hello=browser、控制接口 unix socket）需两端 313.33+，Mesh 需 313.34 全成员（建议统一 313.34）
-- 指定版本：`TSUBASA_VERSION=313.34 sudo -E bash install.sh install`
+- 313.43 服务端与 310/312/313 客户端可互通；首次访问站点提前建连/流尾速需两端 313.43+；新特性（QUIC look 自动选站/换端口、hello=browser、控制接口 unix socket）需两端 313.33+；Mesh 需 313.34+ 全成员（建议统一 313.43）
+- 指定版本：`TSUBASA_VERSION=313.43 sudo -E bash install.sh install`
 - 未在真机 VPS 实测：首次安装后看 `bash install.sh status` 与 `logs`，
   日志应出现 streams 相关字样（`the exit takes streams` 类），再导入链接测连接

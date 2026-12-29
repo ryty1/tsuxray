@@ -31,64 +31,66 @@ type nodeSpec struct {
 // It is also what the panel writes back to the config file while the core is
 // stopped. Keep the json tags in sync with internal/yamabiko/fields.go.
 type rawFields struct {
-	Exits       []string    `json:"exits"`
-	Nodes       []string    `json:"nodes"`
-	NodeSpecs   *[]nodeSpec `json:"node_specs,omitempty"`
-	HasPassword bool        `json:"has_password,omitempty"`
-	Password    string      `json:"password,omitempty"`
-	Active      string      `json:"active"`
-	TunAddr     string      `json:"tun_addr"`
-	Tun         string      `json:"tun"`
-	TunMTU      int         `json:"tun_mtu"`
-	LetIn       *bool       `json:"let_in,omitempty"`
-	MTU         int         `json:"mtu"`
-	MaxRate     string      `json:"max_rate"`
-	ConnWindow  string      `json:"conn_window"`
-	Transport   string      `json:"transport"`
-	Mode        string      `json:"mode"`
-	SocksListen string      `json:"socks_listen"`
-	Window      string      `json:"window"`
-	Policy      string      `json:"policy"`
-	Calibrate   bool        `json:"calibrate"`
-	PMTU        bool        `json:"pmtu"`
-	Keepalive   string      `json:"keepalive"`
-	Hop         string      `json:"hop"`
-	Report      string      `json:"report"`
-	Autotune    string      `json:"autotune"`
-	Verbose     bool        `json:"verbose"`
-	FECEnabled  bool        `json:"fec_enabled"`
-	FECGen      int         `json:"fec_gen"`
-	FECMin      int         `json:"fec_min"`
-	FECTarget   float64     `json:"fec_target"`
-	FECHARQ     bool        `json:"fec_harq"`
-	CCEnabled   bool        `json:"cc_enabled"`
-	ObfsEnabled bool        `json:"obfs_enabled"`
-	ObfsPrefix  string      `json:"obfs_prefix"`
-	Look        string      `json:"look"`
-	LookName    string      `json:"look_name"`
-	LookCut     []string    `json:"look_cut,omitempty"`
-	Domestic    string      `json:"domestic"`
-	Direct      []string    `json:"direct"`
-	RouteRules  []string    `json:"route_rules"`
-	RouteIPv6   string      `json:"route_ipv6"`
-	DNS         []string    `json:"dns"`
-	RouteSplit  string      `json:"route_split,omitempty"`
-	RouteRefresh string     `json:"route_refresh,omitempty"`
-	Control     string      `json:"control"`
-	Metrics     string      `json:"metrics"`
-	Reorder     bool        `json:"reorder"`
-	ReorderHold string      `json:"reorder_hold"`
-	ReorderDepth int        `json:"reorder_depth"`
-	Paths       int         `json:"paths"`
-	AppsEnabled  bool     `json:"apps_enabled"`
-	AppsSmartDNS string   `json:"apps_smart_dns"`
-	AppsDirect   []string `json:"apps_direct"`
-	AppsSmart    []string `json:"apps_smart"`
-	AppsProxy    []string `json:"apps_proxy"`
+	Exits            []string    `json:"exits"`
+	Nodes            []string    `json:"nodes"`
+	NodeSpecs        *[]nodeSpec `json:"node_specs,omitempty"`
+	HasPassword      bool        `json:"has_password,omitempty"`
+	Password         string      `json:"password,omitempty"`
+	Active           string      `json:"active"`
+	TunAddr          string      `json:"tun_addr"`
+	Tun              string      `json:"tun"`
+	TunMTU           int         `json:"tun_mtu"`
+	LetIn            *bool       `json:"let_in,omitempty"`
+	MTU              int         `json:"mtu"`
+	MaxRate          string      `json:"max_rate"`
+	ConnWindow       string      `json:"conn_window"`
+	Transport        string      `json:"transport"`
+	Mode             string      `json:"mode"`
+	SocksListen      string      `json:"socks_listen"`
+	Window           string      `json:"window"`
+	Policy           string      `json:"policy"`
+	Calibrate        bool        `json:"calibrate"`
+	PMTU             bool        `json:"pmtu"`
+	Keepalive        string      `json:"keepalive"`
+	Hop              string      `json:"hop"`
+	Report           string      `json:"report"`
+	Autotune         string      `json:"autotune"`
+	Verbose          bool        `json:"verbose"`
+	FECEnabled       bool        `json:"fec_enabled"`
+	FECGen           int         `json:"fec_gen"`
+	FECMin           int         `json:"fec_min"`
+	FECTarget        float64     `json:"fec_target"`
+	FECHARQ          bool        `json:"fec_harq"`
+	CCEnabled        bool        `json:"cc_enabled"`
+	ObfsEnabled      bool        `json:"obfs_enabled"`
+	ObfsPrefix       string      `json:"obfs_prefix"`
+	Look             string      `json:"look"`
+	LookName         string      `json:"look_name"`
+	LookCut          []string    `json:"look_cut,omitempty"`
+	Domestic         string      `json:"domestic"`
+	Direct           []string    `json:"direct"`
+	RouteRules       []string    `json:"route_rules"`
+	RouteIPv6        string      `json:"route_ipv6"`
+	DNS              []string    `json:"dns"`
+	RouteSplit       string      `json:"route_split,omitempty"`
+	RouteRefresh     string      `json:"route_refresh,omitempty"`
+	RouteDefaultLane string      `json:"route_default_lane,omitempty"`
+	Control          string      `json:"control"`
+	Metrics          string      `json:"metrics"`
+	Reorder          bool        `json:"reorder"`
+	ReorderHold      string      `json:"reorder_hold"`
+	ReorderDepth     int         `json:"reorder_depth"`
+	Paths            int         `json:"paths"`
+	AppsEnabled      bool        `json:"apps_enabled"`
+	AppsSmartDNS     string      `json:"apps_smart_dns"`
+	AppsDirect       []string    `json:"apps_direct"`
+	AppsSmart        []string    `json:"apps_smart"`
+	AppsProxy        []string    `json:"apps_proxy"`
 
 	NamesEnabled  *bool    `json:"names_enabled,omitempty"`
 	NamesAuto     *bool    `json:"names_auto,omitempty"`
 	NamesRemember *bool    `json:"names_remember,omitempty"`
+	NamesAtOnce   *bool    `json:"names_at_once,omitempty"`
 	NamesDomestic []string `json:"names_domestic,omitempty"`
 	NamesProbe    []string `json:"names_probe,omitempty"`
 	NamesSubnet   string   `json:"names_subnet,omitempty"`
@@ -445,6 +447,7 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	}
 	f.RouteSplit = strAt(route, "split")
 	f.RouteRefresh = strAt(route, "refresh")
+	f.RouteDefaultLane = strAt(route, "default-lane")
 	if v, ok := strsAt(m, "dns"); ok {
 		f.DNS = v
 	} else {
@@ -465,6 +468,7 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	f.NamesEnabled = boolPtrAt(names, "enabled")
 	f.NamesAuto = boolPtrAt(names, "auto")
 	f.NamesRemember = boolPtrAt(names, "remember")
+	f.NamesAtOnce = boolPtrAt(names, "at-once")
 	f.NamesDomestic, _ = strsAt(names, "domestic")
 	f.NamesProbe, _ = strsAt(names, "probe")
 	f.NamesSubnet = strAt(names, "subnet")
@@ -626,13 +630,16 @@ func composeTOML(f rawFields, password string) string {
 	if v := strings.TrimSpace(f.RouteSplit); v != "" {
 		fmt.Fprintf(&b, "split = %s\n", q(v))
 	}
+	if v := strings.TrimSpace(f.RouteDefaultLane); v != "" {
+		fmt.Fprintf(&b, "default-lane = %s\n", q(v))
+	}
 	smartDNS := f.AppsSmartDNS
 	if smartDNS == "" {
 		smartDNS = "1.1.1.1"
 	}
 	fmt.Fprintf(&b, "\n[apps]\nenabled = %v\nsmart-dns = %s\ndirect = %s\nsmart = %s\nproxy = %s\n",
 		f.AppsEnabled, q(smartDNS), arr(f.AppsDirect), arr(f.AppsSmart), arr(f.AppsProxy))
-	if f.NamesEnabled != nil || f.NamesAuto != nil || f.NamesRemember != nil || f.NamesDomestic != nil || f.NamesProbe != nil || strings.TrimSpace(f.NamesSubnet) != "" || strings.TrimSpace(f.NamesStale) != "" {
+	if f.NamesEnabled != nil || f.NamesAuto != nil || f.NamesRemember != nil || f.NamesAtOnce != nil || f.NamesDomestic != nil || f.NamesProbe != nil || strings.TrimSpace(f.NamesSubnet) != "" || strings.TrimSpace(f.NamesStale) != "" {
 		b.WriteString("\n[names]\n")
 		if f.NamesEnabled != nil {
 			fmt.Fprintf(&b, "enabled = %v\n", *f.NamesEnabled)
@@ -642,6 +649,9 @@ func composeTOML(f rawFields, password string) string {
 		}
 		if f.NamesRemember != nil {
 			fmt.Fprintf(&b, "remember = %v\n", *f.NamesRemember)
+		}
+		if f.NamesAtOnce != nil {
+			fmt.Fprintf(&b, "at-once = %v\n", *f.NamesAtOnce)
 		}
 		if f.NamesDomestic != nil {
 			fmt.Fprintf(&b, "domestic = %s\n", arr(f.NamesDomestic))

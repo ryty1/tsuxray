@@ -1,4 +1,4 @@
-Yamabiko 313.34-split20（build 20）— macOS（Apple Silicon / M 系列芯片）
+Yamabiko 313.43-split1（build 21）— macOS（Apple Silicon / M 系列芯片）
 ================================================================
 
 1. 安装
@@ -21,7 +21,7 @@ Yamabiko 313.34-split20（build 20）— macOS（Apple Silicon / M 系列芯片�
    生成示例配置。把 nodes 里的示例链接换成服务端一键脚本输出的
    tsubasa:// 链接（或在面板「添加节点」粘贴），保存后再启动。
 
-   313.34 一键脚本默认链接形如：
+   313.43 一键脚本默认链接形如：
    tsubasa://密码@服务器:15300?transport=faketcp-auto&look=quic&fec=1&cc=auto&streams=1&hop=10m&hello=browser#名字
    • look=quic 且没有 sni：客户端按密码+服务器自动从 16 个 HTTP/3 站点选站，
      域名被切断时自动换站/换端口（需服务端 313.33+、nftables 防火墙开着且
@@ -42,7 +42,7 @@ Yamabiko 313.34-split20（build 20）— macOS（Apple Silicon / M 系列芯片�
      不接管系统流量，在应用或系统网络设置里手动填代理。
      本地代理模式同样按主配置的分流规则/直连网段处理，并支持多节点 +
      策略组（lanes）：各策略组选的节点分别建独立会话，direct 直连、block
-     拒绝、proxy/当前节点走默认出口（内置核心补丁，上游 313.34 的 socks
+     拒绝、proxy/当前节点走默认出口（内置核心补丁，上游 313.43 的 socks
      模式原本不支持 nodes/lanes）。面板保留完整节点列表；切节点/策略组后
      重启核心生效。
    • 主窗口左侧：首页（当前节点、延迟/丢包、流量曲线、快速切换）、
@@ -72,10 +72,10 @@ Yamabiko 313.34-split20（build 20）— macOS（Apple Silicon / M 系列芯片�
    Yamabiko.app 由以下部分组成：
    • 原生 SwiftUI 外壳（主窗口 + 菜单栏图标 + 设置），
      由本机 Xcode 编译；
-   • yamabiko 核心 313.34（darwin/arm64，官方
-     github.com/AFK-in-RL/yamabiko v313.34 + 本地 socks 分流/多节点 lanes 补丁，
+   • yamabiko 核心 313.43（darwin/arm64，官方
+     github.com/AFK-in-RL/yamabiko v313.43 + 本地 socks 分流/多节点 lanes 补丁，
      源码见 core-patch/）；
-   • 本地面板 yamabiko-panel 313.34-split20（Go 源码在 panel/，
+   • 本地面板 yamabiko-panel 313.43-split1（Go 源码在 panel/，
      内嵌 dashboard 页面与 v12 分组规则回退，适配 unix 控制接口）。
 
    项目主页：https://github.com/AFK-in-RL/yamabiko

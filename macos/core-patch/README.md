@@ -1,6 +1,6 @@
-# yamabiko 313.34 macOS core patch: SOCKS/HTTP split routing + multi-node lanes
+# yamabiko 313.43 macOS core patch: SOCKS/HTTP split routing + multi-node lanes
 
-Upstream yamabiko 313.33/313.34's local-proxy (`socks-listen`) mode ignores
+Upstream yamabiko 313.33-313.43's local-proxy (`socks-listen`) mode ignores
 `route.rules`, `route.direct`, `route.domestic` and does not support `nodes` /
 `[lanes]` at all (only one legacy exit). This patch makes the SOCKS5/HTTP
 proxy apply the same name/address/direct rules as TUN mode and run one relay
@@ -17,11 +17,11 @@ client per node used by the default lane or a policy lane:
 - Control plane (`/status`, `/quit`, `/config`, ...) keeps working through a
   small pool transport; TUN mode is untouched.
 
-Apply to a clean `github.com/AFK-in-RL/yamabiko` v313.34 checkout:
+Apply to a clean `github.com/AFK-in-RL/yamabiko` v313.43 checkout:
 
 ```bash
 patch -p1 < core.patch
-go build -trimpath -ldflags '-s -w -X github.com/AFK-in-RL/tsubasa/version.Version=313.34' -o yamabiko ./cmd/yamabiko
+go build -trimpath -ldflags '-s -w -X github.com/AFK-in-RL/tsubasa/version.Version=313.43' -o yamabiko ./cmd/yamabiko
 ```
 
 `core.patch` touches only `internal/yamabiko` (socksmode.go, configvalidate.go,
