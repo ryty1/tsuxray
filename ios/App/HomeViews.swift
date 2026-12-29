@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @EnvironmentObject var state: AppState
@@ -350,6 +351,12 @@ struct HomeView: View {
 struct LogView: View {
     @EnvironmentObject var tunnel: TunnelManager
     @Environment(\.dismiss) private var dismiss
+    @State private var copied = false
+
+    private var displayedText: String {
+        // 列表里是倒序显示的（最新在上），复制保持与屏幕看到的一致
+        tunnel.log.reversed().joined(separator: "\n")
+    }
 
     var body: some View {
         NavigationView {
@@ -358,6 +365,16 @@ struct LogView: View {
             }
             .navigationTitle("日志")
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(copied ? "已复制" : "复制") {
+                        UIPasteboard.general.string = displayedText
+                        copied = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                            copied = false
+                        }
+                    }
+                    .disabled(tunnel.log.isEmpty)
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("关闭") { dismiss() }
                 }
