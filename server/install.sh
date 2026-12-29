@@ -279,6 +279,22 @@ show_link(){
   echo "注: transport=faketcp-auto = UDP优先/faketcp回退；look=quic 且无 sni 时客户端自动从 16 个 HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需服务端 313.33+、Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 表示服务端 313；paths 在客户端设置里调，不进链接；隧道网段固定默认 10.9.0.0/24（客户端 10.9.0.2/24），节点链接不再写 ip=，自定义网段可自行加 ip=。"
 }
 ask(){ local prompt=$1 def=$2 ans; if [ -n "$def" ]; then read -r -p "$prompt [$def]: " ans; else read -r -p "$prompt (留空=自动): " ans; fi; echo "${ans:-$def}"; }
+# look-name/sni：已有值时回车保留原值，输入 -/none/auto 清除（改为客户端自动选 16 站）；
+# 没有值时留空或输入 - 都表示自动选站。避免"提示留空=自动，但回车却保留旧 sni"。
+ask_look_name(){
+  local ans
+  if [ -n "${LOOK_NAME:-}" ]; then
+    read -r -p "look-name/sni (自定义 HTTP/3 域名；回车保留 [$LOOK_NAME]，输入 - 清除=自动选 16 站；勿用 google/youtube/facebook): " ans
+    case "$ans" in
+      "" ) ans="$LOOK_NAME";;
+      -|-*|none|NONE|auto|AUTO) ans="";;
+    esac
+  else
+    read -r -p "look-name/sni (自定义 HTTP/3 域名；留空或输入 - =自动选 16 站；勿用 google/youtube/facebook): " ans
+    case "$ans" in -|none|NONE|auto|AUTO) ans="";; esac
+  fi
+  printf '%s' "$ans"
+}
 is_installed(){ [ -x "$BIN" ] && [ -f "$CONF" ]; }
 
 do_install(){
@@ -291,7 +307,7 @@ do_install(){
   local lk; lk=$(ask "look quic 伪装? y/N" "$([ -n "$LOOK" ] && echo y || echo n)")
   if [ "$lk" = y ] || [ "$lk" = Y ]; then
     LOOK=quic
-    LOOK_NAME=$(ask "look-name/sni (自定义 HTTP/3 域名；留空=自动选 16 站；勿用 google/youtube/facebook)" "${LOOK_NAME:-$DEFAULT_LOOK_NAME}")
+    LOOK_NAME=$(ask_look_name)
     sanitize_look_name || true
   else LOOK=""; LOOK_NAME=""; fi
   CC=$(ask "Copa cc(auto自动/1开/0关)" "$CC")
@@ -355,7 +371,7 @@ do_config(){
   local lk; lk=$(ask "look quic 伪装? y/N" "$([ -n "$LOOK" ] && echo y || echo n)")
   if [ "$lk" = y ] || [ "$lk" = Y ]; then
     LOOK=quic
-    LOOK_NAME=$(ask "look-name/sni (自定义 HTTP/3 域名；留空=自动选 16 站；勿用 google/youtube/facebook)" "${LOOK_NAME:-$DEFAULT_LOOK_NAME}")
+    LOOK_NAME=$(ask_look_name)
     sanitize_look_name || true
   else LOOK=""; LOOK_NAME=""; fi
   NAME=$(ask "节点名" "$NAME")

@@ -26,7 +26,8 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
   要求该端口 TCP 也归本服务独占
 - look quic 伪装可选（**不填 look 则是 obfs=tls 混淆**）。313.33 起 look-name/sni
   **可留空**：客户端按密码 + 服务器地址从 16 个 HTTP/3 站点里自动选（每条路径各选一个），
-  无需在服务端固定域名；脚本新装默认留空、链接不写 `sni=`。也可填自定义 HTTP/3 域名，
+  无需在服务端固定域名；脚本新装默认留空、链接不写 `sni=`。菜单 9 修改配置时已有 sni 回车保留原值，
+  输入 `-`（或 `none`/`auto`）可清除为自动选站。也可填自定义 HTTP/3 域名，
   但不要用 `www.google.com` / `www.youtube.com` / `www.facebook.com`（部分网络会拦；
   旧配置命中黑名单会在更新/保存时自动迁移为留空/自动选站）
 - 节点链接字段与 313.43 官方 `tsubasa-tun -link` 一致：
