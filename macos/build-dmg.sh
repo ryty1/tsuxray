@@ -15,7 +15,7 @@ APP_NAME="Yamabiko"
 CORE_VERSION="313.43"
 APP_VERSION="313.43-split4"
 BUILD_NUMBER="24"
-OUT="${1:-$HOME/Desktop/Yamabiko-${CORE_VERSION}-macOS-arm64.dmg}"
+OUT="${1:-$HOME/Desktop/Yamabiko-${CORE_VERSION}-macOS-arm64-unofficial-changed-core.dmg}"
 BACKUP_DIR="$ROOT/backup"
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
@@ -29,6 +29,9 @@ PLIST_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$ROOT/Yamabik
 [ "$PLIST_BUILD" = "$BUILD_NUMBER" ] || fail "Info.plist build is $PLIST_BUILD, expected $BUILD_NUMBER"
 for f in yamabiko yamabiko-panel yamabiko-helper run-core.sh yamabiko.example.toml AppIcon.icns "安装说明.txt"; do
   [ -f "$ROOT/Yamabiko/Resources/$f" ] || fail "missing resource: Yamabiko/Resources/$f"
+done
+for f in LICENSE NOTICE; do
+  [ -f "$ROOT/$f" ] || fail "missing license file: $f"
 done
 
 # Build yamabiko-panel from panel/ (embeds panel/index.html and the v12
@@ -52,7 +55,7 @@ cleanup() {
 trap cleanup EXIT
 
 # Preserve the first untouched DMG shipped on the Desktop (run with no argument).
-if [ "$OUT" = "$HOME/Desktop/Yamabiko-${CORE_VERSION}-macOS-arm64.dmg" ] && [ -f "$OUT" ] && [ ! -f "$BACKUP_DIR/$(basename "$OUT").orig" ]; then
+if [ "$OUT" = "$HOME/Desktop/Yamabiko-${CORE_VERSION}-macOS-arm64-unofficial-changed-core.dmg" ] && [ -f "$OUT" ] && [ ! -f "$BACKUP_DIR/$(basename "$OUT").orig" ]; then
   mkdir -p "$BACKUP_DIR"
   cp -p "$OUT" "$BACKUP_DIR/$(basename "$OUT").orig"
 fi
@@ -87,8 +90,12 @@ if [ "$(/usr/bin/otool -l "$CORE" | grep -c '__DWARF' || true)" -gt 0 ]; then
 fi
 [ "$(/usr/bin/otool -l "$CORE" | grep -c '__DWARF' || true)" -eq 0 ] || fail "core still contains __DWARF"
 [ "$(/usr/bin/otool -l "$MAIN" | grep -c '__DWARF' || true)" -eq 0 ] || fail "main binary contains __DWARF"
+# Upstream yamabiko is PolyForm Noncommercial 1.0.0: ship LICENSE and NOTICE
+# both inside the app bundle and at the root of the DMG.
+cp "$ROOT/LICENSE" "$APP/Contents/Resources/LICENSE"
+cp "$ROOT/NOTICE" "$APP/Contents/Resources/NOTICE"
 chmod 755 "$CORE" "$PANEL" "$APP/Contents/Resources/run-core.sh" "$APP/Contents/Resources/yamabiko-helper" "$MAIN"
-chmod 644 "$APP/Contents/Resources/yamabiko.example.toml" "$APP/Contents/Resources/AppIcon.icns" "$APP/Contents/Resources/安装说明.txt"
+chmod 644 "$APP/Contents/Resources/yamabiko.example.toml" "$APP/Contents/Resources/AppIcon.icns" "$APP/Contents/Resources/安装说明.txt" "$APP/Contents/Resources/LICENSE" "$APP/Contents/Resources/NOTICE"
 rm -f "$APP/Contents/Resources/Open-damaged.txt" "$APP/Contents/Resources/backup-"* 2>/dev/null || true
 
 step "Signing nested tools, then the app bundle last (Info.plist bound)"
@@ -112,6 +119,8 @@ STAGE="$WORK/dmgroot"
 mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/$APP_NAME.app"
 xattr -cr "$STAGE/$APP_NAME.app" 2>/dev/null || true
+cp "$ROOT/LICENSE" "$STAGE/LICENSE"
+cp "$ROOT/NOTICE" "$STAGE/NOTICE"
 ln -s /Applications "$STAGE/Applications"
 cat > "$STAGE/Open-damaged.txt" <<'TXT'
 如果 Yamabiko 提示“已损坏”无法打开：
@@ -139,6 +148,10 @@ mkdir -p "$MNT"
 hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$OUT_IMG" >/dev/null
 [ -d "$MNT/$APP_NAME.app" ] || fail "app missing from DMG"
 [ -L "$MNT/Applications" ] || fail "Applications link missing from DMG"
+for f in LICENSE NOTICE; do
+  [ -f "$MNT/$f" ] || fail "$f missing from DMG root"
+  [ -f "$MNT/$APP_NAME.app/Contents/Resources/$f" ] || fail "$f missing from app bundle"
+done
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$MNT/$APP_NAME.app/Contents/Info.plist")" = "$APP_VERSION" ] || fail "DMG app version mismatch"
 codesign --verify --deep --strict --verbose=2 "$MNT/$APP_NAME.app" >/dev/null
 [ "$(/usr/bin/otool -l "$MNT/$APP_NAME.app/Contents/Resources/yamabiko" | grep -c '__DWARF' || true)" -eq 0 ] || fail "DMG core has __DWARF"

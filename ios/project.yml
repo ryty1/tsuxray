@@ -29,6 +29,12 @@ targets:
       - path: App
         excludes:
           - "Info*.plist"
+          - "LICENSE"
+          - "NOTICE"
+      - path: App/LICENSE
+        buildPhase: resources
+      - path: App/NOTICE
+        buildPhase: resources
       - Shared
     dependencies:
       - target: TsuXrayTunnel

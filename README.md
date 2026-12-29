@@ -1,5 +1,10 @@
 # TsuXray
 
+> **非官方构建（Unofficial build，核心经过修改 / changed core）**：本项目不是 AFK-in-RL 官方发布。
+> macOS（Yamabiko）与 iOS（TsuXray）安装包内的 yamabiko / tsubasa 核心包含本地修改（见 `macos/core-patch/` 与 `ios/core/`）。
+> 上游代码按 PolyForm Noncommercial 1.0.0 许可发布（`LICENSE`）并附 `NOTICE`（Required Notice: Copyright 2026 AFK-in-RL）；
+> 两个文件已放在 `ios/core/yamabiko/`、`macos/` 源码目录，并随 `Yamabiko-*.dmg` 与 `TsuXray-*.ipa` 安装包一并分发。
+
 支持 tsubasa 隧道与 Xray 核心的 iOS 客户端、Yamabiko macOS 客户端，并提供服务端一键安装脚本。
 
 ## iOS 客户端
@@ -8,7 +13,7 @@
 
 ## macOS 客户端（Yamabiko）
 
-  源码见 [`macos/`](macos/) 目录，构建说明见 [`macos/README.md`](macos/README.md)。发布包为 `Yamabiko-313.43-macOS-arm64.dmg`。
+  源码见 [`macos/`](macos/) 目录，构建说明见 [`macos/README.md`](macos/README.md)。发布包为 `Yamabiko-313.43-macOS-arm64-unofficial-changed-core.dmg`（非官方构建、核心经过修改；包内及 `macos/` 均含上游 `LICENSE` 与 `NOTICE`）。
 
 ## 服务端一键安装
 

@@ -5,6 +5,8 @@ CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未�
 
 下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build76.ipa`。
 
+非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `TsuXray.app/LICENSE`、`NOTICE` 分发。
+
 当前版本 **0.4.6 / build 76**，隧道核心跟上上游 **yamabiko/tsubasa 313.43**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**
 
 ## 0.4.6 / build 76（313.43）

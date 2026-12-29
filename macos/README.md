@@ -1,7 +1,10 @@
-# Yamabiko macOS（313.43-split4 / build 24）
+# Yamabiko macOS（313.43-split4 / build 24，非官方构建）
+
+> **Unofficial build — changed core**：本目录与发布包不是 AFK-in-RL 官方 Yamabiko 构建，核心经过本地修改（`core-patch/`）。
+> 上游 yamabiko 按 PolyForm Noncommercial 1.0.0 许可发布：`LICENSE` 与 `NOTICE` 位于本目录，也会随 DMG 根目录及 `Yamabiko.app/Contents/Resources/` 一并分发。
 
 Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.43 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
-源码在本目录，发布包为 `Yamabiko-313.43-macOS-arm64.dmg`。
+源码在本目录，非官方发布包为 `Yamabiko-313.43-macOS-arm64-unofficial-changed-core.dmg`（核心经过修改）。
 
 ## 目录
 
@@ -13,6 +16,7 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.43 核心（a
 | `Yamabiko/Resources/yamabiko-helper`、`run-core.sh`、`yamabiko.example.toml`、`安装说明.txt`、`AppIcon.icns` | 运行时辅助脚本、示例配置、说明、图标 |
 | `panel/` | `yamabiko-panel` Go 源码 + `index.html` + `rules/groups/*.txt`（v12 规则回退，含王者荣耀国际服） |
 | `tools/trim_dwarf.py` | 移除 Go 二进制里 `strip(1)` 去不掉的压缩 `__DWARF` 段 |
+| `LICENSE`、`NOTICE` | 上游 yamabiko 的许可证（PolyForm Noncommercial 1.0.0）与版权声明；同时复制进 app 包和 DMG 根目录 |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
 
 ## 313.43 适配
@@ -60,7 +64,7 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.43 核心（a
 ```bash
 cd macos
 bash build-dmg.sh
-# 默认输出：~/Desktop/Yamabiko-313.43-macOS-arm64.dmg
+# 默认输出：~/Desktop/Yamabiko-313.43-macOS-arm64-unofficial-changed-core.dmg
 # 也可以指定路径：bash build-dmg.sh /path/to/out.dmg
 ```
 
@@ -70,7 +74,7 @@ bash build-dmg.sh
 2. 在临时目录里 `xcodebuild`（Release，不污染源码树），`strip -x` 主程序、核心与面板；
 3. 用 `tools/trim_dwarf.py` 移除核心的 Go 压缩 `__zdebug_*` / `__DWARF` 段（官方核心已无 DWARF）；
 4. 先签内嵌工具、最后签 app bundle（ad-hoc），校验签名/版本/嵌入 HTML；
-5. 在临时目录生成压缩 DMG、挂载校验后原子替换目标文件。
+5. 把 `LICENSE`/`NOTICE` 复制进 `Yamabiko.app/Contents/Resources/` 与 DMG 根目录，生成压缩 DMG、挂载校验后原子替换目标文件。
 
 脚本只做 ad-hoc 签名，没有 Developer ID 与公证。首次打开如提示已损坏，可执行：
 

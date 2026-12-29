@@ -1,4 +1,6 @@
 Yamabiko 313.43-split4（build 24）— macOS（Apple Silicon / M 系列芯片）
+非官方构建（Unofficial build，core changed）：不是 AFK-in-RL 官方发布，yamabiko 核心含本地补丁；
+上游 LICENSE（PolyForm Noncommercial 1.0.0）与 NOTICE 随 DMG 根目录和 app 内 Resources 一并提供。
 ================================================================
 
 1. 安装
@@ -13,7 +15,7 @@ Yamabiko 313.43-split4（build 24）— macOS（Apple Silicon / M 系列芯片�
 
       xattr -cr /Applications/Yamabiko.app
 
-   DMG 根目录的 Open-damaged.txt 也保留了一键处理命令。
+   DMG 根目录的 Open-damaged.txt 也保留了一键处理命令；LICENSE 与 NOTICE 也在 DMG 根目录。
 
 3. 配置
    首次打开 Yamabiko 会在
