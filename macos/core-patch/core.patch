@@ -39,8 +39,65 @@ diff -ruN a/internal/yamabiko/control.go b/internal/yamabiko/control.go
  					password := n.Password
 diff -ruN a/internal/yamabiko/lanes.go b/internal/yamabiko/lanes.go
 --- a/internal/yamabiko/lanes.go	2026-12-28 22:34:45
-+++ b/internal/yamabiko/lanes.go	2026-12-29 11:45:01
-@@ -76,9 +76,7 @@
++++ b/internal/yamabiko/lanes.go	2026-12-29 13:00:44
+@@ -67,6 +67,56 @@
+ 	return out
+ }
+ 
++// laneRuleWay says whether a lane's target is one of the rule verdicts the
++// local proxy and the panel use (direct/block/proxy) rather than a node name.
++// TsuXray local patch: upstream TUN lanes only accept nodes, so the panel's
++// "direct"/"block"/"proxy" lane choices were closed and refused in TUN mode.
++func laneRuleWay(target string) (string, bool) {
++	switch strings.ToLower(strings.TrimSpace(target)) {
++	case "direct":
++		return "direct", true
++	case "block", "reject":
++		return "block", true
++	case "proxy", "":
++		return "proxy", true
++	}
++	return "", false
++}
++
++// isControlLane says whether a lane is set to a verdict instead of a node.
++func isControlLane(target string) bool { _, ok := laneRuleWay(target); return ok }
++
++// rewriteLaneRules rewrites rules whose target is a lane set to direct/block/
++// proxy into the same rule with that verdict, so names and the names desk
++// handle them exactly like a rule written with direct/block/proxy. Rules that
++// name a node lane are left alone.
++func rewriteLaneRules(raw []string, lanes map[string]string) []string {
++	if len(lanes) == 0 || len(raw) == 0 {
++		return raw
++	}
++	out := make([]string, 0, len(raw))
++	for _, line := range raw {
++		i := strings.LastIndex(line, ",")
++		if i < 0 {
++			out = append(out, line)
++			continue
++		}
++		last := strings.TrimSpace(line[i+1:])
++		target, ok := lanes[strings.ToLower(last)]
++		if !ok {
++			out = append(out, line)
++			continue
++		}
++		way, control := laneRuleWay(target)
++		if !control {
++			out = append(out, line)
++			continue
++		}
++		out = append(out, line[:i+1]+way)
++	}
++	return out
++}
++
+ // validateLanes checks [lanes] as far as a config alone can say: the names,
+ // and that the mode is one lanes work in. A lane set to a node the config
+ // does not have is not refused here: a subscription may drop a node, and the
+@@ -76,9 +126,7 @@
  	if err != nil || len(lanes) == 0 {
  		return nil, err
  	}
@@ -51,6 +108,111 @@ diff -ruN a/internal/yamabiko/lanes.go b/internal/yamabiko/lanes.go
  	if len(d.Strs("nodes")) == 0 {
  		return nil, fmt.Errorf("[lanes] sets each lane to a node: list the exits in nodes, as tsubasa:// links")
  	}
+@@ -201,6 +249,7 @@
+ 		return nil, nil, err
+ 	}
+ 	addrRules, _ := splitRules(d.Strs("route.rules"))
++	addrRules = rewriteLaneRules(addrRules, lanes)
+ 	nets, _, err := splitLaneRules(addrRules, lanes)
+ 	if err != nil {
+ 		return nil, nil, err
+diff -ruN a/internal/yamabiko/lanes_control_test.go b/internal/yamabiko/lanes_control_test.go
+--- a/internal/yamabiko/lanes_control_test.go	1970-01-01 08:00:00
++++ b/internal/yamabiko/lanes_control_test.go	2026-12-29 13:01:24
+@@ -0,0 +1,55 @@
++package yamabiko
++
++import (
++	"testing"
++
++	"github.com/AFK-in-RL/tsubasa/conf"
++	"github.com/AFK-in-RL/yamabiko/internal/names"
++)
++
++// TsuXray local patch: lanes set to direct/block/proxy work in TUN mode as
++// rules, the same as the local-proxy patch and the panel's lane choices.
++func TestLaneControlTargetsInNameRules(t *testing.T) {
++	d, err := conf.Parse([]byte(`
++nodes = ["tsubasa://pw@203.0.113.1:443#home", "tsubasa://pw@203.0.113.2:443#away"]
++active = "home"
++tun-addr = "10.9.0.2/24"
++[lanes]
++apple = "direct"
++ads = "block"
++rest = "proxy"
++video = "away"
++[route]
++rules = ["suffix,apple.com,apple", "suffix,ads.example,ads", "suffix,rest.example,rest", "suffix,video.example,video"]
++`))
++	if err != nil {
++		t.Fatal(err)
++	}
++	r, err := nameRules(d, "")
++	if err != nil {
++		t.Fatal(err)
++	}
++	cases := []struct {
++		name    string
++		verdict names.Verdict
++		lane    string
++	}{
++		{"www.apple.com", names.Direct, ""},
++		{"ads.example", names.Block, ""},
++		{"rest.example", names.Proxy, ""},
++		{"video.example", names.Proxy, "video"},
++	}
++	for _, c := range cases {
++		v, rule := r.Match(c.name)
++		lane := ""
++		if rule != nil {
++			lane = rule.Lane
++		}
++		if v != c.verdict || lane != c.lane {
++			t.Errorf("%s: got verdict=%v lane=%q, want verdict=%v lane=%q", c.name, v, lane, c.verdict, c.lane)
++		}
++	}
++	if !isControlLane("direct") || !isControlLane("reject") || !isControlLane("proxy") || isControlLane("away") {
++		t.Error("isControlLane mismatch")
++	}
++}
+diff -ruN a/internal/yamabiko/liveclient.go b/internal/yamabiko/liveclient.go
+--- a/internal/yamabiko/liveclient.go	2026-12-28 22:34:45
++++ b/internal/yamabiko/liveclient.go	2026-12-29 13:01:09
+@@ -404,17 +404,21 @@
+ 	}
+ 	l.routing.Store(routing)
+ 	for lane, exit := range lanes {
++		if isControlLane(exit) {
++			continue // TsuXray local patch: direct/block/proxy are rules, not clients
++		}
+ 		if l.want[lane] != exit && !l.knows(exit) {
+ 			log.Printf("yamabiko: lane %q is set to %q, which is no node of the config, nor one of the network that takes traffic out: it is closed, and its connections are refused, until it is set to one", lane, exit)
+ 		}
+ 	}
+ 	for lane := range l.want {
+-		if _, keep := lanes[lane]; !keep && lane != defaultLane {
++		exit, keep := lanes[lane]
++		if (!keep || isControlLane(exit)) && lane != defaultLane {
+ 			delete(l.want, lane)
+ 		}
+ 	}
+ 	for lane, exit := range lanes {
+-		if lane != defaultLane {
++		if lane != defaultLane && !isControlLane(exit) {
+ 			l.want[lane] = exit
+ 			if l.asked[lane] == "" {
+ 				l.asked[lane] = exit
+diff -ruN a/internal/yamabiko/namesdesk.go b/internal/yamabiko/namesdesk.go
+--- a/internal/yamabiko/namesdesk.go	2026-12-28 22:34:45
++++ b/internal/yamabiko/namesdesk.go	2026-12-29 13:00:44
+@@ -230,6 +230,7 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	lines = rewriteLaneRules(lines, lanes) // TsuXray local patch: lanes set to direct/block/proxy
+ 	r := names.NewRules(laneNames(lanes)...)
+ 	for _, line := range lines {
+ 		if err := r.Add(line, listsDir(cfgPath)); err != nil {
 diff -ruN a/internal/yamabiko/socksmode.go b/internal/yamabiko/socksmode.go
 --- a/internal/yamabiko/socksmode.go	2026-12-28 22:34:45
 +++ b/internal/yamabiko/socksmode.go	2026-12-29 11:45:01

@@ -15,7 +15,7 @@ client per node used by the default lane or a policy lane:
   start in the background (a lane whose exit has not answered is refused, as
   TUN mode closes it).
 - Control plane (`/status`, `/quit`, `/config`, ...) keeps working through a
-  small pool transport; TUN mode is untouched.
+  small pool transport; TUN mode is untouched except lane targets set to `direct`/`block`/`reject`/`proxy`: upstream TUN lanes only accept node names and closed such lanes, so the patch rewrites rules naming those lanes to the same direct/block/proxy verdicts (and skips them as clients) in TUN mode too.
 
 Apply to a clean `github.com/AFK-in-RL/yamabiko` v313.43 checkout:
 

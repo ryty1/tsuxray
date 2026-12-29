@@ -1,4 +1,4 @@
-# Yamabiko macOS（313.43-split1 / build 21）
+# Yamabiko macOS（313.43-split2 / build 22）
 
 Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.43 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
 源码在本目录，发布包为 `Yamabiko-313.43-macOS-arm64.dmg`。
@@ -41,6 +41,11 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.43 核心（a
   或 3 秒内刚用过数据的路径算进去，避免出现 `9/8 条活跃`、`轨道 14`。流量占比也按同一批 selected 路径归一化。
 - 面板说明文字修正：节点页/策略组/设置页的“立即生效”说明区分 TUN 与本地代理（本地代理保存后需重启核心）；
   策略组说明不再声称与 IPA 同步 Antigravity（iOS IPA v13 起已移除，macOS 面板保留）。
+- TUN 模式策略组修复：上游 yamabiko 313.43 的 TUN `[lanes]` 只认节点名，策略组设为 `direct`/`block`/`reject`/`proxy`
+  会被当成未知节点关闭并拒绝连接（日志 `lane "apple" is set to "direct" ... it is closed`），而本地代理补丁和面板
+  支持这些目标，导致“本地代理有效、TUN 分流无效”。`core.patch` 现在在 TUN 模式下把指向这些策略组的规则改写为
+  对应的 `direct`/`block`/`proxy` 规则并跳过客户端启动：`direct` 走直连/国内 DNS、`block` 拒绝、`proxy` 跟随当前节点，
+  节点策略组行为不变；`lanes_control_test.go` 覆盖该行为。
 - 313.43 核心适配：面板字段模型新增 `names.at-once`（`names_at_once`）与 `route.default-lane`（`route_default_lane`），
   离线读写/保存配置时不再丢失这两个字段；核心自带首次访问站点提前建连（`-streams`，需服务端 313.43+）、
   流尾速提升、防火墙重载后恢复规则、`-gateway` nftables 修复等，TUN 模式直接生效；本地代理模式继续使用同一套
@@ -79,6 +84,6 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 版本
 
-- 应用版本：`313.43-split1`，build `21`
+- 应用版本：`313.43-split2`，build `22`
 - 核心：`yamabiko 313.43 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.43 修复 nftables 下 `-gateway` 规则循环/防火墙重载、首次访问提前建连、流尾速等）
-- 面板：`yamabiko-panel 313.43-split1`
+- 面板：`yamabiko-panel 313.43-split2`
