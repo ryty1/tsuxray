@@ -1,4 +1,4 @@
-# Yamabiko macOS（313.43-split4 / build 24，非官方构建）
+# Yamabiko macOS（313.43-split5 / build 25，非官方构建）
 
 > **Unofficial build — changed core**：本目录与发布包不是 AFK-in-RL 官方 Yamabiko 构建，核心经过本地修改（`core-patch/`）。
 > 上游 yamabiko 按 PolyForm Noncommercial 1.0.0 许可发布：`LICENSE` 与 `NOTICE` 位于本目录，也会随 DMG 根目录及 `Yamabiko.app/Contents/Resources/` 一并分发。
@@ -14,7 +14,7 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.43 核心（a
 | `Yamabiko/Resources/yamabiko` | yamabiko 313.43 核心（darwin/arm64，官方 v313.43 + `core-patch/` 本地补丁） |
 | `core-patch/` | 核心补丁源码（`core.patch` + `socksroute.go`/`socksnodes.go` 及测试）：本地代理模式按 `route.rules` / `route.direct` / `route.domestic` 分流，支持多节点 + `[lanes]`，并让 `/status` 返回多路径 `paths` |
 | `Yamabiko/Resources/yamabiko-helper`、`run-core.sh`、`yamabiko.example.toml`、`安装说明.txt`、`AppIcon.icns` | 运行时辅助脚本、示例配置、说明、图标 |
-| `panel/` | `yamabiko-panel` Go 源码 + `index.html` + `rules/groups/*.txt`（v12 规则回退，含王者荣耀国际服） |
+| `panel/` | `yamabiko-panel` Go 源码 + `index.html` + `rules/groups/*.txt`（v13 规则回退，含王者荣耀国际服） |
 | `tools/trim_dwarf.py` | 移除 Go 二进制里 `strip(1)` 去不掉的压缩 `__DWARF` 段 |
 | `LICENSE`、`NOTICE` | 上游 yamabiko 的许可证（PolyForm Noncommercial 1.0.0）与版权声明；同时复制进 app 包和 DMG 根目录 |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
@@ -27,7 +27,7 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.43 核心（a
   313.43 `/config/fields` 对齐，写出的 TOML 通过 `yamabiko -check`）。
 - Swift 外壳通过面板 `/api/status` 读取状态（兼容嵌套 `stats` 与 offline），停止核心走面板
   `/api/quit` → unix `/quit`。
-- 节点/链接：隧道网段固定默认 `10.9.0.0/24`（客户端 `tun-addr 10.9.0.2/24`），节点链接不再逐个写 `ip=`（自定义网段才保留）；解析旧链接兼容 `x-transport=auto` 并映射为 `faketcp-auto`；支持 `look=quic` 无 `sni`（自动选站）；面板添加/订阅/切换/规则/模式/默认 v12
+- 节点/链接：隧道网段固定默认 `10.9.0.0/24`（客户端 `tun-addr 10.9.0.2/24`），节点链接不再逐个写 `ip=`（自定义网段才保留）；解析旧链接兼容 `x-transport=auto` 并映射为 `faketcp-auto`；支持 `look=quic` 无 `sni`（自动选站）；面板添加/订阅/切换/规则/模式/默认 v13
   分组恢复（含王者荣耀国际服、苹果服务默认直连、保留现有策略组选择与自定义规则）。
 - 本地代理（SOCKS）模式：Swift 外壳生成的 `yamabiko-socks.toml` 保留主配置的 `nodes` / `active` /
   `[lanes]` / `route.rules`（只去掉 TUN 专用键并强制 `route.ipv6=block`），控制 socket 与主配置共用
@@ -70,7 +70,7 @@ bash build-dmg.sh
 
 脚本会：
 
-1. 用 Go 从 `panel/` 构建 arm64 `yamabiko-panel`（内嵌 `panel/index.html` 与 v12 规则回退）；
+1. 用 Go 从 `panel/` 构建 arm64 `yamabiko-panel`（内嵌 `panel/index.html` 与 v13 规则回退）；
 2. 在临时目录里 `xcodebuild`（Release，不污染源码树），`strip -x` 主程序、核心与面板；
 3. 用 `tools/trim_dwarf.py` 移除核心的 Go 压缩 `__zdebug_*` / `__DWARF` 段（官方核心已无 DWARF）；
 4. 先签内嵌工具、最后签 app bundle（ad-hoc），校验签名/版本/嵌入 HTML；
@@ -85,11 +85,12 @@ xattr -cr /Applications/Yamabiko.app
 ## 面板修改说明
 
 - 面板页面在 `panel/index.html`，每 2 秒轮询 `/api/status`；后端在 `panel/main.go`、`panel/fields.go`。
+- 规则去重（v13）：内嵌 `rules/groups/*.txt` 已清理组内父子后缀/关键词重复与跨组重复；面板「更新远程规则」写入配置时按「同类型同值只留第一条」去重，旧配置里的过期重复规则（如旧的 ai/streaming/social 与现行组重叠项）不会覆盖现行分组规则；有意的更具体覆盖（app-purify 子域拦截、delivery.mp.microsoft.com 直连）保留。
 - 多路径卡片：绿条为**累计流量占比**（按各线路累计 `sent+received` 包量分摊全局累计 `bytes_up+bytes_down`，核心没有单线路字节计数），悬停行可看估算累计流量与收/发包数。
 - 修改面板后重新运行 `build-dmg.sh` 即可，不再需要定长嵌入补丁。
 
 ## 版本
 
-- 应用版本：`313.43-split4`，build `24`
+- 应用版本：`313.43-split5`，build `25`
 - 核心：`yamabiko 313.43 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.43 修复 nftables 下 `-gateway` 规则循环/防火墙重载、首次访问提前建连、流尾速等）
-- 面板：`yamabiko-panel 313.43-split4`
+- 面板：`yamabiko-panel 313.43-split5`

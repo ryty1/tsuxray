@@ -497,8 +497,11 @@ func applyDefaults(raw *rawFields, remote bool) (rules int, groups int, fromRemo
 		}
 	}
 	// Build set of built-in (kind,value) to avoid re-appending stale duplicates.
+	// same kind+value only keeps the first rule (top-down first-match): this removes
+	// cross-group duplicates and makes yamabiko (later same suffix wins) consistent.
 	builtin := map[string]bool{}
 	seen := map[string]bool{}
+	seenKey := map[string]bool{}
 	var outRules []string
 	groupCount := 0
 	fromRemote = false
@@ -523,7 +526,12 @@ func applyDefaults(raw *rawFields, remote bool) (rules int, groups int, fromRemo
 		for _, line := range groupRules(g.Slug, target, text) {
 			parts := strings.SplitN(line, ",", 3)
 			if len(parts) >= 2 {
-				builtin[parts[0]+","+parts[1]] = true
+				key := strings.ToLower(parts[0]) + "," + strings.ToLower(parts[1])
+				builtin[key] = true
+				if seenKey[key] {
+					continue
+				}
+				seenKey[key] = true
 			}
 			if !seen[line] {
 				seen[line] = true
@@ -538,8 +546,12 @@ func applyDefaults(raw *rawFields, remote bool) (rules int, groups int, fromRemo
 			continue
 		}
 		parts := strings.SplitN(line, ",", 3)
-		if len(parts) >= 2 && builtin[strings.ToLower(parts[0])+","+strings.ToLower(parts[1])] {
-			continue // old copy of a built-in rule
+		if len(parts) >= 2 {
+			key := strings.ToLower(parts[0]) + "," + strings.ToLower(parts[1])
+			if builtin[key] || seenKey[key] {
+				continue // old copy/duplicate of a built-in or earlier custom rule
+			}
+			seenKey[key] = true
 		}
 		seen[line] = true
 		outRules = append(outRules, line)
