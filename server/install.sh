@@ -35,6 +35,8 @@
 #   - 313.33 安全修正：-control TCP 只留只读查询（本脚本不启用 -control）；
 #     单客户端模式在 TUN 读不到时退出由 systemd 拉起（本脚本用 -multi 且
 #     systemd 配了 Restart=on-failure，OpenRC 用 supervise-daemon 守护）。
+#   - streams 流模式默认开启（-streams，config.env 的 STREAMS=1）；可在菜单 9
+#     修改配置里开关，关闭后启动参数不带 -streams（首访提前建连/流尾速会失效）。
 #   - -client-to-client 本脚本不启用；如手动启用，被访问的 yamabiko 客户端需
 #     在配置里加 let-in = true 才能接受别的客户端主动连入（313.33 起）。
 set -u
@@ -80,11 +82,13 @@ sanitize_look_name(){
   return 1
 }
 
+norm_streams(){ case "$(printf '%s' "${1:-1}" | tr 'A-Z' 'a-z')" in 0|off|n|no|false|关) echo 0;; *) echo 1;; esac; }
 load_conf(){
-  PORT=15300; PORT_END=""; PASSWORD=""; LOOK=""; LOOK_NAME=""; NAME="tsubasa"; CC=auto
+  PORT=15300; PORT_END=""; PASSWORD=""; LOOK=""; LOOK_NAME=""; NAME="tsubasa"; CC=auto; STREAMS=1
   MESH_DIR=""; MESH_OUT=""; MESH_NAME=""
   # shellcheck disable=SC1090
   [ -f "$CONF" ] && . "$CONF"
+  STREAMS=$(norm_streams "${STREAMS:-1}")
   unset PATHS 2>/dev/null || true   # 死字段：paths 只由客户端全局设置控制
   SANITIZED_LOOK_NAME=0; sanitize_look_name || true
 }
@@ -98,6 +102,7 @@ LOOK=$LOOK
 LOOK_NAME='$LOOK_NAME'
 NAME='$NAME'
 CC=$CC
+STREAMS=${STREAMS}
 MESH_DIR='$MESH_DIR'
 MESH_OUT='$MESH_OUT'
 MESH_NAME='$MESH_NAME'
@@ -112,7 +117,9 @@ flags(){
   # 312 起伪装形态由客户端决定，服务端自动识别，故不再传 -obfs/-look，
   # 更不传已删除的 -obfs-prefix tls。-update 不默认启用（见文件头）。
   # 313.05+ Mesh：启用后带 -mesh <DIR>（隐含 -multi），可选 -out 指定客户端出口。
-  local f="-mode server -listen $(listen_addr) -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec -streams -multi -transport auto"
+  local f="-mode server -listen $(listen_addr) -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec"
+  [ "${STREAMS:-1}" != 0 ] && f="$f -streams"
+  f="$f -multi -transport auto"
   if mesh_enabled; then
     f="$f -mesh '$(mesh_dir)'"
     [ -n "${MESH_OUT:-}" ] && f="$f -out '$MESH_OUT'"
@@ -277,9 +284,9 @@ show_link(){
   else
     link="$link&obfs=tls"
   fi
-  link="$link&fec=1&cc=$CC&streams=1&hop=10m&hello=browser#$NAME"
+  link="$link&fec=1&cc=$CC&streams=${STREAMS}&hop=10m&hello=browser#$NAME"
   echo "节点链接: $link"
-  echo "注: transport=faketcp-auto = UDP优先/faketcp回退；look=quic 且无 sni 时客户端自动从 16 个 HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需服务端 313.33+、Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 表示服务端 313；paths 在客户端设置里调，不进链接；隧道网段固定默认 10.9.0.0/24（客户端 10.9.0.2/24），节点链接不再写 ip=，自定义网段可自行加 ip=。"
+  echo "注: transport=faketcp-auto = UDP优先/faketcp回退；look=quic 且无 sni 时客户端自动从 16 个 HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需服务端 313.33+、Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 表示服务端 313；streams=${STREAMS}（服务端 -streams 流模式，0=关）；paths 在客户端设置里调，不进链接；隧道网段固定默认 10.9.0.0/24（客户端 10.9.0.2/24），节点链接不再写 ip=，自定义网段可自行加 ip=。"
 }
 ask(){ local prompt=$1 def=$2 ans; if [ -n "$def" ]; then read -r -p "$prompt [$def]: " ans; else read -r -p "$prompt (留空=自动): " ans; fi; echo "${ans:-$def}"; }
 # look-name/sni：已有值时回车保留原值，输入 -/none/auto 清除（改为客户端自动选 16 站）；
@@ -314,6 +321,7 @@ do_install(){
     sanitize_look_name || true
   else LOOK=""; LOOK_NAME=""; fi
   CC=$(ask "Copa cc(auto自动/1开/0关)" "$CC")
+  STREAMS=$(norm_streams "$(ask "streams 流模式 (1开/0关；首访提前建连/流尾速需要)" "${STREAMS}")")
   NAME=$(ask "节点名" "$NAME")
   echo "注: paths 由客户端全局设置控制，不在此提问、不进节点链接。"
   download_stage || { cleanup_stage; return 1; }
@@ -339,12 +347,12 @@ do_update(){
   fi
   load_conf   # 保留现有配置：端口/密码/look/cc/节点名全部沿用
   local migrated=${SANITIZED_LOOK_NAME:-0}
-  echo "更新核心到 ${VERSION}（保留配置: 端口 $(listen_addr) look=${LOOK:-无} cc=${CC}）..."
+  echo "更新核心到 ${VERSION}（保留配置: 端口 $(listen_addr) look=${LOOK:-无} cc=${CC} streams=$([ "${STREAMS}" = 0 ] && echo 关 || echo 开)）..."
   download_stage || { cleanup_stage; echo "错误: 下载/校验失败，旧版未动" >&2; return 1; }
   backup_binary || { cleanup_stage; return 1; }
   install_staged || { rollback_and_fail "新二进制安装失败"; return 1; }
   # 配置仅在 look-name 被黑名单迁移时回写（同时清掉旧 PATHS 死字段）；其余不动。
-  if [ "$migrated" = 1 ] || grep -q '^PATHS=' "$CONF" 2>/dev/null; then save_conf; fi
+  if [ "$migrated" = 1 ] || grep -q '^PATHS=' "$CONF" 2>/dev/null || ! grep -q '^STREAMS=' "$CONF" 2>/dev/null; then save_conf; fi
   write_service
   if ! restart_and_verify; then rollback_and_fail "更新后验证失败，已回滚旧版"; return 1; fi
   cleanup_stage
@@ -353,7 +361,7 @@ do_update(){
 }
 
 do_status(){
-  load_conf; echo "版本目标 $VERSION 端口 $(listen_addr) look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} cc=$CC mesh=$(mesh_enabled && echo "启用(-mesh $(mesh_dir)${MESH_OUT:+ -out $MESH_OUT})" || echo 未启用)"
+  load_conf; echo "版本目标 $VERSION 端口 $(listen_addr) look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} cc=$CC streams=$([ "${STREAMS}" = 0 ] && echo 关 || echo 开) mesh=$(mesh_enabled && echo "启用(-mesh $(mesh_dir)${MESH_OUT:+ -out $MESH_OUT})" || echo 未启用)"
   [ -x "$BIN" ] && echo "二进制: $BIN ($("$BIN" -version 2>&1 | head -1))"
   if [ "$(init_sys)" = systemd ]; then systemctl --no-pager status tsubasa-onekey 2>&1 | head -8;
   else rc-service tsubasa-onekey status; fi
@@ -365,12 +373,13 @@ do_config(){
   need_root
   [ -f "$CONF" ] || { echo "尚未安装，先选安装"; do_install; return $?; }
   load_conf
-  echo "当前: 端口 $(listen_addr) cc=$CC look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} 名=${NAME}（paths 在客户端设置里调）"
+  echo "当前: 端口 $(listen_addr) cc=$CC look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} streams=$([ "${STREAMS}" = 0 ] && echo 关 || echo 开) 名=${NAME}（paths 在客户端设置里调）"
   PORT=$(ask "监听端口" "$PORT")
   PORT_END=$(ask "多端口结束(留空单端口, 输入 - 清除)" "${PORT_END:-}")
   [ "$PORT_END" = "-" ] && PORT_END=""
   PASSWORD=$(ask "密码" "$PASSWORD")
   CC=$(ask "Copa cc(auto自动/1开/0关)" "$CC")
+  STREAMS=$(norm_streams "$(ask "streams 流模式 (1开/0关；首访提前建连/流尾速需要)" "${STREAMS}")")
   local lk; lk=$(ask "look quic 伪装? y/N" "$([ -n "$LOOK" ] && echo y || echo n)")
   if [ "$lk" = y ] || [ "$lk" = Y ]; then
     LOOK=quic

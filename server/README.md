@@ -21,7 +21,10 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
   重启并验证 `is-active` + 端口监听，失败自动回滚旧版并以非零状态退出，成功后显示节点链接
 - 服务端参数：`-gateway -fec -streams -multi -transport auto`（伪装形态由客户端决定，
   服务端自动识别，不再传 `-obfs`/`-look`，更不传 313 已删的 `-obfs-prefix tls`；
-  旧链接里的 `obfs=tls` 无需改）
+  旧链接里的 `obfs=tls` 无需改）。其中 `streams` 流模式默认开启，保存在
+  `/etc/tsubasa-onekey/config.env` 的 `STREAMS=1`，可在菜单 9 修改配置里设为 `1开/0关`，
+  菜单 3/9 会显示 `streams=开/关`；关闭后启动参数不带 `-streams`，节点链接写 `streams=0`，
+  313.43 的首次访问提前建连/流尾速等依赖 streams 的特性会失效
 - 多端口：监听 `FIRST-LAST` 端口段（最多 64 个，核心原生支持）；`-transport auto`
   要求该端口 TCP 也归本服务独占
 - look quic 伪装可选（**不填 look 则是 obfs=tls 混淆**）。313.33 起 look-name/sni
