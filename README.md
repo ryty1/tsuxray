@@ -9,7 +9,7 @@
 
 ## iOS 客户端
 
-  源码见 [`ios/`](ios/) 目录，说明见 [`docs/ios.md`](docs/ios.md)。发布包为 `TsuXray-0.4.6-build76.ipa`。
+  源码见 [`ios/`](ios/) 目录，说明见 [`docs/ios.md`](docs/ios.md)。发布包为 `TsuXray-0.4.6-build77.ipa`。
 
 ## macOS 客户端（Yamabiko）
 
