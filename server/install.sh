@@ -66,8 +66,9 @@ load_conf(){
   # shellcheck disable=SC1090
   [ -f "$CONF" ] && . "$CONF"
   STREAMS=$(norm_streams "${STREAMS:-1}")
-  # 旧配置里的死字段/旧兼容项直接忽略
+  # 旧配置里的死字段/旧兼容项直接忽略；无效/黑名单 sni 直接清空为自动选站
   unset LOOK CC PATHS SANITIZED_LOOK_NAME 2>/dev/null || true
+  [ -n "$LOOK_NAME" ] && ! valid_look_name "$LOOK_NAME" && LOOK_NAME=""
 }
 save_conf(){
   mkdir -p "$DIR"; umask 077
