@@ -14,7 +14,7 @@
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
 | **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.6 / build 87` | `TsuBasa-0.4.6-build87.ipa` |
-| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 313.90 核心（含本地修改）+ 本地 Go 面板 | `313.90-split3 / build 34` | `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 313.90 核心（含本地修改）+ 本地 Go 面板 | `313.90-split4 / build 35` | `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.90 专用） | 核心 `313.90` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -51,8 +51,8 @@
 
 - 文件：`TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`313.90-split3 / build 34`，核心 `yamabiko 313.90`，arm64，面板内嵌 v13 规则
-- SHA-256：`7627fbbc5063a0ef6160add6f0d6d152f13dd5ec05ac4984bc7454953bffdee1`
+- 应用版本：`313.90-split4 / build 35`，核心 `yamabiko 313.90`，arm64，面板内嵌 v13 规则
+- SHA-256：`ea232ff608ea7bf6d38f1fd0777e01c514f317117fca1dc49070121deac6850c`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -329,12 +329,12 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **313.90-split3 / build 31** | 面板 sni 下拉默认项文案简化为「自动」（设置页与节点编辑弹窗同步） |
+| **313.90-split4 / build 31** | 面板 sni 下拉默认项文案简化为「自动」（设置页与节点编辑弹窗同步） |
 | **313.90-split5 / build 30** | 面板节点卡片新增「编辑」：可改节点名/服务器/端口/密码/传输/伪装 look/sni 下拉（自动、29 个 Akamai 站点、自定义），保存写回干净 313.90 链接，自动同步 active 与策略组引用 |
 | **313.90-split4 / build 29** | 面板设置同步精简：删除 Copa CC 控件，不再读写 `[cc]`（核心默认关）；保留伪装 look / sni 下拉与 FEC/Streams/传输等核心参数 |
-| **313.90-split3 / build 28** | 面板设置新增「伪装 look（look）」与「伪装域名（look-name / sni）」下拉：默认自动（29 个 Akamai 站点），内置 29 个 Akamai HTTP/3 站点，保留当前自定义值；iOS 同步内置 sni 下拉 |
-| **313.90-split3 / build 27** | 313.90 专用清理：严格只接受 canonical 链接字段，移除 `x-transport`/`tcp`/`auto`/`look=tls(udp)` 别名与 `obfs` 面板项/`obfs_prefix`；删除旧 `macfix`（313.90 已原生支持 macOS `cidr` 规则，不再删除地址规则或改写 `apps.enabled`）；移除状态旧扁平字段回退；示例配置/安装说明同步清理 |
-| **313.90-split3 / build 26** | 核心同步 yamabiko **313.90**；`core.patch` 基于 313.90 重做（socks 分流/多节点 lanes/TUN 策略组 direct/block/proxy/DNS 刷新）；面板适配新字段模型（移除旧 `[apps]` 字段写入、保留 `apps.smart-dns`、支持 313.90 规则）；内嵌规则 v13 |
+| **313.90-split4 / build 28** | 面板设置新增「伪装 look（look）」与「伪装域名（look-name / sni）」下拉：默认自动（29 个 Akamai 站点），内置 29 个 Akamai HTTP/3 站点，保留当前自定义值；iOS 同步内置 sni 下拉 |
+| **313.90-split4 / build 27** | 313.90 专用清理：严格只接受 canonical 链接字段，移除 `x-transport`/`tcp`/`auto`/`look=tls(udp)` 别名与 `obfs` 面板项/`obfs_prefix`；删除旧 `macfix`（313.90 已原生支持 macOS `cidr` 规则，不再删除地址规则或改写 `apps.enabled`）；移除状态旧扁平字段回退；示例配置/安装说明同步清理 |
+| **313.90-split4 / build 26** | 核心同步 yamabiko **313.90**；`core.patch` 基于 313.90 重做（socks 分流/多节点 lanes/TUN 策略组 direct/block/proxy/DNS 刷新）；面板适配新字段模型（移除旧 `[apps]` 字段写入、保留 `apps.smart-dns`、支持 313.90 规则）；内嵌规则 v13 |
 | **313.43-split5 / build 25** | 面板内嵌规则升级 v13 去重（631→479 条）；「更新远程规则」/ 默认规则写入按同类型同值首条优先，旧配置过期重复项不再覆盖现行规则 |
 | **313.43-split4 / build 24** | 非官方 DMG 改名 `...-unofficial-changed-core.dmg`；源码/安装包补齐 `LICENSE`/`NOTICE`；TUN 启动刷新 DNS 缓存（修复 TUN 域名规则失效） |
 | 313.43-split2 / build 22 | TUN 策略组 `direct`/`block`/`reject`/`proxy` 正确生效（修复 TUN 分流无效）；本地代理/多路径显示 |
