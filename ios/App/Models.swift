@@ -840,6 +840,11 @@ enum LinkCodec {
                 rest = String(rest[..<q])
             }
             let q = query(queryText)
+            // 严格只接受 313.71 链接字段；旧 x-transport/fec/cc/streams/hop/max-rate/obfs 等直接拒绝。
+            let allowedLinkKeys: Set<String> = ["password", "transport", "look", "sni", "hello", "via", "ip", "also"]
+            guard q.keys.allSatisfy({ allowedLinkKeys.contains($0) }) else {
+                throw LinkError.malformed(raw)
+            }
             var password = q["password"] ?? ""
             var endpoint = rest
             if let at = rest.lastIndex(of: "@") {

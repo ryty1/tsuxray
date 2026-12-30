@@ -44,7 +44,7 @@
 
 - 文件：`TsuXray-0.4.6-build82.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
 - 版本：`0.4.6 / build 82`，核心 `313.71`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`3d6636186bca3631d68a4494fa209edee01f569e0064bbe09d23a7b50c6b336e`
+- SHA-256：`174718f0a5bfca144c564aaf289b5aba7862984cd22c6e6576c98d9227edd7d3`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
@@ -52,7 +52,7 @@
 - 文件：`Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
 - 应用版本：`313.71-split2 / build 27`，核心 `yamabiko 313.71`，arm64，面板内嵌 v13 规则
-- SHA-256：`fa280aa5a450a4c144b598209ca78bb85654da97bdd841334eb07272a42e6cf1`
+- SHA-256：`fe9efc46c1120d180ffac7e058cf1d030bd08f375eec6f87f5651ea988e2ed1d`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `Yamabiko.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：

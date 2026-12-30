@@ -91,7 +91,9 @@ private func parseTsubasaNodeLink(_ link: String) -> SocksNodeInfo? {
     }
     let decodedFrag = fragment.removingPercentEncoding ?? fragment
     let name = decodedFrag.isEmpty ? address : decodedFrag
-    // 313.71 链接只接受 canonical 字段；旧 x-transport/tcp/auto/obfs 别名直接拒绝。
+    // 313.71 链接只接受 canonical 字段；旧 x-transport/fec/cc/streams/hop/max-rate/obfs 等直接拒绝。
+    let allowedKeys: Set<String> = ["password", "transport", "look", "sni", "hello", "via", "ip", "also"]
+    guard qd.keys.allSatisfy({ allowedKeys.contains($0) }) else { return nil }
     let transport = (qd["transport"] ?? "udp").lowercased()
     guard ["udp", "faketcp", "faketcp-auto"].contains(transport) else { return nil }
     let look = (qd["look"] ?? "").lowercased()

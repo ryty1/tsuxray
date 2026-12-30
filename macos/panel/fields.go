@@ -131,6 +131,13 @@ func parseTsubasaLink(raw string) (nodeSpec, bool) {
 		return nodeSpec{}, false
 	}
 	q := u.Query()
+	// 严格只接受 313.71 链接字段；旧 x-transport/fec/cc/streams/hop/max-rate/obfs 等直接拒绝。
+	allowedKeys := map[string]bool{"password": true, "transport": true, "look": true, "sni": true, "hello": true, "via": true, "ip": true, "also": true}
+	for k := range q {
+		if !allowedKeys[strings.ToLower(k)] {
+			return nodeSpec{}, false
+		}
+	}
 	name := u.Fragment
 	if name == "" {
 		name = u.Host
