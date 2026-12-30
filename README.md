@@ -13,8 +13,8 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuXray** | 支持 tsubasa 隧道与 Xray 核心（同一 Go 运行时） | `0.4.6 / build 84` | `TsuXray-0.4.6-build84.ipa` |
-| **macOS 客户端 Yamabiko** | SwiftUI 外壳 + yamabiko 313.71 核心（含本地修改）+ 本地 Go 面板 | `313.71-split5 / build 30` | `Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg` |
+| **iOS 客户端 TsuXray** | 支持 tsubasa 隧道与 Xray 核心（同一 Go 运行时） | `0.4.6 / build 85` | `TsuXray-0.4.6-build85.ipa` |
+| **macOS 客户端 Yamabiko** | SwiftUI 外壳 + yamabiko 313.71 核心（含本地修改）+ 本地 Go 面板 | `313.71-split6 / build 31` | `Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.71 专用） | 核心 `313.71` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -42,17 +42,17 @@
 
 ### iOS IPA
 
-- 文件：`TsuXray-0.4.6-build84.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.6 / build 84`，核心 `313.71`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`6249f5c860daae57dd32cb72d8e5089b62a563aa69320bb7add214eea4cdb993`
+- 文件：`TsuXray-0.4.6-build85.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.6 / build 85`，核心 `313.71`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`c834f68000d393c4e6b54432828418a06868797c0331edddfed3ee2ad12dbd98`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
 
 - 文件：`Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`313.71-split5 / build 30`，核心 `yamabiko 313.71`，arm64，面板内嵌 v13 规则
-- SHA-256：`99501e995b2d38bef66e57770592ee8436070bb19b8ca912dd501e979ddbd460`
+- 应用版本：`313.71-split6 / build 31`，核心 `yamabiko 313.71`，arm64，面板内嵌 v13 规则
+- SHA-256：`516799adc514476b3d66de92dfdf1c0c262e5ab89f1bf72ba6b6f0faa50b24ed`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `Yamabiko.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -225,7 +225,7 @@ tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser
 <details>
 <summary><b>2. TUN 模式下域名分流不生效</b></summary>
 
-- macOS 必须在启动 TUN 时刷新 DNS 缓存（当前 split5 已自动重启 mDNSResponder / mDNSResponderHelper）；仍异常可退出浏览器重开清掉浏览器自身 DNS/连接缓存。
+- macOS 必须在启动 TUN 时刷新 DNS 缓存（当前 split6 已自动重启 mDNSResponder / mDNSResponderHelper）；仍异常可退出浏览器重开清掉浏览器自身 DNS/连接缓存。
 - 不要与其他 TUN/VPN（Loon、Clash、FlowZ 等）同时运行，否则路由和 `198.19.0.0/16` 冲突。
 - 策略组值为 `direct`/`block`/`proxy` 在 TUN 下由 `core-patch` 转为对应规则生效；未知节点名会被关闭并拒绝连接。
 
@@ -303,6 +303,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.6 / build 85** | sni 下拉默认项文案简化为「自动」（去掉括号说明）；macOS 面板同步 |
 | **0.4.6 / build 84** | 节点编辑页精简：删除 Copa CC、hop、max-rate、via 输入项；不再写 `[cc]`（核心默认关），只保留密码/FEC/Streams/传输/look/sni 下拉 |
 | **0.4.6 / build 83** | 伪装域名 sni 改为可选下拉：默认「自动（29 个 Akamai 站点）」，内置 29 个 Akamai HTTP/3 站点，保留「自定义…」输入；链接仍只在非自动时带 `sni=` |
 | **0.4.6 / build 82** | 313.71 专用清理：分享/导入链接只保留 313.71 核心字段（`transport/look/sni/hello/via/ip/also`），移除 `x-transport`、`tcp/auto` 传输别名、`fec/cc/streams/hop/max-rate/obfs` 链接参数、google/youtube/facebook SNI 旧映射、混淆开关、每节点 `paths` 旧字段；固定 `hello=browser`；服务端脚本同步清理 |
@@ -322,6 +323,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **313.71-split6 / build 31** | 面板 sni 下拉默认项文案简化为「自动」（设置页与节点编辑弹窗同步） |
 | **313.71-split5 / build 30** | 面板节点卡片新增「编辑」：可改节点名/服务器/端口/密码/传输/伪装 look/sni 下拉（自动、29 个 Akamai 站点、自定义），保存写回干净 313.71 链接，自动同步 active 与策略组引用 |
 | **313.71-split4 / build 29** | 面板设置同步精简：删除 Copa CC 控件，不再读写 `[cc]`（核心默认关）；保留伪装 look / sni 下拉与 FEC/Streams/传输等核心参数 |
 | **313.71-split3 / build 28** | 面板设置新增「伪装 look（look）」与「伪装域名（look-name / sni）」下拉：默认自动（29 个 Akamai 站点），内置 29 个 Akamai HTTP/3 站点，保留当前自定义值；iOS 同步内置 sni 下拉 |

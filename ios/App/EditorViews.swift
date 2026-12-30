@@ -74,7 +74,7 @@ struct NodeEditorView: View {
                                     node.sni = v
                                 }
                             })) {
-                            Text("自动（默认，29 个 Akamai 站点）").tag("")
+                            Text("自动").tag("")
                             ForEach(Node.builtinSNIs, id: \.self) { Text($0).tag($0) }
                             Text("自定义…").tag(customSNITag)
                         }

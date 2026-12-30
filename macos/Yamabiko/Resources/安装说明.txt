@@ -1,4 +1,4 @@
-Yamabiko 313.71-split5（build 30）— macOS（Apple Silicon / M 系列芯片）
+Yamabiko 313.71-split6（build 31）— macOS（Apple Silicon / M 系列芯片）
 非官方构建（Unofficial build，core changed）：不是 AFK-in-RL 官方发布，yamabiko 核心含本地补丁；
 上游 LICENSE（PolyForm Noncommercial 1.0.0）与 NOTICE 随 DMG 根目录和 app 内 Resources 一并提供。
 ================================================================
@@ -78,7 +78,7 @@ Yamabiko 313.71-split5（build 30）— macOS（Apple Silicon / M 系列芯片�
    • yamabiko 核心 313.71（darwin/arm64，官方
      github.com/AFK-in-RL/yamabiko v313.71 + 本地 socks 分流/多节点 lanes 补丁，
      源码见 core-patch/）；
-   • 本地面板 yamabiko-panel 313.71-split5（Go 源码在 panel/，
+   • 本地面板 yamabiko-panel 313.71-split6（Go 源码在 panel/，
      内嵌 dashboard 页面与 v13 分组规则回退，适配 unix 控制接口）。
 
    项目主页：https://github.com/AFK-in-RL/yamabiko
