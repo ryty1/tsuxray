@@ -75,10 +75,10 @@ service_file(){
 sanitize_look_name(){
   case "$(printf '%s' "${LOOK_NAME:-}" | tr 'A-Z' 'a-z')" in
     www.google.com|google.com|www.youtube.com|youtube.com|www.facebook.com|facebook.com)
-      echo "提示: look-name $LOOK_NAME 在 313 下可能被部分网络拦截，已改为留空（客户端自动选择 16 个 HTTP/3 站点）" >&2
+      echo "提示: look-name $LOOK_NAME 在 313 下可能被部分网络拦截，已改为留空（客户端自动选择 29 个 Akamai HTTP/3 站点）" >&2
       LOOK_NAME=""; SANITIZED_LOOK_NAME=1; return 0;;
     -|-*|none|auto)
-      echo "提示: look-name '$LOOK_NAME' 无效（清除标记），已改为留空（客户端自动选择 16 个 HTTP/3 站点）" >&2
+      echo "提示: look-name '$LOOK_NAME' 无效（清除标记），已改为留空（客户端自动选择 29 个 Akamai HTTP/3 站点）" >&2
       LOOK_NAME=""; SANITIZED_LOOK_NAME=1; return 0;;
   esac
   return 1
@@ -363,7 +363,7 @@ do_update(){
 }
 
 do_status(){
-  load_conf; echo "版本目标 $VERSION 端口 $(listen_addr) look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} cc=$CC streams=$([ "${STREAMS}" = 0 ] && echo 关 || echo 开) mesh=$(mesh_enabled && echo "启用(-mesh $(mesh_dir)${MESH_OUT:+ -out $MESH_OUT})" || echo 未启用)"
+  load_conf; echo "版本目标 $VERSION 端口 $(listen_addr) look=${LOOK:-无} sni=${LOOK_NAME:-自动(29站点)} cc=$CC streams=$([ "${STREAMS}" = 0 ] && echo 关 || echo 开) mesh=$(mesh_enabled && echo "启用(-mesh $(mesh_dir)${MESH_OUT:+ -out $MESH_OUT})" || echo 未启用)"
   [ -x "$BIN" ] && echo "二进制: $BIN ($("$BIN" -version 2>&1 | head -1))"
   if [ "$(init_sys)" = systemd ]; then systemctl --no-pager status tsubasa-onekey 2>&1 | head -8;
   else rc-service tsubasa-onekey status; fi
@@ -375,7 +375,7 @@ do_config(){
   need_root
   [ -f "$CONF" ] || { echo "尚未安装，先选安装"; do_install; return $?; }
   load_conf
-  echo "当前: 端口 $(listen_addr) cc=$CC look=${LOOK:-无} sni=${LOOK_NAME:-自动(16站点)} streams=$([ "${STREAMS}" = 0 ] && echo 关 || echo 开) 名=${NAME}（paths 在客户端设置里调）"
+  echo "当前: 端口 $(listen_addr) cc=$CC look=${LOOK:-无} sni=${LOOK_NAME:-自动(29站点)} streams=$([ "${STREAMS}" = 0 ] && echo 关 || echo 开) 名=${NAME}（paths 在客户端设置里调）"
   PORT=$(ask "监听端口" "$PORT")
   PORT_END=$(ask "多端口结束(留空单端口, 输入 - 清除)" "${PORT_END:-}")
   [ "$PORT_END" = "-" ] && PORT_END=""

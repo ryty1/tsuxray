@@ -152,7 +152,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 默认服务端参数：
   `-mode server -listen :端口[-端口] -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec -streams -multi -transport auto`
 - `config.env` 中 `STREAMS=1/0` 可开关流模式（默认开）；菜单 9 提示 `streams 流模式 (1开/0关)`；菜单 3 显示 `streams=开/关`；关闭后启动参数不带 `-streams`，节点链接写 `streams=0`
-- `look-name/sni`：默认留空（自动 16 个 HTTP/3 站点）；菜单 9 已有值回车保留，输入 `-`/`none`/`auto` 清除为自动选站；旧的 `LOOK_NAME='-'` 会在加载时自动归一为空
+- `look-name/sni`：默认留空（自动 29 个 Akamai HTTP/3 站点）；菜单 9 已有值回车保留，输入 `-`/`none`/`auto` 清除为自动选站；旧的 `LOOK_NAME='-'` 会在加载时自动归一为空
   - 网络对自动站点不稳定时建议设固定 `www.fastly.com`（不要用 google/youtube/facebook）
 - **多 VPS Mesh 组网**：`mesh new/invite/join/show/share/out/at/off/help`，服务端自动加 `-mesh <DIR>`（隐含 `-multi`），首台 `-can own,server` 保存网络密钥，支持 `-out NAME` / `BY>NAME` 出口
 - `-client-to-client` 脚本默认不启用；手动启用时被连入的客户端需配置 `let-in = true`
