@@ -15,6 +15,8 @@
 | --- | --- | --- | --- |
 | **iOS 客户端 TsuXray** | 支持 tsubasa 隧道与 Xray 核心（同一 Go 运行时） | `0.4.6 / build 85` | `TsuXray-0.4.6-build85.ipa` |
 | **macOS 客户端 Yamabiko** | SwiftUI 外壳 + yamabiko 313.71 核心（含本地修改）+ 本地 Go 面板 | `313.71-split6 / build 31` | `Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg` |
+| **Android 客户端 TsuXray** | 按 iOS IPA UI 实现，仅 tsubasa 隧道（不支持 Xray） | `0.4.6` | `TsuXray-Android-0.4.6.apk` |
+| **Windows 客户端 Yamabiko** | 按 macOS DMG UI 实现（Electron），仅 tsubasa 隧道（不支持 Xray） | `0.4.6` | `Yamabiko-0.4.6-windows-x64.zip` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.71 专用） | 核心 `313.71` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -59,6 +61,18 @@
   ```bash
   xattr -cr /Applications/Yamabiko.app
   ```
+
+### Android APK
+
+- 文件：`TsuXray-Android-0.4.6.apk`（debug 签名，arm64-v8a，Android 7.0+，仅 tsubasa 隧道）
+- 功能：按 iOS IPA 风格（首页/节点/分组/设置 + 日志/规则），内置 v13 分流分组、29 个 Akamai sni 下拉、节点编辑/导入干净 313.71 链接、VpnService + yamabiko 313.71 核心。
+- 源码与构建：[`android/README.md`](android/README.md)
+
+### Windows ZIP
+
+- 文件：`Yamabiko-0.4.6-windows-x64.zip`（解压运行 `Yamabiko.exe`，仅 tsubasa 隧道）
+- 功能：按 macOS DMG 面板 UI（Electron 暗色），默认本地代理 `127.0.0.1:1080` 免管理员；设置页可切 TUN 全局（需管理员 + 自带 `wintun.dll`）；节点编辑/分组/规则/日志/sni 下拉同 DMG。
+- 源码与构建：[`windows/README.md`](windows/README.md)
 
 ### 服务端
 

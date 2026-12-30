@@ -8,3 +8,11 @@ ios/Tunnel/Assets/*.dat
 ios/TsuXray.xcodeproj/
 .hermes/
 .DS_Store
+windows/node_modules/
+windows/dist/
+windows/resources/yamabiko.exe
+windows/resources/wintun.dll
+android/.gradle/
+android/app/build/
+android/local.properties
+android/app/libs/*.aar

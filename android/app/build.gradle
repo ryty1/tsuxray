@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'cc.bgb.tsuxray'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'cc.bgb.tsuxray'
+        minSdk 24
+        targetSdk 33
+        versionCode 1
+        versionName '0.4.6'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+}
+
+dependencies {
+    implementation files('libs/tsuxray-core.aar')
+}
