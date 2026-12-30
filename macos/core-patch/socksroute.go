@@ -1,5 +1,5 @@
 // TsuXray local patch: split routing and per-lane node selection for the
-// SOCKS/HTTP local-proxy mode (upstream 313.33-313.43 ignores route rules,
+// SOCKS/HTTP local-proxy mode (upstream 313.33-313.71 ignores route rules,
 // route.direct, route.domestic and lanes in socks mode).
 package yamabiko
 
@@ -44,18 +44,12 @@ func (a socksAction) String() string {
 	return "node:" + a.exit
 }
 
-type socksAddrRule struct {
-	pfx     netip.Prefix
-	verdict names.Verdict
-	lane    string // target lane name when verdict is None
-	text    string
-}
-
 // socksRoute classifies SOCKS/HTTP proxy targets using route.rules,
 // route.direct, route.domestic and [lanes], which upstream socks mode ignores.
+// The rules are read by readRules (same parser as TUN mode, including the
+// lane-target rewrite for direct/block/proxy lanes).
 type socksRoute struct {
 	rules       *names.Rules
-	addrRules   []socksAddrRule
 	directNets  []netip.Prefix
 	lanes       map[string]string // lower-cased lane -> raw target (node name / proxy / direct / block)
 	defaultExit string            // active node for nodes mode; "" for legacy exits/server
@@ -63,39 +57,15 @@ type socksRoute struct {
 }
 
 func newSocksRoute(doc *conf.Doc, cfgPath string) (*socksRoute, error) {
-	nr, err := nameRules(doc, cfgPath)
+	rs, err := readRules(doc, cfgPath, true)
 	if err != nil {
 		return nil, err
 	}
-	lanes, err := lanesFromDoc(doc)
-	if err != nil {
-		return nil, err
-	}
-	r := &socksRoute{rules: nr, lanes: map[string]string{}, verbose: doc.Bool("verbose", false)}
-	for k, v := range lanes {
-		r.lanes[strings.ToLower(k)] = strings.TrimSpace(v)
-	}
-	addrRaw, _ := splitRules(doc.Strs("route.rules"))
-	for _, line := range addrRaw {
-		parts := strings.SplitN(line, ",", 3)
-		if len(parts) != 3 {
-			continue
+	r := &socksRoute{rules: rs.where, lanes: map[string]string{}, verbose: doc.Bool("verbose", false)}
+	for k, v := range rs.lanes {
+		if len(v) > 0 {
+			r.lanes[strings.ToLower(k)] = strings.TrimSpace(v[0])
 		}
-		kind := strings.ToLower(strings.TrimSpace(parts[0]))
-		if kind != "cidr" && kind != "ip-cidr" && kind != "ip" {
-			continue
-		}
-		pfx, err := netip.ParsePrefix(strings.TrimSpace(parts[1]))
-		if err != nil {
-			continue
-		}
-		target := strings.TrimSpace(parts[2])
-		v, ok := names.ParseVerdict(target)
-		lane := ""
-		if !ok {
-			lane = strings.ToLower(target)
-		}
-		r.addrRules = append(r.addrRules, socksAddrRule{pfx: pfx.Masked(), verdict: v, lane: lane, text: line})
 	}
 	addPrefix := func(s string) {
 		s = strings.TrimSpace(s)
@@ -117,7 +87,7 @@ func newSocksRoute(doc *conf.Doc, cfgPath string) (*socksRoute, error) {
 }
 
 func (r *socksRoute) count() (nameRules, addrRules, directNets, lanes int) {
-	return r.rules.Len(), len(r.addrRules), len(r.directNets), len(r.lanes)
+	return r.rules.Len(), 0, len(r.directNets), len(r.lanes)
 }
 
 func (r *socksRoute) actionFor(verdict names.Verdict, lane, why string) socksAction {
@@ -161,22 +131,8 @@ func (r *socksRoute) action(addr string) socksAction {
 	host = strings.Trim(host, "[]")
 	if ip, err := netip.ParseAddr(host); err == nil {
 		ip = ip.Unmap()
-		bestBits := -1
-		var act socksAction
-		found := false
-		for _, ar := range r.addrRules {
-			if ar.pfx.Contains(ip) && ar.pfx.Bits() > bestBits {
-				bestBits = ar.pfx.Bits()
-				act = r.actionFor(ar.verdict, ar.lane, ar.text)
-				found = true
-			}
-		}
-		if rule, width := r.rules.Net(ip); rule != nil && width > bestBits {
-			act = r.actionFor(rule.Verdict, rule.Lane, rule.Text)
-			found = true
-		}
-		if found {
-			return act
+		if rule := r.rules.Net(ip); rule != nil {
+			return r.actionFor(rule.Verdict, rule.Lane, rule.Text)
 		}
 		for _, p := range r.directNets {
 			if p.Contains(ip) {

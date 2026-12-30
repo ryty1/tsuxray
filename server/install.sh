@@ -3,8 +3,10 @@
 # 菜单形式参考 bigcow666/tsuxray 的服务端一键脚本；核心二进制来自官方
 # AFK-in-RL/tsubasa release，下载后做 sha256 校验。
 #
-# 313.43 说明（脚本默认行为）：
-#   - 核心默认 313.43（修复 313.42 在 nftables 主机上 -gateway 防火墙规则反复重装占满 CPU；
+# 313.71 说明（脚本默认行为）：
+#   - 安全更新：313.44+ 修复 313.43 及更早版本可被持有密码者/单个数据报/伪造报告停止服务端的
+#     问题（见上游 CHANGELOG 313.70/313.71）；旧服务端请尽快用菜单 2 / update 升级。
+#   - 核心默认 313.71（修复 313.42 在 nftables 主机上 -gateway 防火墙规则反复重装占满 CPU；
 #     含 313.42 的首次访问站点提前建连/流尾速、防火墙重载后恢复规则、-routes 下本机服务
 #     回包修复等；与 310/312/313 客户端互通）。
 #   - 多 VPS Mesh 组网：菜单 11（或 mesh 子命令）支持创建网络、生成邀请码、加入、
@@ -23,7 +25,7 @@
 #     自动恢复）。关掉 -firewall 或旧核心则没有备用端口。
 #   - 服务端不再传 -obfs-prefix tls（313 起 UDP 数据报不再以 TLS 记录头开头；
 #     旧链接里的 obfs=tls 无需改，313 客户端自动按新方式发）。
-#   - look-name 可留空：313.33 客户端按密码+服务器地址自动从 16 个 HTTP/3 站点
+#   - look-name 可留空：313.33 客户端按密码+服务器地址自动从 29 个 Akamai HTTP/3 站点
 #     里选（每条路径各选一个），某个名字被网络拦截时换站恢复；本脚本默认留空，
 #     不写 sni=。也可填自定义域名，但不要用 www.google.com / www.youtube.com /
 #     www.facebook.com（部分网络会拦这些名字）；旧配置命中会在更新/保存时
@@ -40,7 +42,7 @@
 #   - -client-to-client 本脚本不启用；如手动启用，被访问的 yamabiko 客户端需
 #     在配置里加 let-in = true 才能接受别的客户端主动连入（313.33 起）。
 set -u
-VERSION="${TSUBASA_VERSION:-313.43}"
+VERSION="${TSUBASA_VERSION:-313.71}"
 BIN="${TSUBASA_BIN:-/usr/local/bin/tsubasa-tun}"
 DIR="${TSUBASA_DIR:-/etc/tsubasa-onekey}"
 CONF="$DIR/config.env"
@@ -48,7 +50,7 @@ LOG="${TSUBASA_LOG:-/var/log/tsubasa-onekey.log}"
 SERVICE_FILE="${TSUBASA_SERVICE_FILE:-}"   # 测试可覆盖；默认按 init 系统取
 INIT_OVERRIDE="${TSUBASA_INIT:-}"          # 测试可覆盖：systemd|openrc
 RELEASE_BASE="${TSUBASA_RELEASE_BASE:-https://github.com/AFK-in-RL/tsubasa/releases/download}"
-DEFAULT_LOOK_NAME=""   # 313.33: 留空 = 客户端自动选 16 个 HTTP/3 站点
+DEFAULT_LOOK_NAME=""   # 313.33: 留空 = 客户端自动选 29 个 Akamai HTTP/3 站点
 STAGED_BIN=""
 STAGE_TMP=""
 BACKUP_BIN=""
@@ -271,8 +273,8 @@ rollback_and_fail(){
 public_ip(){ curl -fsS4 --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}'; }
 show_link(){
   load_conf; local ip link; ip=$(public_ip)
-  # 字段与 313.43 官方 -link 一致：transport=faketcp-auto/look/sni（或 obfs）/fec/cc/streams/hop/hello。
-  # 313.33+ 起 sni 可省略：留空表示客户端自动选 16 个 HTTP/3 站点。
+  # 字段与 313.71 官方 -link 一致：transport=faketcp-auto/look/sni（或 obfs）/fec/cc/streams/hop/hello。
+  # 313.33+ 起 sni 可省略：留空表示客户端自动选 29 个 Akamai HTTP/3 站点。
   # 隧道网段固定默认 10.9.0.0/24（客户端默认 tun-addr 10.9.0.2/24，与服务端
   # -tun-addr 10.9.0.1/24 + -multi 对应），不再在每个节点链接里写 ip=；
   # 只有自定义 -tun-addr 网段时才需要手动加 ip=。
@@ -286,21 +288,21 @@ show_link(){
   fi
   link="$link&fec=1&cc=$CC&streams=${STREAMS}&hop=10m&hello=browser#$NAME"
   echo "节点链接: $link"
-  echo "注: transport=faketcp-auto = UDP优先/faketcp回退；look=quic 且无 sni 时客户端自动从 16 个 HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需服务端 313.33+、Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 表示服务端 313；streams=${STREAMS}（服务端 -streams 流模式，0=关）；paths 在客户端设置里调，不进链接；隧道网段固定默认 10.9.0.0/24（客户端 10.9.0.2/24），节点链接不再写 ip=，自定义网段可自行加 ip=。"
+  echo "注: transport=faketcp-auto = UDP优先/faketcp回退；look=quic 且无 sni 时客户端自动从 29 个 Akamai HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需服务端 313.33+、Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 表示服务端 313；streams=${STREAMS}（服务端 -streams 流模式，0=关）；paths 在客户端设置里调，不进链接；隧道网段固定默认 10.9.0.0/24（客户端 10.9.0.2/24），节点链接不再写 ip=，自定义网段可自行加 ip=。"
 }
 ask(){ local prompt=$1 def=$2 ans; if [ -n "$def" ]; then read -r -p "$prompt [$def]: " ans; else read -r -p "$prompt (留空=自动): " ans; fi; echo "${ans:-$def}"; }
-# look-name/sni：已有值时回车保留原值，输入 -/none/auto 清除（改为客户端自动选 16 站）；
+# look-name/sni：已有值时回车保留原值，输入 -/none/auto 清除（改为客户端自动选 29 个 Akamai 站点）；
 # 没有值时留空或输入 - 都表示自动选站。避免"提示留空=自动，但回车却保留旧 sni"。
 ask_look_name(){
   local ans
   if [ -n "${LOOK_NAME:-}" ]; then
-    read -r -p "look-name/sni (自定义 HTTP/3 域名；回车保留 [$LOOK_NAME]，输入 - 清除=自动选 16 站；勿用 google/youtube/facebook): " ans
+    read -r -p "look-name/sni (自定义 HTTP/3 域名；回车保留 [$LOOK_NAME]，输入 - 清除=自动选 29 个 Akamai 站点；勿用 google/youtube/facebook): " ans
     case "$ans" in
       "" ) ans="$LOOK_NAME";;
       -|-*|none|NONE|auto|AUTO) ans="";;
     esac
   else
-    read -r -p "look-name/sni (自定义 HTTP/3 域名；留空或输入 - =自动选 16 站；勿用 google/youtube/facebook): " ans
+    read -r -p "look-name/sni (自定义 HTTP/3 域名；留空或输入 - =自动选 29 个 Akamai 站点；勿用 google/youtube/facebook): " ans
     case "$ans" in -|none|NONE|auto|AUTO) ans="";; esac
   fi
   printf '%s' "$ans"
@@ -335,7 +337,7 @@ do_install(){
   do_status; show_link
   echo "防火墙请放行 UDP/TCP $PORT${PORT_END:+-$PORT_END} (云安全组+本机)；-transport auto 要求该端口 TCP 也归本服务独占。"
   echo "313.33+: QUIC look 换端口容错还需云安全组放行服务端 nftables 自动挑选的备用 UDP 端口（只放单端口时备用端口被云侧拦下，只能等约三分钟恢复）；-firewall 沿核心默认（关：服务参数加 -firewall=false，但会失去备用端口）。"
-  echo "313.43: 多 VPS Mesh 未默认启用，可用菜单 11 创建/加入网络（服务自动加 -mesh，详见菜单 11 -> 9）；未启用 -client-to-client（手动开启时被连入的 yamabiko 需 let-in = true）。"
+  echo "313.71: 多 VPS Mesh 未默认启用，可用菜单 11 创建/加入网络（服务自动加 -mesh，详见菜单 11 -> 9）；未启用 -client-to-client（手动开启时被连入的 yamabiko 需 let-in = true）。"
 }
 
 do_update(){
@@ -404,7 +406,7 @@ mesh_public_at_default(){
 do_mesh_help(){
   cat <<'EOF'
 ========== Mesh 多 VPS 组网使用说明 ==========
-前置：每台 VPS 先运行本脚本安装核心（313.43+，Mesh 自 313.05 起支持，建议全部升级到 313.43）。
+前置：每台 VPS 先运行本脚本安装核心（313.71+，Mesh 自 313.05 起支持，建议全部升级到 313.71）。
       每台机器的主监听端口（默认 15300 起的端口段）同时用于 Mesh 节点间通信，云安全组/
       本机防火墙需放行对应 UDP/TCP 端口。
 
@@ -442,7 +444,7 @@ do_mesh_help(){
      或填 中转>出口（如 jp>hk）强制经中转（中转看不到内容）。
      出口机器默认 server 权限就带 exit；本机需有 leave 权限。
      -out 只影响本机客户端；别的成员经本机出去仍走本机线路。
-   • 用 yamabiko（macOS/iPhone，313.43+）访问其他成员：
+   • 用 yamabiko（macOS/iPhone，313.71+）访问其他成员：
      - 把首台/成员生成的邀请码粘贴到 yamabiko 的 Machines(/mesh/join)，电脑/手机也成为
        Mesh 一员，可用 机器名.internal 访问其他成员（如 ssh nas.internal）。
      - 或让成员生成分享码（菜单 11 -> 5 / ./install.sh mesh share 机器名:端口），

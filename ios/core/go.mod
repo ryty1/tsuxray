@@ -3,11 +3,12 @@ module github.com/pingmike2/tsuxray/ios/core
 go 1.27.5
 
 require (
-	// vendored 313.43 (see docs/ios.md)
+	// vendored 313.71 (see docs/ios.md)
 	// yamabiko vendored at
-	// v313.43. See replace below.
-	github.com/AFK-in-RL/tsubasa v1.313.43
+	// v313.71. See replace below.
+	github.com/AFK-in-RL/tsubasa v1.313.71
 	github.com/xtls/libxray v1.261222.0
+	github.com/yuin/gopher-lua v1.1.2
 	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0
 )
@@ -49,7 +50,6 @@ require (
 	github.com/wlynxg/anet v0.0.5 // indirect
 	github.com/xtls/reality v0.0.0-20261108101329-4bb46b2afd8b // indirect
 	github.com/xtls/xray-core v1.260327.1-0.20261222153708-cb0b20ee851d // indirect
-	github.com/yuin/gopher-lua v1.1.2 // indirect
 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb // indirect
 	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/crypto/x509roots/fallback v0.0.0-20261222204925-9fdfd382df7f // indirect

@@ -25,10 +25,11 @@ rules = ["suffix,apple.com,apple", "suffix,ads.example,ads", "suffix,rest.exampl
 	if err != nil {
 		t.Fatal(err)
 	}
-	r, err := nameRules(d, "")
+	rs, err := readRules(d, "", true)
 	if err != nil {
 		t.Fatal(err)
 	}
+	r := rs.where
 	cases := []struct {
 		name    string
 		verdict names.Verdict

@@ -22,10 +22,11 @@ default-lane = "g1"
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, routing, err := laneRoutingOf(d, nil)
+	rs, err := readRules(d, "", true)
 	if err != nil {
 		t.Fatal(err)
 	}
+	routing := rs.routing(nil, nil)
 	if got := routing.ofAddr(netip.MustParseAddr("192.0.2.9")); got != "g1" {
 		t.Errorf("unmatched = %q, want fallback g1", got)
 	}
@@ -33,7 +34,7 @@ default-lane = "g1"
 		t.Errorf("cidr rule = %q, want g1", got)
 	}
 	bad, _ := conf.Parse([]byte("[route]\ndefault-lane = \"nope\"\n"))
-	if _, _, err := laneRoutingOf(bad, nil); err == nil {
+	if _, err := readRules(bad, "", true); err == nil {
 		t.Error("unknown default-lane accepted")
 	}
 }

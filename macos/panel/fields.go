@@ -27,7 +27,7 @@ type nodeSpec struct {
 	IP        string `json:"ip,omitempty"`
 }
 
-// rawFields mirrors yamabiko 313.33's cfgFields JSON (GET/POST /config/fields).
+// rawFields mirrors yamabiko 313.71's cfgFields JSON (GET/POST /config/fields).
 // It is also what the panel writes back to the config file while the core is
 // stopped. Keep the json tags in sync with internal/yamabiko/fields.go.
 type rawFields struct {
@@ -81,11 +81,7 @@ type rawFields struct {
 	ReorderHold      string      `json:"reorder_hold"`
 	ReorderDepth     int         `json:"reorder_depth"`
 	Paths            int         `json:"paths"`
-	AppsEnabled      bool        `json:"apps_enabled"`
 	AppsSmartDNS     string      `json:"apps_smart_dns"`
-	AppsDirect       []string    `json:"apps_direct"`
-	AppsSmart        []string    `json:"apps_smart"`
-	AppsProxy        []string    `json:"apps_proxy"`
 
 	NamesEnabled  *bool    `json:"names_enabled,omitempty"`
 	NamesAuto     *bool    `json:"names_auto,omitempty"`
@@ -454,15 +450,12 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 		f.DNS = []string{"1.1.1.1", "8.8.8.8"}
 	}
 
+	// 313.71 起 [apps] 已被 route.rules 的 app 规则取代；只保留 smart-dns（新核心仍读 apps.smart-dns）。
 	apps := mapOf(m, "apps")
-	f.AppsEnabled, _ = boolAt(apps, "enabled")
 	f.AppsSmartDNS = strAt(apps, "smart-dns")
 	if f.AppsSmartDNS == "" {
 		f.AppsSmartDNS = "1.1.1.1"
 	}
-	f.AppsDirect, _ = strsAt(apps, "direct")
-	f.AppsSmart, _ = strsAt(apps, "smart")
-	f.AppsProxy, _ = strsAt(apps, "proxy")
 
 	names := mapOf(m, "names")
 	f.NamesEnabled = boolPtrAt(names, "enabled")
@@ -506,7 +499,7 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	return f, nil
 }
 
-// composeTOML renders the fields as a 313.33 config (same shape as
+// composeTOML renders the fields as a 313.71 config (same shape as
 // internal/yamabiko/fields.go composeTOML).
 func composeTOML(f rawFields, password string) string {
 	var b strings.Builder
@@ -633,12 +626,9 @@ func composeTOML(f rawFields, password string) string {
 	if v := strings.TrimSpace(f.RouteDefaultLane); v != "" {
 		fmt.Fprintf(&b, "default-lane = %s\n", q(v))
 	}
-	smartDNS := f.AppsSmartDNS
-	if smartDNS == "" {
-		smartDNS = "1.1.1.1"
+	if smartDNS := strings.TrimSpace(f.AppsSmartDNS); smartDNS != "" {
+		fmt.Fprintf(&b, "\n[apps]\nsmart-dns = %s\n", q(smartDNS))
 	}
-	fmt.Fprintf(&b, "\n[apps]\nenabled = %v\nsmart-dns = %s\ndirect = %s\nsmart = %s\nproxy = %s\n",
-		f.AppsEnabled, q(smartDNS), arr(f.AppsDirect), arr(f.AppsSmart), arr(f.AppsProxy))
 	if f.NamesEnabled != nil || f.NamesAuto != nil || f.NamesRemember != nil || f.NamesAtOnce != nil || f.NamesDomestic != nil || f.NamesProbe != nil || strings.TrimSpace(f.NamesSubnet) != "" || strings.TrimSpace(f.NamesStale) != "" {
 		b.WriteString("\n[names]\n")
 		if f.NamesEnabled != nil {

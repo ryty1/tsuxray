@@ -3,11 +3,19 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build80.ipa`。
+下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build81.ipa`。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `TsuXray.app/LICENSE`、`NOTICE` 分发。
 
-当前版本 **0.4.6 / build 80**，隧道核心跟上上游 **yamabiko/tsubasa 313.43**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**；在线规则 **v13**（2026-12-29 去重）。
+当前版本 **0.4.6 / build 81**，隧道核心跟上上游 **yamabiko/tsubasa 313.71**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**；在线规则 **v13**（2026-12-29 去重）。
+
+## 0.4.6 / build 81（核心 313.71）
+
+- 核心 vendored 同步上游 **tsubasa / yamabiko 313.71**（wire protocol 2，与 310/312/313 客户端互通）：
+  - 313.44+ 安全修复（旧服务端可被单数据报/伪造报告停止）；iPhone 内存大幅优化（乱序包缓存/队列按块/限额、多下载并发更快、更少被系统 50MB 限制结束）；新规则引擎（port/tcp/udp/device/country/geosite/lua/ask/tree、多出口 lane 等）；QUIC look 1250 字节上限与 29 个 Akamai 自动站点；`via=`/streams 提速、低丢包握手更快、`faketcp-auto` 被限速数秒切换等。
+  - iOS 桥接适配：新增 `PacketFlow.MemoryLeft`（`memory_ios.go` 通过 cgo 调 `os_proc_available_memory()`）；`SetMemoryLimit` 改为 `tsubasa/memory.Keep`；保留全部本地补丁（paths 上限 4、`route.default-lane`、懒加载 lane、wake 统计、`hello=browser` 探测一致、`Tracef` 启动追踪）；规则 v13 去重语义与 313.71 规则引擎兼容。
+  - 修复日志里反复出现 adapter/lane 重建：`wake()` 不再对锁屏 >30s 无条件触发核心重启；醒来只巡检，数据面真的全死才重启核心；网络接口切换仍由 pathMonitor 触发刷新。
+  - 更新依赖：`github.com/AFK-in-RL/tsubasa v1.313.71`、新增 `github.com/yuin/gopher-lua v1.1.2`（规则 Lua 条件）。
 
 ## 0.4.6 / build 80（规则 v13 去重）
 

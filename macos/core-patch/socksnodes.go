@@ -278,16 +278,18 @@ func runSocksNodes(parent context.Context, doc *conf.Doc, cfg relay.Config, node
 	}
 	// Nodes to bring up: the active/default one and every node a lane names.
 	used := map[string]bool{activeNode.Name: true}
-	for _, target := range lanes {
-		t := strings.TrimSpace(target)
-		switch strings.ToLower(t) {
-		case "", "proxy", "direct", "block", "reject":
-			continue
-		}
-		if _, ok := nodeByName[t]; ok {
-			used[t] = true
-		} else {
-			log.Printf("yamabiko: lane is set to %q, which is no node of the config; its connections are refused", t)
+	for _, targets := range lanes {
+		for _, target := range targets {
+			t := strings.TrimSpace(target)
+			switch strings.ToLower(t) {
+			case "", "proxy", "direct", "block", "reject":
+				continue
+			}
+			if _, ok := nodeByName[t]; ok {
+				used[t] = true
+			} else {
+				log.Printf("yamabiko: lane is set to %q, which is no node of the config; its connections are refused", t)
+			}
 		}
 	}
 	resolved := resolveNodes(ctx, nodes)
@@ -369,8 +371,8 @@ func runSocksNodes(parent context.Context, doc *conf.Doc, cfg relay.Config, node
 		return err
 	}
 	access.Logf = log.Printf
-	inbound := socks.NewServer(ln, bookedDialer{dialer, view, socks.Client, func(addr string) flows.Way {
-		act := router.action(addr)
+	inbound := socks.NewServer(ln, bookedDialer{dialer, view, socks.Client, func(k flowKey) flows.Way {
+		act := router.action(k.Dst.String())
 		return flows.Way{Exit: act.exit, Lane: act.lane}
 	}})
 	if err := inbound.SetAccess(access); err != nil {

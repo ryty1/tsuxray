@@ -1,6 +1,6 @@
 # tsubasa-onekey
 
-tsubasa 313.43 服务端（`tsubasa-tun -mode server`）一键安装/管理脚本（含多 VPS Mesh 组网）。
+tsubasa 313.71 服务端（`tsubasa-tun -mode server`）一键安装/管理脚本（含多 VPS Mesh 组网）。
 菜单形式参考 [bigcow666/tsuxray](https://github.com/bigcow666/tsuxray) 的服务端一键脚本（s.sh）；
 核心二进制下载官方 [AFK-in-RL/tsubasa](https://github.com/AFK-in-RL/tsubasa) release 并做 sha256 校验。
 
@@ -14,7 +14,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 
 菜单 / 子命令：`install | update | status | link | password | port | restart | logs | config | uninstall | mesh`
 
-- 安装/更新：官方 release `tsubasa-313.43-linux-{amd64,arm64}.tar.gz` + `SHA256SUMS-313.43` 校验
+- 安装/更新：官方 release `tsubasa-313.71-linux-{amd64,arm64}.tar.gz` + `SHA256SUMS-313.71` 校验
   （兼容 `hash  name` / `hash *name` / `hash  ./name` 等格式）
 - 更新（菜单 2 / `update`）：先判断是否已安装；未安装转安装流程且只下载一次；
   已安装则保留全部配置、备份旧二进制（`tsubasa-tun.bak.<时间>`）、校验后替换、
@@ -24,7 +24,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
   旧链接里的 `obfs=tls` 无需改）。其中 `streams` 流模式默认开启，保存在
   `/etc/tsubasa-onekey/config.env` 的 `STREAMS=1`，可在菜单 9 修改配置里设为 `1开/0关`，
   菜单 3/9 会显示 `streams=开/关`；关闭后启动参数不带 `-streams`，节点链接写 `streams=0`，
-  313.43 的首次访问提前建连/流尾速等依赖 streams 的特性会失效
+  313.71 的首次访问提前建连/流尾速等依赖 streams 的特性会失效
 - 多端口：监听 `FIRST-LAST` 端口段（最多 64 个，核心原生支持）；`-transport auto`
   要求该端口 TCP 也归本服务独占
 - look quic 伪装可选（**不填 look 则是 obfs=tls 混淆**）。313.33 起 look-name/sni
@@ -33,7 +33,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
   输入 `-`（或 `none`/`auto`）可清除为自动选站。也可填自定义 HTTP/3 域名，
   但不要用 `www.google.com` / `www.youtube.com` / `www.facebook.com`（部分网络会拦；
   旧配置命中黑名单会在更新/保存时自动迁移为留空/自动选站）
-- 节点链接字段与 313.43 官方 `tsubasa-tun -link` 一致：
+- 节点链接字段与 313.71 官方 `tsubasa-tun -link` 一致：
   `transport=faketcp-auto`（UDP 优先/faketcp 回退）+ `look=quic`（+ 可选 `sni`；或 `obfs=tls`）
   + `fec/cc/streams/hop` + `hello=browser`（表示服务端为 313 新版）；
   `paths` 由客户端全局设置控制，不进链接、脚本不再提问。
@@ -52,9 +52,9 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - `-update`（核心自更新）脚本不启用（一次性命令），更新走本脚本菜单 2；`-firewall` 脚本不传参，
   沿核心默认（Linux/nftables 自有表防陌生流量、让 gateway UDP 回包穿过宿主防火墙；
   完全不动宿主防火墙可在服务参数里加 `-firewall=false`，但会失去备用端口）
-- 313.43 修复：313.42 在 nftables 主机上 `-gateway` 反复重装 NAT 规则占满 CPU、UDP 偶发无路可走；
+- 313.71 修复：313.42 在 nftables 主机上 `-gateway` 反复重装 NAT 规则占满 CPU、UDP 偶发无路可走；
   防火墙清空链后自动恢复规则；`-routes` 下 Linux 客户端本机服务被外网访问的回包修复；
-  313.42 新增首次访问站点提前建连（`-streams`，需两端 313.43+）、流尾速提升、Mesh 刚加入时首个连接偶发被切断修复
+  313.42 新增首次访问站点提前建连（`-streams`，需两端 313.71+）、流尾速提升、Mesh 刚加入时首个连接偶发被切断修复
 - 313.34 修复（沿用）：恢复自定义路由/直连路由；突发丢包处理 CPU 降低约 17%
 - `-client-to-client` 脚本不启用；如手动启用，被别的客户端连入的 yamabiko 需在其配置里加
   `let-in = true`（313.33 起），且它需有自己的内网地址
@@ -118,7 +118,7 @@ bash install.sh mesh off                                 # 关闭本机 Mesh（�
 
 ### yamabiko（macOS）作为 Mesh 成员
 
-- yamabiko 313.43 核心的 unix 控制接口支持 `GET /mesh`、`POST /mesh/new`、`POST /mesh/join`
+- yamabiko 313.71 核心的 unix 控制接口支持 `GET /mesh`、`POST /mesh/new`、`POST /mesh/join`
   （粘贴 `tsubasa-join:...` 邀请码或 `tsubasa-share:...` 分享码）、`POST /mesh/leave`。
   macOS 版在 **TUN 全局模式** 下可用（Mesh 需要虚拟网卡；本地代理模式不支持）。
 - 加入后在终端调用本机核心的 unix socket（字段名首字母大写）：
@@ -132,7 +132,7 @@ curl --unix-socket "$SOCK" -X POST http://localhost/mesh/join \
 curl --unix-socket "$SOCK" -X POST http://localhost/mesh/leave -d '{}'
 ```
 
-- 加入后可用 `机器名.internal` 访问其他成员（如 `ssh nas.internal`）。需要 313.43 核心；
+- 加入后可用 `机器名.internal` 访问其他成员（如 `ssh nas.internal`）。需要 313.71 核心；
   Mesh 节点之间使用主监听端口（默认 15300 段）通信，云安全组和本机防火墙需放行对应 UDP/TCP 端口。
 
 ### 说明与排障
@@ -152,8 +152,8 @@ curl --unix-socket "$SOCK" -X POST http://localhost/mesh/leave -d '{}'
 - 需 root；云服务器安全组 + 本机防火墙放行所选 UDP/TCP 端口（段）；要用 QUIC look
   换端口容错，还需放行服务端自动挑选的备用 UDP 端口
 - 313 与 310/312 客户端可互通；新特性（hello=browser、QUIC look 自动选站/换端口等）
-  需两端都升 313.43（首次访问提前建连/换端口容错还要求服务端 313.33+ 且防火墙可用；换端口仅 UDP，
-  faketcp/TCP 不支持）；Mesh 自 313.05 起支持，建议所有成员统一 313.43
-- 指定版本：`TSUBASA_VERSION=313.43 sudo -E bash install.sh install`
+  需两端都升 313.71（首次访问提前建连/换端口容错还要求服务端 313.33+ 且防火墙可用；换端口仅 UDP，
+  faketcp/TCP 不支持）；Mesh 自 313.05 起支持，建议所有成员统一 313.71
+- 指定版本：`TSUBASA_VERSION=313.71 sudo -E bash install.sh install`
 - 未在真机 VPS 实测：首次安装后看 `bash install.sh status` 与 `logs`，
   日志应出现 streams 相关字样（`the exit takes streams` 类），再导入链接测连接
