@@ -59,7 +59,19 @@ struct Node: Codable, Identifiable, Hashable {
 
     var isTsubasa: Bool { type == "tsubasa" }
 
-    /// 313.71：QUIC look 的 sni 可留空，客户端按密码+服务器地址自动从
+    /// 313.71 内置 29 个 Akamai HTTP/3 站点（服务端 relay/sites.go siteNames 同步）。
+    static let builtinSNIs: [String] = [
+        "www.balenciaga.com", "www.beneteau.com", "www.bottegaveneta.com", "www.choicehotels.com",
+        "www.concur.com", "www.dell.com", "www.etam.com", "www.frenchbee.com",
+        "www.fullertonhotels.com", "www.hansgrohe.com", "www.hitachi-hightech.com", "www.intervalworld.com",
+        "www.keurigdrpepper.com", "www.lacoste.com", "www.loewe.com", "www.maersk.com",
+        "www.maxongroup.com", "www.moet.com", "www.parkhotelgroup.com", "www.repsol.com",
+        "www.scalemates.com", "www.sephora.fr", "www.siriusxm.com", "www.statsperform.com",
+        "www.swarovski.com", "www.trivago.com", "www.trivago.hk", "www.trivago.jp",
+        "www.weatherford.com",
+    ]
+
+    /// 313.71：QUIC look 的 sni 可留空（自动），客户端按密码+服务器地址自动从
     /// 29 个 Akamai HTTP/3 站点里选站（被切断时换站/换端口）。
     var effectiveSNI: String { sni }
 

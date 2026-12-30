@@ -3,11 +3,19 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build82.ipa`。
+下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build83.ipa`。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `TsuXray.app/LICENSE`、`NOTICE` 分发。
 
-当前版本 **0.4.6 / build 82**，隧道核心跟上上游 **yamabiko/tsubasa 313.71**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**；在线规则 **v13**（2026-12-29 去重）。
+当前版本 **0.4.6 / build 83**，隧道核心跟上上游 **yamabiko/tsubasa 313.71**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**；在线规则 **v13**（2026-12-29 去重）。
+
+## 0.4.6 / build 83（伪装 sni 可选下拉）
+
+- 节点编辑「伪装域名 (sni)」改为下拉选择：
+  - 默认「自动（默认，29 个 Akamai 站点）」= 不写 `sni=`，由 313.71 客户端按密码+服务器自动选站；
+  - 内置 29 个 Akamai HTTP/3 站点（与服务端 `relay/sites.go` 同步）；
+  - 保留「自定义…」可手填其它 HTTP/3 域名；旧节点已填自定义域名会自动显示为自定义项。
+- 选中具体站点时导出/连接会带 `sni=该域名`；自动时不带 `sni=`。服务端无需设置 sni，会自动跟随客户端请求的域名。
 
 ## 0.4.6 / build 82（313.71 专用参数清理，不向下兼容）
 

@@ -8,6 +8,8 @@ struct NodeEditorView: View {
     @State private var node: Node
     @State private var isNew: Bool
     @State private var shareText: String?
+    @State private var customSNI: Bool
+    private let customSNITag = "__custom__"
 
     private let types = ["tsubasa", "vless", "vmess", "trojan", "ss", "socks"]
     private let networks = ["tcp", "ws", "grpc", "http"]
@@ -17,6 +19,7 @@ struct NodeEditorView: View {
     init(node: Node) {
         _node = State(initialValue: node)
         _isNew = State(initialValue: node.server.isEmpty)
+        _customSNI = State(initialValue: !node.sni.isEmpty && !Node.builtinSNIs.contains(node.sni))
     }
 
     var body: some View {
@@ -62,16 +65,34 @@ struct NodeEditorView: View {
                         header: Text("look 伪装 / 313 服务端"),
                         footer: Text("""
                         look：QUIC 伪装，313.71 一键脚本固定开启。
-                        伪装域名可留空：313.71 客户端按密码+服务器自动从 29 个 Akamai HTTP/3 站点选站并在被拦时换站/换端口。
+                        伪装域名默认「自动」：客户端按密码+服务器从 29 个 Akamai HTTP/3 站点选站并在被拦时换站/换端口；
+                        也可从下拉列表固定一个 Akamai 站点，或选「自定义…」填写其它 HTTP/3 域名。
                         """)) {
                         Picker("伪装 look", selection: $node.look) {
                             Text("关").tag("")
                             Text("quic (UDP，推荐)").tag("quic")
                             Text("tls (TCP)").tag("tls")
                         }
-                        TextField("伪装域名 (sni，留空=自动选站)", text: $node.sni)
-                            .autocapitalization(.none).disableAutocorrection(true)
-                            .disabled(node.look.isEmpty)
+                        Picker("伪装域名 (sni)", selection: Binding(
+                            get: { customSNI ? customSNITag : node.sni },
+                            set: { v in
+                                if v == customSNITag {
+                                    customSNI = true
+                                    if Node.builtinSNIs.contains(node.sni) { node.sni = "" }
+                                } else {
+                                    customSNI = false
+                                    node.sni = v
+                                }
+                            })) {
+                            Text("自动（默认，29 个 Akamai 站点）").tag("")
+                            ForEach(Node.builtinSNIs, id: \.self) { Text($0).tag($0) }
+                            Text("自定义…").tag(customSNITag)
+                        }
+                        .disabled(node.look.isEmpty)
+                        if customSNI && !node.look.isEmpty {
+                            TextField("自定义 sni 域名（勿用 google/youtube/facebook）", text: $node.sni)
+                                .autocapitalization(.none).disableAutocorrection(true)
+                        }
                         TextField("端口跳跃 hop（如 10m，空=关）", text: $node.hop)
                             .autocapitalization(.none).disableAutocorrection(true)
                         TextField("上行限速 max-rate（如 30M，空=不限）", text: $node.maxRate)
