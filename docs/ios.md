@@ -1,13 +1,19 @@
-# TsuXray iOS
+# TsuBasa iOS
 
-安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
+TsuBasa 的 iOS 客户端：仅 tsubasa 隧道（已移除 Xray 核心），iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build87.ipa`。
+下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.6-build87.ipa`（SHA-256 `4c0aee128f4d64cc4fa48e142a90725f494eb3b5ba4aa88a8b1c197292ffb633`）。
 
-非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `TsuXray.app/LICENSE`、`NOTICE` 分发。
+非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `LICENSE`、`NOTICE` 分发。应用显示名为 **TsuBasa**（内部 target/bundle 文件名仍保留 `TsuXray` 以兼容升级）。
 
-当前版本 **0.4.6 / build 87**，隧道核心跟上上游 **yamabiko/tsubasa 313.90**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**；在线规则 **v13**（2026-12-29 去重）。
+当前版本 **0.4.6 / build 87**，隧道核心跟上上游 **yamabiko/tsubasa 313.90**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**，图标改为土拨鼠新 logo（原图 `1.png` 中心裁切铺满）。
+
+## 0.4.6 / build 86（移除 Xray + 改名 TsuBasa）
+
+- 删除 `ios/core/core.go` 中全部 Xray 桥接（StartXray/StopXray/XrayRunning/XrayVersion/SetAssetDir/FreePorts/XrayPing）与 `libxray` 依赖；`ios/project.yml` 移除 `HevSocks5Tunnel.xcframework` 与 `Tunnel/Assets`（geoip/geosite）。
+- 删除 `PacketTunnelProvider.swift` 的 Xray 模式分支与 hev 调用，删除 Xray 配置生成器、节点编辑/UI 中的 Xray 字段；链接解析只接受 `tsubasa://`，节点类型只保留 `tsubasa`；移除 Xray 版本行。
+- 应用显示名改为 **TsuBasa**，AppIcon 使用 `/Users/serok/Desktop/1.png`（裁切铺满 1024×1024）。
 
 ## 0.4.6 / build 87（sni 默认项文案）
 
@@ -158,24 +164,22 @@ CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未�
 
 | 安卓 | iOS |
 | --- | --- |
-| `TunService` + `libhev-socks5-tunnel.so`（VpnService 的 TUN fd） | `ios/Tunnel/PacketTunnelProvider.swift` 的 Xray 路：必须在 App Extension 里找到系统适配器的 utun fd（`Tunnel/tunfd.c`），再交给 hev-socks5-tunnel |
+| `TunService` + `libhev-socks5-tunnel.so`（VpnService 的 TUN fd） | 已移除（build 86 起不再使用 HevSocks5Tunnel） |
 | `libyamabiko.so`（gojni，`Mobile.startTun(config, fd, protector)`） | `ios/core` 绑的 yamabiko `mobile` 包适配器模式：`StartTunnel(config, stateDir, flow)` 拿到 settings，系统侧 `NEPacketTunnelNetworkSettings` 由 Swift 设 |
-| `libxray.so`（子进程） + hev | `ios/core` 里同进程的 libXray（SOCKS 入站只监听回环）+ hev-socks5-tunnel |
+| `libxray.so`（子进程） + hev | 已移除（build 86 起不再包含 libXray / Xray 核心） |
 | `CoreService`（节点栈切换/重启/保活） | 系统管扩展进程的起停，App 侧 `TunnelManager` 起停 VPN |
-| `MainActivity` 的配置生成 `buildRules` / `proxyOutboundJson` / `writeConfig` | `ios/App/ConfigBuilder.swift`（`yamabikoConfig` / `xrayConfig` / `routingRules` / `outbound`） |
-| 节点链接解析/导出 | `ios/App/Models.swift`（`LinkCodec`：tsubasa/vless/vmess/trojan/ss/socks，含 base64 订阅内容） |
+| `MainActivity` 的配置生成 `buildRules` / `proxyOutboundJson` / `writeConfig` | `ios/App/ConfigBuilder.swift`（`yamabikoConfig` / `routingRules`） |
+| 节点链接解析/导出 | `ios/App/Models.swift`（`LinkCodec`：仅 `tsubasa://`，含 base64 订阅内容） |
 
-## 一个进程只能有一个 Go 运行时
+## 单 Go 运行时
 
-Xray 与 yamabiko 各自都是独立编译的 Go 运行时，libXray 的 README 明确写了不能塞进
-同一个进程（Go #18976）。所以 `ios/core` 是一个 Go module，同时 import
-`github.com/AFK-in-RL/yamabiko/mobile` 与 `github.com/xtls/libxray`，gomobile 一次
-编出一个 `TsuxrayCore.xcframework`；iOS 侧只用这一个 framework，两种节点由
-`providerConfiguration["mode"]` 分流。**别**把它拆成两个 xcframework 再一起 link。
+`ios/core` 是一个 Go module，只 import `github.com/AFK-in-RL/yamabiko/mobile`（以及
+vendored `tsubasa`/`yamabiko`），gomobile 编出一个 `TsuxrayCore.xcframework`；
+build 86 起已移除 `libxray` 与 `HevSocks5Tunnel.xcframework`，节点类型只剩 `tsubasa`。
 
 ## 与上游 yamabiko 官方 iOS 版的差别
 
-- 上游 `AFK-in-RL/yamabiko` 的 `mobile/vpn` 只跑 tsubasa；这里加了 Xray 普通节点分支。
+- 上游 `AFK-in-RL/yamabiko` 的 `mobile/vpn` 只跑 tsubasa；这里同样只保留 tsubasa（Xray 已移除）。
 - 安卓版写的 TOML 里有 `[android]`、`control-token`、`sni` 这些 bigcow666 fork 私有键，
   上游 `configvalidate` 会报 unknown config key。iOS 这边改用上游认的写法：
   `[route] ipv6 / china-direct / rules`、`tcp-sni`，不写 `sni`、不写 `control`。
@@ -184,7 +188,7 @@ Xray 与 yamabiko 各自都是独立编译的 Go 运行时，libXray 的 README 
   （之前试过把 `auto` 折成 `faketcp-auto`，iOS 扩展没有原始 socket 权限，**全部节点连不上**，已回滚。）
 - 密码密钥派生（Argon2 要 64 MiB）在 App 进程做，`providerConfiguration["keys"]` 交给扩展；
   扩展里只调 `TsuxrayPrimeTsubasaKeys`。扩展内存上限约 50 MB，Go 运行时压到 32 MB。
-- 上游没有的东西：节点列表/导入导出/订阅/手动分流规则/DNS 自定义/分组，同时给两个核心用。
+- 上游没有的东西：节点列表/导入导出/订阅/手动分流规则/DNS 自定义/分组（全部基于 tsubasa 核心）。
 
 ## 适配器模式这一路的细节（踩过的坑）
 
@@ -210,11 +214,10 @@ Xray 与 yamabiko 各自都是独立编译的 Go 运行时，libXray 的 README 
   （两个 target 都要 Network Extensions capability，扩展 bundle id 必须是主 App 的 `.tunnel`）。
 - `transport=auto` 在 iOS 单节点写法下仍被折叠成 `udp`。
 - yamabiko 适配器模式下 `IP-CIDR` 规则只能指 `direct`，`/switch` 对 cidr 需要重启；
-  yamabiko 不支持 `geosite` / `geoip`；Xray 无热切。
+  yamabiko 不支持 `geosite` / `geoip`。
 - 安卓那套「智能 DNS」「IPv6 改写 v4rewrite」「分应用」、核心热替换、
   WebDAV 备份，iOS 版没做（本地备份也没有）。
-- Xray 路的 DNS：设备侧解到 `1.1.1.1`，由 Xray 的 dns 段按 geosite 分国内/国外解析；
-  IPv6 默认 block（设置里可改成允许）。
+- DNS 由 tsubasa/yamabiko 核心 names 缓存与 `route.domestic=cn` 处理；IPv6 默认 block（设置里可改成允许）。
 - 「全局直连」模式下不启动 VPN（App 侧直接不连）。
 
 ## 本地做什么能验证
@@ -223,8 +226,7 @@ Go 核心（本机就能跑，不需要 Mac）：
 
 ```bash
 cd ios/core
-go test ./...                              # 起停 tsubasa 隧道 + Xray 起停 + SOCKS 请求
-XRAY_GEO_DIR=/path/to/geo go test ./...    # 额外验证 Swift 生成的 Xray JSON 能起（需要 geoip.dat/geosite.dat）
+go test ./...                              # 起停 tsubasa 隧道 + SOCKS 请求
 ```
 
 `validate_test.go` 里的两份配置是**照 Swift 的 `ConfigBuilder` 逐字抄的**，改
@@ -232,8 +234,8 @@ XRAY_GEO_DIR=/path/to/geo go test ./...    # 额外验证 Swift 生成的 Xray J
 各 PR 带来的上游测试里读仓库根示例配置的 `TestExampleConfigsValidate` 已删（iOS fork 没有那个文件）。
 
 Swift 侧只能在 CI 编（`macos-15-intel`，`xcodegen` + `xcodebuild CODE_SIGNING_ALLOWED=NO`，
-`ldid_macosx_x86_64` 签名），`Frameworks/TsuxrayCore.xcframework` 由 `gomobile bind` 现编，
-hev-socks5-tunnel 用 Tun2SocksKit 5.20.0 的 `HevSocks5Tunnel.xcframework`（纯 C，没有 Go 运行时）。
+`ldid_macosx_x86_64` 签名），`Frameworks/TsuxrayCore.xcframework` 由 `gomobile bind` 现编；
+build 86 起不再嵌入 `HevSocks5Tunnel.xcframework` 与 geoip/geosite 数据。
 arm64 的 `macos-15` runner 试过，抢不到机器，退回 intel 档。
 
 ## 分组（Clash 策略组）
@@ -242,7 +244,6 @@ arm64 的 `macos-15` runner 试过，抢不到机器，退回 intel 档。
 例如 `DOMAIN-SUFFIX,youtube.com,视频` + 组「视频」选节点 A，`DOMAIN-SUFFIX,netflix.com,奈飞`
 + 组「奈飞」选节点 B，就是 Clash 的分组分流（规则从上到下先命中先用）。
 
-- Xray 路径：每个被引用的分组各生成一个 outbound，路由规则直接指到它。
 - tsubasa 路径：用 yamabiko 的 `nodes = ["tsubasa://…"]` + `active` + `[lanes]`，
   分组就是 lane；每个节点自带密码/传输/混淆，FEC/CC/streams 沿用当前节点，
   且适配器模式下 `IP-CIDR` 规则只能指 `direct`（和之前一样）。

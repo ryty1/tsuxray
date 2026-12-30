@@ -1,4 +1,4 @@
-TsuBasa 313.90-split4（build 35）— macOS（Apple Silicon / M 系列芯片）
+TsuBasa 313.90-split5（build 36）— macOS（Apple Silicon / M 系列芯片）
 非官方构建（Unofficial build，core changed）：不是 AFK-in-RL 官方发布，yamabiko 核心含本地补丁；
 上游 LICENSE（PolyForm Noncommercial 1.0.0）与 NOTICE 随 DMG 根目录和 app 内 Resources 一并提供。
 ================================================================
@@ -50,7 +50,7 @@ TsuBasa 313.90-split4（build 35）— macOS（Apple Silicon / M 系列芯片）
      模式原本不支持 nodes/lanes）。面板保留完整节点列表；切节点/策略组后
      重启核心生效。
    • 主窗口左侧：首页（当前节点、延迟/丢包、流量曲线、快速切换）、
-     代理（节点卡片、添加/编辑/删除 tsubasa:// 节点）、订阅、连接、日志、
+     代理（节点卡片、添加/编辑/删除 tsubasa:// 节点；不显示延迟）、订阅、连接、日志、
      规则（v13 含王者荣耀国际服）、设置（协议、MTU、DNS、FEC、Streams 等 +
      原始 TOML 编辑）。
    • 应用设置（⌘,）：开机自启、打开应用时自动启动核心、
@@ -69,7 +69,7 @@ TsuBasa 313.90-split4（build 35）— macOS（Apple Silicon / M 系列芯片）
    127.0.0.1:9301（TCP 仅只读，完整控制 API 走配置文件旁
    的 unix socket yamabiko.sock，由面板自动连接），均不对外开放。
 
-   日志：~/Library/Logs/TsuBasa/yamabiko.log
+   日志：~/Library/Logs/Yamabiko/yamabiko.log
 
 6. 内容
    TsuBasa.app 由以下部分组成：
@@ -78,7 +78,7 @@ TsuBasa 313.90-split4（build 35）— macOS（Apple Silicon / M 系列芯片）
    • yamabiko 核心 313.90（darwin/arm64，官方
      github.com/AFK-in-RL/yamabiko v313.90 + 本地 socks 分流/多节点 lanes 补丁，
      源码见 core-patch/）；
-   • 本地面板 yamabiko-panel 313.90-split1（Go 源码在 panel/，
+   • 本地面板 yamabiko-panel 313.90-split5（Go 源码在 panel/，
      内嵌 dashboard 页面与 v13 分组规则回退，适配 unix 控制接口）。
 
    项目主页：https://github.com/AFK-in-RL/yamabiko

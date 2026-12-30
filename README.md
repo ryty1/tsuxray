@@ -1,20 +1,20 @@
-# TsuXray · TsuBasa macOS · tsubasa 服务端一键脚本
+# TsuBasa · tsubasa 服务端一键脚本
 
 > **非官方构建（Unofficial build，核心经过修改 / changed core）**
 >
-> 本项目不是 [AFK-in-RL](https://github.com/AFK-in-RL) 官方发布。macOS（Yamabiko）与 iOS（TsuXray）
+> 本项目不是 [AFK-in-RL](https://github.com/AFK-in-RL) 官方发布。macOS（TsuBasa）与 iOS（TsuBasa）
 > 安装包内的 `yamabiko` / `tsubasa` 核心包含本地修改（见 [`macos/core-patch/`](macos/core-patch/) 与
 > [`ios/core/`](ios/core/)）。上游代码按 **PolyForm Noncommercial 1.0.0** 许可发布，附带
 > `NOTICE`（Required Notice: Copyright 2026 AFK-in-RL）。`LICENSE` 与 `NOTICE` 已放入
 > [`ios/core/yamabiko/`](ios/core/yamabiko/)、[`macos/`](macos/) 源码目录，并随
-> `Yamabiko-*.dmg` 与 `TsuXray-*.ipa` 安装包一并分发。
+> `TsuBasa-*.dmg` 与 `TsuBasa-*.ipa` 安装包一并分发。
 
 本项目包含三部分：
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
 | **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.6 / build 87` | `TsuBasa-0.4.6-build87.ipa` |
-| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 313.90 核心（含本地修改）+ 本地 Go 面板 | `313.90-split4 / build 35` | `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 313.90 核心（含本地修改）+ 本地 Go 面板 | `313.90-split5 / build 36` | `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.90 专用） | 核心 `313.90` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -25,9 +25,9 @@
 ## 目录
 
 - [快速下载与校验](#快速下载与校验)
-- [核心 313.90 能力与兼容性](#核心-31371-能力与兼容性)
-- [iOS TsuXray](#ios-tsuxray)
-- [macOS Yamabiko](#macos-yamabiko)
+- [核心 313.90 能力与兼容性](#核心-31390-能力与兼容性)
+- [iOS TsuBasa](#ios-tsubasa)
+- [macOS TsuBasa](#macos-tsubasa)
 - [服务端一键脚本](#服务端一键脚本)
 - [节点链接与隧道地址](#节点链接与隧道地址)
 - [分流规则与策略组](#分流规则与策略组)
@@ -51,8 +51,8 @@
 
 - 文件：`TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`313.90-split4 / build 35`，核心 `yamabiko 313.90`，arm64，面板内嵌 v13 规则
-- SHA-256：`ea232ff608ea7bf6d38f1fd0777e01c514f317117fca1dc49070121deac6850c`
+- 应用版本：`313.90-split5 / build 36`，核心 `yamabiko 313.90`，arm64，面板内嵌 v13 规则
+- SHA-256：`56a73514a103be4e0cbd69b27ae7d6c1f56cdd9e6102e1c8181aa8161d24c37b`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -88,17 +88,18 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 
 ---
 
-## iOS TsuXray
+## iOS TsuBasa
 
 源码：[`ios/`](ios/)；完整说明与历史：[`docs/ios.md`](docs/ios.md)。
 
 ### 功能
 
-- 两种节点：**tsubasa 隧道**（yamabiko 核心直接驱动系统适配器）与普通 Xray 节点（Xray-core + hev-socks5-tunnel，支持 vless / vmess / trojan / ss / socks 等）
+- 仅 **tsubasa 隧道**（yamabiko 核心直接驱动系统适配器）；build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`
+- 应用显示名统一 **TsuBasa**，使用土拨鼠新图标；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
 - 在线分组分流：连接/更新时拉取远程分组规则并缓存，失败使用上次缓存；当前规则 v13（2026-12-29 去重）；分组页可为每组单独选择节点或直连
 - 多路径、`route.default-lane`、懒加载 lane、`cc=auto` 按实测丢包自动开关 Copa、`hello=browser`、`look=quic`、`streams.tcp`
 - 分流诊断（本地规则判定 + `/names` / `/names/try`）、测速、日志详情页一键复制全部日志
-- **设置 → 调试 → 详细日志**：默认关闭保持现有简报日志；打开后 tsubasa/yamabiko 核心写入 `verbose = true` 详细日志（路径试探、握手、FEC、重连等，Xray 普通节点日志级别设为 `debug`），日志页保留上限提升到 4000 行；连接中切换自动重启生效，关闭恢复原状
+- **设置 → 调试 → 详细日志**：默认关闭保持现有简报日志；打开后 tsubasa/yamabiko 核心写入 `verbose = true` 详细日志（路径试探、握手、FEC、重连等），日志页保留上限提升到 4000 行；连接中切换自动重启生效，关闭恢复原状
 - **build 77 起自动隧道地址**：按设备 `identifierForVendor` 稳定派生并持久化 `10.9.0.64-250/24`，IPv6 同步派生 `fd09::<末段十六进制>/64`，不再默认与 Mac/另一台设备共用 `10.9.0.2`；节点链接显式 `ip=` 仍优先
 - 去掉 Antigravity（iOS v13 起）；保留「王者荣耀国际服」规则（v13 去重）
 
@@ -111,7 +112,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 
 ---
 
-## macOS Yamabiko
+## macOS TsuBasa
 
 源码：[`macos/`](macos/)；完整说明、构建、许可与补丁清单：[`macos/README.md`](macos/README.md)。
 
@@ -125,6 +126,8 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 节点探测（`/nodes`）：`faketcp-auto + look=quic` 走 UDP 探测，全部节点可显示延迟与有效性
 - 多路径卡片：显示真实被选为承载的 `selected` 路径，流量占比按 selected 路径归一化
 - 面板字段模型保留 `names.at-once` 与 `route.default-lane`
+- 面板/窗口/菜单统一显示 **TsuBasa**，面板侧边栏使用土拨鼠应用图标 logo；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
+- 面板保留 313.90 新字段 `renew-flows`（同会话续流）与 `route.default-lane`；sni 下拉默认「自动」
 - 非官方 DMG 文件名含 `unofficial-changed-core`；应用与 DMG 内含上游 `LICENSE` / `NOTICE`
 
 ### 注意
@@ -190,8 +193,8 @@ tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser
 
 | 设备 | 隧道地址 |
 | --- | --- |
-| macOS Yamabiko | `10.9.0.2/24,fd09::2/64`（主配置 `tun-addr`） |
-| iOS TsuXray build77+ | 自动 `10.9.0.64-250/24` + `fd09::<末段十六进制>/64`，按设备持久化 |
+| macOS TsuBasa | `10.9.0.2/24,fd09::2/64`（主配置 `tun-addr`） |
+| iOS TsuBasa build77+ | 自动 `10.9.0.64-250/24` + `fd09::<末段十六进制>/64`，按设备持久化 |
 | 手工指定 | 节点链接加 `ip=10.9.0.x/24`（每台唯一；显式 `ip=` 优先） |
 
 > 两端共用 `10.9.0.2` 时服务端会警告 `two sessions have the address 10.9.0.2 in the tunnel ... no answers to DNS or any other UDP`：回包错发、断流、高丢包、多路径只剩一条。遇到时：重启各 VPS 服务清掉旧会话，并让每台设备使用不同地址。
@@ -273,9 +276,9 @@ bash install.sh mesh off
 ### iOS
 
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
-- 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`、`HevSocks5Tunnel`、Xray `geoip.dat`/`geosite.dat`
+- 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包 `Payload/TsuXray.app` 为 `.ipa`
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.6-build87.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -310,7 +313,8 @@ bash -n server/install.sh
 | 版本 | 主要内容 |
 | --- | --- |
 | **0.4.6 / build 87** | sni 下拉默认项文案简化为「自动」（去掉括号说明）；macOS 面板同步 |
-| **0.4.6 / build 87** | 节点编辑页精简：删除 Copa CC、hop、max-rate、via 输入项；不再写 `[cc]`（核心默认关），只保留密码/FEC/Streams/传输/look/sni 下拉 |
+| **0.4.6 / build 86** | IPA 移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，仅保留 tsubasa 隧道；应用显示名改 TsuBasa，新图标 |
+| **0.4.6 / build 85** | 节点编辑页精简：删除 Copa CC、hop、max-rate、via 输入项；不再写 `[cc]`（核心默认关），只保留密码/FEC/Streams/传输/look/sni 下拉 |
 | **0.4.6 / build 83** | 伪装域名 sni 改为可选下拉：默认「自动（29 个 Akamai 站点）」，内置 29 个 Akamai HTTP/3 站点，保留「自定义…」输入；链接仍只在非自动时带 `sni=` |
 | **0.4.6 / build 82** | 313.90 专用清理：分享/导入链接只保留 313.90 核心字段（`transport/look/sni/hello/via/ip/also`），移除 `x-transport`、`tcp/auto` 传输别名、`fec/cc/streams/hop/max-rate/obfs` 链接参数、google/youtube/facebook SNI 旧映射、混淆开关、每节点 `paths` 旧字段；固定 `hello=browser`；服务端脚本同步清理 |
 | **0.4.6 / build 81** | 核心同步 tsubasa / yamabiko **313.90**（安全修复、iPhone 内存优化、新规则引擎/多出口 lane 适配）；接入 `PacketFlow.MemoryLeft`（`os_proc_available_memory`）；修复锁屏唤醒>30s 无条件重启核心导致每次亮屏重握手/断流 |
@@ -325,16 +329,16 @@ bash -n server/install.sh
 | 0.4.3 / build 71、70 | 规则 v12 王者荣耀国际服；核心 313.05；本地补丁回放 |
 | 更早版本 | 见下方「早期版本详情」与 [`docs/ios.md`](docs/ios.md) |
 
-### macOS Yamabiko
+### macOS TsuBasa
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **313.90-split4 / build 31** | 面板 sni 下拉默认项文案简化为「自动」（设置页与节点编辑弹窗同步） |
-| **313.90-split5 / build 30** | 面板节点卡片新增「编辑」：可改节点名/服务器/端口/密码/传输/伪装 look/sni 下拉（自动、29 个 Akamai 站点、自定义），保存写回干净 313.90 链接，自动同步 active 与策略组引用 |
-| **313.90-split4 / build 29** | 面板设置同步精简：删除 Copa CC 控件，不再读写 `[cc]`（核心默认关）；保留伪装 look / sni 下拉与 FEC/Streams/传输等核心参数 |
-| **313.90-split4 / build 28** | 面板设置新增「伪装 look（look）」与「伪装域名（look-name / sni）」下拉：默认自动（29 个 Akamai 站点），内置 29 个 Akamai HTTP/3 站点，保留当前自定义值；iOS 同步内置 sni 下拉 |
-| **313.90-split4 / build 27** | 313.90 专用清理：严格只接受 canonical 链接字段，移除 `x-transport`/`tcp`/`auto`/`look=tls(udp)` 别名与 `obfs` 面板项/`obfs_prefix`；删除旧 `macfix`（313.90 已原生支持 macOS `cidr` 规则，不再删除地址规则或改写 `apps.enabled`）；移除状态旧扁平字段回退；示例配置/安装说明同步清理 |
-| **313.90-split4 / build 26** | 核心同步 yamabiko **313.90**；`core.patch` 基于 313.90 重做（socks 分流/多节点 lanes/TUN 策略组 direct/block/proxy/DNS 刷新）；面板适配新字段模型（移除旧 `[apps]` 字段写入、保留 `apps.smart-dns`、支持 313.90 规则）；内嵌规则 v13 |
+| **313.90-split5 / build 36** | 文档全面更新：README / iOS / macOS 说明 / 安装说明统一 TsuBasa 命名，补充 313.90、移除 Xray、新图标、面板更新说明 |
+| **313.90-split4 / build 35** | 面板侧边栏改用土拨鼠应用图标 logo（128×128 内嵌，离线可用） |
+| **313.90-split5 / build 34** | 面板/窗口/菜单/提示统一改名 TsuBasa；「代理」页不再显示延迟（顶栏 RTT 仅首页显示，首页保留延迟统计与节点延迟）；安装说明同步 |
+| **313.90-split3 / build 33** | 图标改为原图中心裁切铺满 1024×1024（去除深蓝补边） |
+| **313.90-split2 / build 32** | 核心同步 313.90；IPA 移除 Xray/HevSocks5Tunnel；IPA/DMG 应用统一显示名 TsuBasa，新图标，非官方 DMG 名含 `unofficial-changed-core` |
+| **313.90-split1 / build 31** | sni 下拉默认项文案简化为「自动」（设置页与节点编辑弹窗同步）；节点卡片编辑/设置精简/伪装 look+sni 下拉/313.90 字段与补丁适配 |
 | **313.43-split5 / build 25** | 面板内嵌规则升级 v13 去重（631→479 条）；「更新远程规则」/ 默认规则写入按同类型同值首条优先，旧配置过期重复项不再覆盖现行规则 |
 | **313.43-split4 / build 24** | 非官方 DMG 改名 `...-unofficial-changed-core.dmg`；源码/安装包补齐 `LICENSE`/`NOTICE`；TUN 启动刷新 DNS 缓存（修复 TUN 域名规则失效） |
 | 313.43-split2 / build 22 | TUN 策略组 `direct`/`block`/`reject`/`proxy` 正确生效（修复 TUN 分流无效）；本地代理/多路径显示 |
@@ -386,6 +390,6 @@ bash -n server/install.sh
 - 上游 yamabiko / tsubasa 代码采用 **PolyForm Noncommercial License 1.0.0**：
   - `LICENSE`：`ios/core/tsubasa/LICENSE`、`ios/core/yamabiko/LICENSE`、`ios/App/LICENSE`、`macos/LICENSE`
   - `NOTICE`：`ios/core/tsubasa/NOTICE`、`ios/core/yamabiko/NOTICE`、`ios/App/NOTICE`、`macos/NOTICE`
-  - 安装包内：DMG 根目录与 `TsuBasa.app/Contents/Resources/`；IPA 内 `TsuXray.app/`
-- **非官方构建声明**：本仓库不是 AFK-in-RL 官方仓库；TsuBasa macOS 与 TsuXray iOS 安装包中的核心经过本地修改，仓库内的 `core-patch/`、`ios/core/` 保留完整补丁与改动说明。商业使用/再分发请遵守 PolyForm Noncommercial 1.0.0 与上游 `NOTICE`。
+  - 安装包内：DMG 根目录与 `TsuBasa.app/Contents/Resources/`；IPA 内应用包（显示名 TsuBasa）
+- **非官方构建声明**：本仓库不是 AFK-in-RL 官方仓库；TsuBasa macOS 与 TsuBasa iOS 安装包中的核心经过本地修改，仓库内的 `core-patch/`、`ios/core/` 保留完整补丁与改动说明。商业使用/再分发请遵守 PolyForm Noncommercial 1.0.0 与上游 `NOTICE`。
 - 相关文档：[`docs/ios.md`](docs/ios.md) · [`macos/README.md`](macos/README.md) · [`server/README.md`](server/README.md) · [`rules/README.md`](rules/README.md)
