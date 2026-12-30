@@ -64,8 +64,7 @@ enum ConfigBuilder {
     static func yamabikoConfig(node: Node, nodes: [Node], groups: [NodeGroup],
                                settings: Settings, rules: [ManualRule]) -> String {
         let plan = resolveGroups(rules: rules, groups: groups, nodes: nodes)
-        // 始终走 nodes 写法：老的 exits 写法表达不了 look / via，rc.3 / 300.04 的节点
-        // 走它会连不上（没有 look，服务端不认）。只有当前节点、没分组时 nodes 里就它一个。
+        // 始终走 nodes 写法（313.71 只使用 nodes/lanes 配置）。
         return yamabikoNodesConfig(node: node, nodes: nodes, settings: settings,
                                    rules: rules, plan: plan.resolved)
     }
@@ -286,10 +285,6 @@ enum ConfigBuilder {
         // 不然一串乱码写进配置，核心整份拒收、隧道起不来。
         let fecTarget = Double(settings.fecTarget).flatMap { (0..<1).contains($0) ? $0 : nil } ?? 0.0005
         out += "\nreorder-depth = 64\nconn-window = \"\(connWindow)\"\n[fec]\nenabled = \(activeNode.fec)\ngen = 8\nharq = true\ntarget = \(fecTarget)\n"
-        // 313: 不再写 obfs prefix="tls"——UDP 数据报以 TLS 记录头(17 03 03)开头
-        // 是可被一条规则识别的指纹；不写 prefix 时核心按线路选（UDP 无前缀、
-        // faketcp 下才是 TLS 头）。旧链接 obfs=tls 只表示混淆开，无需改。
-        out += "\n[obfs]\nenabled = \(activeNode.obfs)\n"
         // [cc] 只写 enabled：compete 是旧速率控制的键，310.29 起核心只读不用，不再写。
         // cc=auto（params ccMode=auto）：按上次实测丢包决定——TunnelManager 把
         // /status 的 loss_pct（百分数值）存进 UserDefaults lastLossPct，

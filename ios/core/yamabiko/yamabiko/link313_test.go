@@ -11,16 +11,13 @@ import (
 	"github.com/AFK-in-RL/tsubasa/subscribe"
 )
 
-// TsuXray local patch (build68 / core 313.05, kept through 313.33): the IPA share link carries
-// x-transport/look/sni/fec/cc/streams/hop (+hello since 313). The core's own
-// link parser knows only transport/obfs/sni/look/hello/via/ip/also; the rest
-// is translated by the app (Models.tsubasaCoreURI + ConfigBuilder sections).
-// These tests pin both halves with dummy credentials so a core bump that
-// starts rejecting or silently dropping a field is caught here, not on device.
+// TsuXray 313.71 share links carry only the fields the core parses:
+// transport/look/sni/hello/via/ip/also + #name. Old x-transport/fec/cc/
+// streams/hop/max-rate/obfs extras are no longer emitted or imported.
+// These tests pin the clean format with dummy credentials.
 
 func TestIPA313CoreURIsParse(t *testing.T) {
-	// What Models.tsubasaCoreURI emits for each x-transport value in a share
-	// link (auto -> faketcp-auto, tcp -> faketcp, udp omitted).
+	// What Models.tsubasaCoreURI emits for canonical 313.71 transport values.
 	cases := []struct {
 		uri       string
 		transport string
@@ -30,15 +27,11 @@ func TestIPA313CoreURIsParse(t *testing.T) {
 		obfs      bool
 	}{
 		{"tsubasa://dummy@203.0.113.10:443?transport=faketcp-auto&look=quic&sni=www.fastly.com&hello=browser#dummy", "faketcp-auto", "quic", "www.fastly.com", "browser", false},
-		// 313.33 server -link with no look-name: quic look picks among the sites itself.
+		// 313.71 server -link with no look-name: quic look picks among the sites itself.
 		{"tsubasa://dummy@203.0.113.10:443?transport=faketcp-auto&look=quic&hello=browser#dummy", "faketcp-auto", "quic", "", "browser", false},
 		{"tsubasa://dummy@203.0.113.10:443?look=quic&sni=www.fastly.com&hello=browser#dummy", "udp", "quic", "www.fastly.com", "browser", false},
 		{"tsubasa://dummy@203.0.113.10:443?transport=faketcp&look=tls&sni=www.fastly.com&hello=browser#dummy", "faketcp", "tls", "www.fastly.com", "browser", false},
-		{"tsubasa://dummy@203.0.113.10:443?transport=faketcp&obfs=tls#dummy", "faketcp", "", "", "", true},
-		{"tsubasa://dummy@203.0.113.10:443?obfs=tls#dummy", "udp", "", "", "", true},
-		// Legacy pre-312 link fed straight to the core: tcp maps to udp and a
-		// tls look becomes quic (subscribe.ParseURI), it does not reject.
-		{"tsubasa://dummy@203.0.113.10:443?transport=tcp&look=tls&sni=www.fastly.com#dummy", "udp", "quic", "www.fastly.com", "", false},
+		{"tsubasa://dummy@203.0.113.10:443?transport=udp&hello=browser#dummy", "udp", "", "", "browser", false},
 	}
 	for _, c := range cases {
 		n, err := subscribe.ParseURI(c.uri)
@@ -57,20 +50,23 @@ func TestIPA313CoreURIsParse(t *testing.T) {
 	}
 }
 
-func TestIPA313ShareLinkFedDirectlyDropsAppFields(t *testing.T) {
-	// The IPA share-link format itself, fed to the core parser unchanged:
-	// x-transport/fec/cc/streams/hop are unknown keys and are silently
-	// dropped (transport falls back to udp). This is why the app must
-	// translate; it is not a rejection, so nothing warns the user.
-	n, err := subscribe.ParseURI("tsubasa://dummy@203.0.113.10:443?x-transport=faketcp-auto&look=quic&sni=www.google.com&fec=1&cc=auto&streams=1&hop=10m&hello=browser#dummy")
+func TestIPA313CleanShareLinkParses(t *testing.T) {
+	// The 313.71 server/app share link: only core fields, no app extras.
+	n, err := subscribe.ParseURI("tsubasa://dummy@203.0.113.10:15300?transport=faketcp-auto&look=quic&hello=browser#vps1")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n.Transport != "udp" {
-		t.Errorf("x-transport honoured by core parser: transport=%q (update the app translation notes)", n.Transport)
+	if n.Transport != "faketcp-auto" || n.Look != "quic" || n.SNI != "" || n.Hello != "browser" || n.Name != "vps1" {
+		t.Errorf("clean link parsed wrong: %+v", n)
 	}
-	if n.Look != "quic" || n.SNI != "www.google.com" || n.Hello != "browser" {
-		t.Errorf("look/sni/hello not kept: %+v", n)
+	// Old app-only extras are unknown keys to the core parser (silently ignored);
+	// the app no longer emits or imports them.
+	old, err := subscribe.ParseURI("tsubasa://dummy@203.0.113.10:443?x-transport=faketcp-auto&look=quic&fec=1&cc=auto&streams=1&hop=10m&hello=browser#dummy")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if old.Transport != "udp" || old.Look != "quic" {
+		t.Errorf("old extras unexpectedly honoured: %+v", old)
 	}
 }
 

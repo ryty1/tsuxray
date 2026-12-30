@@ -1099,11 +1099,10 @@ final class TunnelManager: ObservableObject {
                 "name": node.id.uuidString,
                 "server": node.endpoint,
                 "password": node.password,
-                "transport": node.transport == "tcp" ? "tcp" : "udp",
-                "obfs": node.obfs,
+                "transport": node.transport,
                 "sni": node.effectiveSNI,
                 "look": node.look,
-                "hello": node.params["hello"] ?? "",
+                "hello": "browser",
                 "via": node.via,
             ])
         }

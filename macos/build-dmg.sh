@@ -13,8 +13,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="Yamabiko"
 CORE_VERSION="313.71"
-APP_VERSION="313.71-split1"
-BUILD_NUMBER="26"
+APP_VERSION="313.71-split2"
+BUILD_NUMBER="27"
 OUT="${1:-$HOME/Desktop/Yamabiko-${CORE_VERSION}-macOS-arm64-unofficial-changed-core.dmg}"
 BACKUP_DIR="$ROOT/backup"
 
@@ -35,7 +35,7 @@ for f in LICENSE NOTICE; do
 done
 
 # Build yamabiko-panel from panel/ (embeds panel/index.html and the v13
-# rules/groups fallback; talks to yamabiko 313.33's unix control socket).
+# rules/groups fallback; talks to yamabiko 313.71's unix control socket).
 if [ -f "$ROOT/panel/main.go" ]; then
   GO_BIN="${GO_BIN:-/Users/serok/Desktop/tsubasa/tsuxray-src/tsuxray/go/bin/go}"
   if [ ! -x "$GO_BIN" ]; then GO_BIN="$(command -v go || true)"; fi

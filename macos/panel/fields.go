@@ -18,7 +18,6 @@ type nodeSpec struct {
 	Name      string `json:"name"`
 	Server    string `json:"server"`
 	Transport string `json:"transport"`
-	Obfs      bool   `json:"obfs"`
 	SNI       string `json:"sni"`
 	Look      string `json:"look"`
 	Hello     string `json:"hello,omitempty"`
@@ -62,8 +61,6 @@ type rawFields struct {
 	FECTarget        float64     `json:"fec_target"`
 	FECHARQ          bool        `json:"fec_harq"`
 	CCEnabled        bool        `json:"cc_enabled"`
-	ObfsEnabled      bool        `json:"obfs_enabled"`
-	ObfsPrefix       string      `json:"obfs_prefix"`
 	Look             string      `json:"look"`
 	LookName         string      `json:"look_name"`
 	LookCut          []string    `json:"look_cut,omitempty"`
@@ -138,29 +135,35 @@ func parseTsubasaLink(raw string) (nodeSpec, bool) {
 	if name == "" {
 		name = u.Host
 	}
+	// 313.71 链接只接受 canonical 字段；旧 x-transport/tcp/auto/obfs 别名直接拒绝。
 	tr := strings.ToLower(q.Get("transport"))
 	if tr == "" {
-		// 旧版导出/安卓版用 x-transport=auto；313 官方只认 transport。
-		tr = strings.ToLower(q.Get("x-transport"))
-	}
-	if tr == "" || tr == "tcp" {
 		tr = "udp"
 	}
-	if tr == "auto" {
-		tr = "faketcp-auto"
+	if tr != "udp" && tr != "faketcp" && tr != "faketcp-auto" {
+		return nodeSpec{}, false
 	}
 	look := strings.ToLower(q.Get("look"))
-	if tr == "udp" && look == "tls" {
-		look = "quic"
+	if look != "" && look != "quic" && look != "tls" {
+		return nodeSpec{}, false
+	}
+	if look == "quic" && tr != "udp" && tr != "faketcp-auto" {
+		return nodeSpec{}, false
+	}
+	if look == "tls" && tr != "faketcp" {
+		return nodeSpec{}, false
+	}
+	hello := strings.ToLower(q.Get("hello"))
+	if hello != "" && hello != "browser" {
+		return nodeSpec{}, false
 	}
 	return nodeSpec{
 		Name:      name,
 		Server:    u.Host,
 		Transport: tr,
-		Obfs:      q.Get("obfs") != "" && strings.ToLower(q.Get("obfs")) != "none",
 		SNI:       q.Get("sni"),
 		Look:      look,
-		Hello:     strings.ToLower(q.Get("hello")),
+		Hello:     hello,
 		Also:      q.Get("also"),
 		Via:       q.Get("via"),
 		// 默认隧道网段固定 10.9.0.0/24（客户端默认 tun-addr 10.9.0.2/24），
@@ -329,13 +332,7 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	f.MaxRate = strAt(m, "max-rate")
 	f.ConnWindow = strAt(m, "conn-window")
 	f.Transport = strings.ToLower(strings.TrimSpace(strAt(m, "transport")))
-	if f.Transport == "" {
-		f.Transport = "udp"
-	}
-	if f.Transport == "auto" {
-		f.Transport = "faketcp-auto"
-	}
-	if f.Transport == "tcp" {
+	if f.Transport != "faketcp" && f.Transport != "faketcp-auto" {
 		f.Transport = "udp"
 	}
 	f.Mode = strAt(m, "mode")
@@ -387,11 +384,8 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 
 	// look
 	look := strings.ToLower(strings.TrimSpace(strAt(m, "look")))
-	if look == "none" {
+	if look != "quic" && look != "tls" {
 		look = ""
-	}
-	if look == "tls" && f.Transport == "udp" {
-		look = "quic"
 	}
 	f.Look = look
 	if look != "" {
@@ -418,9 +412,6 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	}
 	cc := mapOf(m, "cc")
 	f.CCEnabled, _ = boolAt(cc, "enabled")
-	obfs := mapOf(m, "obfs")
-	f.ObfsEnabled, _ = boolAt(obfs, "enabled")
-	f.ObfsPrefix = strAt(obfs, "prefix")
 
 	route := mapOf(m, "route")
 	dom := strings.ToLower(strings.TrimSpace(strAt(route, "domestic")))
@@ -540,7 +531,7 @@ func composeTOML(f rawFields, password string) string {
 		fmt.Fprintf(&b, "conn-window = %s\n", q(w))
 	}
 	tp := strings.TrimSpace(f.Transport)
-	if tp == "" {
+	if tp != "faketcp" && tp != "faketcp-auto" {
 		tp = "udp"
 	}
 	fmt.Fprintf(&b, "transport = %s\n", q(tp))
@@ -600,10 +591,6 @@ func composeTOML(f rawFields, password string) string {
 	}
 	fmt.Fprintf(&b, "harq = %v\n", f.FECHARQ)
 	fmt.Fprintf(&b, "\n[cc]\nenabled = %v\n", f.CCEnabled)
-	fmt.Fprintf(&b, "\n[obfs]\nenabled = %v\n", f.ObfsEnabled)
-	if f.ObfsPrefix != "" {
-		fmt.Fprintf(&b, "prefix = %s\n", q(f.ObfsPrefix))
-	}
 	fmt.Fprintf(&b, "\n[route]\n")
 	if home := strings.ToLower(strings.TrimSpace(f.Domestic)); home != "" {
 		fmt.Fprintf(&b, "domestic = %s\n", q(home))
@@ -769,7 +756,7 @@ func fieldsForUI(raw rawFields, st panelState) map[string]any {
 		for _, n := range *raw.NodeSpecs {
 			specs = append(specs, nodeSpec{
 				Name: n.Name, Server: n.Server, Transport: n.Transport,
-				Obfs: n.Obfs, SNI: n.SNI, Look: n.Look, Hello: n.Hello,
+				SNI: n.SNI, Look: n.Look, Hello: n.Hello,
 				Also: n.Also, Via: n.Via, IP: n.IP,
 			})
 		}

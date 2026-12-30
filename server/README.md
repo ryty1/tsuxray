@@ -1,6 +1,7 @@
 # tsubasa-onekey
 
-tsubasa 313.71 服务端（`tsubasa-tun -mode server`）一键安装/管理脚本（含多 VPS Mesh 组网）。
+tsubasa **313.71 专用**服务端（`tsubasa-tun -mode server`）一键安装/管理脚本（含多 VPS Mesh 组网）。
+只适配 313.71，不兼容旧核心、旧链接字段和旧配置兼容项。
 菜单形式参考 [bigcow666/tsuxray](https://github.com/bigcow666/tsuxray) 的服务端一键脚本（s.sh）；
 核心二进制下载官方 [AFK-in-RL/tsubasa](https://github.com/AFK-in-RL/tsubasa) release 并做 sha256 校验。
 
@@ -19,32 +20,30 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 更新（菜单 2 / `update`）：先判断是否已安装；未安装转安装流程且只下载一次；
   已安装则保留全部配置、备份旧二进制（`tsubasa-tun.bak.<时间>`）、校验后替换、
   重启并验证 `is-active` + 端口监听，失败自动回滚旧版并以非零状态退出，成功后显示节点链接
-- 服务端参数：`-gateway -fec -streams -multi -transport auto`（伪装形态由客户端决定，
-  服务端自动识别，不再传 `-obfs`/`-look`，更不传 313 已删的 `-obfs-prefix tls`；
-  旧链接里的 `obfs=tls` 无需改）。其中 `streams` 流模式默认开启，保存在
+- 服务端参数：`-mode server -listen <端口段> -tun-addr 10.9.0.1/24,fd09::1/64
+  -gateway -fec [-streams] -multi -transport auto`；伪装形态由客户端决定，服务端自动识别，
+  不传 `-obfs`/`-look`/`-obfs-prefix`。`streams` 流模式默认开启，保存在
   `/etc/tsubasa-onekey/config.env` 的 `STREAMS=1`，可在菜单 9 修改配置里设为 `1开/0关`，
-  菜单 3/9 会显示 `streams=开/关`；关闭后启动参数不带 `-streams`，节点链接写 `streams=0`，
-  313.71 的首次访问提前建连/流尾速等依赖 streams 的特性会失效
+  菜单 3/9 会显示 `streams=开/关`；关闭后启动参数不带 `-streams`，313.71 的首次访问
+  提前建连/流尾速等依赖 streams 的特性会失效
 - 多端口：监听 `FIRST-LAST` 端口段（最多 64 个，核心原生支持）；`-transport auto`
   要求该端口 TCP 也归本服务独占
-- look quic 伪装可选（**不填 look 则是 obfs=tls 混淆**）。313.33 起 look-name/sni
-  **可留空**：客户端按密码 + 服务器地址从 29 个 Akamai HTTP/3 站点里自动选（每条路径各选一个），
-  无需在服务端固定域名；脚本新装默认留空、链接不写 `sni=`。菜单 9 修改配置时已有 sni 回车保留原值，
-  输入 `-`（或 `none`/`auto`）可清除为自动选站。也可填自定义 HTTP/3 域名，
-  但不要用 `www.google.com` / `www.youtube.com` / `www.facebook.com`（部分网络会拦；
-  旧配置命中黑名单会在更新/保存时自动迁移为留空/自动选站）
-- 节点链接字段与 313.71 官方 `tsubasa-tun -link` 一致：
-  `transport=faketcp-auto`（UDP 优先/faketcp 回退）+ `look=quic`（+ 可选 `sni`；或 `obfs=tls`）
-  + `fec/cc/streams/hop` + `hello=browser`（表示服务端为 313 新版）；
-  `paths` 由客户端全局设置控制，不进链接、脚本不再提问。
-  隧道网段固定默认 `10.9.0.0/24`（客户端默认 `tun-addr 10.9.0.2/24`，与服务端
-  `-tun-addr 10.9.0.1/24` 对应），不再在每个节点链接里写 `ip=`；只有自定义网段时才需手动加 `ip=`
-- 313.33 QUIC look 自动换站/换端口：域名被网络切断时，客户端 1~3 秒内换到服务器另一个
-  端口 + 另一个站点恢复（不再等约三分钟）。服务端需要 Linux + root/CAP_NET_ADMIN + `nft`
-  且 `-firewall` 开着（脚本沿核心默认开启，会建 `tsubasa_PORT` 表并把本机空闲端口导到服务，
-  在握手应答里把备用端口告诉客户端）；云安全组/运营商侧还需放行这些备用 UDP 端口
-  （只放行单一端口时备用端口会被云侧拦下，只能等约三分钟自动恢复）。关掉 `-firewall`
-  或旧核心没有备用端口
+- 固定使用 `look=quic`（不再提供 obfs=tls 旧模式）。look-name/sni **可留空**：
+  客户端按密码 + 服务器地址从 29 个 Akamai HTTP/3 站点里自动选（每条路径各选一个），
+  无需在服务端固定域名；脚本新装默认留空、链接不写 `sni=`。菜单 9 修改配置时已有 sni
+  回车保留原值，输入 `-` 清除为自动选站；自定义域名必须是合法域名且不能是
+  `www.google.com` / `www.youtube.com` / `www.facebook.com`（直接拒绝并改为自动选站，不做旧配置迁移）
+- 节点链接只输出 313.71 核心实际解析的字段：
+  `tsubasa://密码@IP:端口?transport=faketcp-auto&look=quic[&sni=域名]&hello=browser#节点名`
+  - 不再输出 `fec/cc/streams/hop/max-rate/obfs/ip` 等应用侧或旧版干扰参数
+  - `paths`/`streams`/`fec`/`cc`/`hop` 由客户端配置控制，不进链接
+  - 隧道网段固定默认 `10.9.0.0/24`（服务端 `-tun-addr 10.9.0.1/24`，客户端各自使用唯一地址），
+    链接不写 `ip=`
+- QUIC look 自动换站/换端口：域名被网络切断时，客户端 1~3 秒内换到服务器另一个
+  端口 + 另一个站点恢复。服务端需要 Linux + root/CAP_NET_ADMIN + `nft` 且 `-firewall` 开着
+  （脚本沿核心默认开启，会建 `tsubasa_PORT` 表并把本机空闲端口导到服务，在握手应答里把
+  备用端口告诉客户端）；云安全组/运营商侧还需放行这些备用 UDP 端口（只放行单一端口时
+  备用端口会被云侧拦下，只能等约三分钟自动恢复）
 - **多 VPS Mesh 组网（菜单 11 / `mesh` 子命令）**：默认不启用，按需开启（详见下方 Mesh 章节）。
   启用后服务参数自动带 `-mesh <DIR>`（隐含 `-multi`），可选 `-out NAME` 让本机客户端经其他
   成员出网；首台自动 `-can own,server`（全部能力），保存网络密钥 `tsubasa-owner:...`；
@@ -52,22 +51,19 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - `-update`（核心自更新）脚本不启用（一次性命令），更新走本脚本菜单 2；`-firewall` 脚本不传参，
   沿核心默认（Linux/nftables 自有表防陌生流量、让 gateway UDP 回包穿过宿主防火墙；
   完全不动宿主防火墙可在服务参数里加 `-firewall=false`，但会失去备用端口）
-- 313.71 修复：313.42 在 nftables 主机上 `-gateway` 反复重装 NAT 规则占满 CPU、UDP 偶发无路可走；
-  防火墙清空链后自动恢复规则；`-routes` 下 Linux 客户端本机服务被外网访问的回包修复；
-  313.42 新增首次访问站点提前建连（`-streams`，需两端 313.71+）、流尾速提升、Mesh 刚加入时首个连接偶发被切断修复
-- 313.34 修复（沿用）：恢复自定义路由/直连路由；突发丢包处理 CPU 降低约 17%
+- 313.71 核心能力：安全修复（旧服务端可被单数据报/伪造报告停止）；首次访问站点提前建连
+  （`-streams`）、流尾速提升、iPhone 内存优化、新规则引擎、Mac fake-TCP、Mesh 首个连接修复；
+  nftables `-gateway`、防火墙清空链后自动恢复规则、`-routes` 本机服务回包修复
 - `-client-to-client` 脚本不启用；如手动启用，被别的客户端连入的 yamabiko 需在其配置里加
-  `let-in = true`（313.33 起），且它需有自己的内网地址
-- 313.33 安全修正：`-control 127.0.0.1:PORT` 只剩只读查询（`GET /v1/users|flows`、
-  `POST /v1/reload`），完整控制须用 `-control unix:PATH`（脚本不启用 `-control`）；
-  陌生人内存上限 8 MB、单客户端模式在 TUN 读不到时退出（systemd `Restart=on-failure` /
-  OpenRC `supervise-daemon` 会自动拉起，脚本用 `-multi` 本身也持续运行）
+  `let-in = true`，且它需有自己的内网地址
+- `-control 127.0.0.1:PORT` 只有只读查询（`GET /v1/users|flows`、`POST /v1/reload`），
+  完整控制须用 `-control unix:PATH`（脚本不启用 `-control`）
 - systemd（Debian/Ubuntu/CentOS 等）+ Alpine OpenRC 双支持
 - 配置存 `/etc/tsubasa-onekey/config.env`（600 权限，含密码勿外泄）
 
 ## 多 VPS Mesh 组网（多台 VPS / yamabiko 组成私有网络）
 
-Mesh 是 tsubasa 官方自 313.05 起的私有组网能力：多台 VPS（`tsubasa-tun -mesh DIR`）和
+Mesh 是 tsubasa 313.71 的私有组网能力：多台 VPS（`tsubasa-tun -mesh DIR`）和
 安装了 yamabiko 的电脑/手机可以组成一个没有中心节点的加密网络，彼此用 `机器名.internal`
 访问对方端口/内网/设置，或让某台 VPS 的客户端经另一台 VPS 的线路出网。所有成员用同一套
 一键脚本即可配置，无需手工改服务文件。
@@ -151,9 +147,7 @@ curl --unix-socket "$SOCK" -X POST http://localhost/mesh/leave -d '{}'
 
 - 需 root；云服务器安全组 + 本机防火墙放行所选 UDP/TCP 端口（段）；要用 QUIC look
   换端口容错，还需放行服务端自动挑选的备用 UDP 端口
-- 313 与 310/312 客户端可互通；新特性（hello=browser、QUIC look 自动选站/换端口等）
-  需两端都升 313.71（首次访问提前建连/换端口容错还要求服务端 313.33+ 且防火墙可用；换端口仅 UDP，
-  faketcp/TCP 不支持）；Mesh 自 313.05 起支持，建议所有成员统一 313.71
-- 指定版本：`TSUBASA_VERSION=313.71 sudo -E bash install.sh install`
+- 只支持 313.71 客户端/服务端（hello=browser、QUIC look 自动选站/换端口、Mesh 等均要求 313.71）
+- 脚本固定下载 313.71，不再提供旧版本覆盖开关
 - 未在真机 VPS 实测：首次安装后看 `bash install.sh status` 与 `logs`，
   日志应出现 streams 相关字样（`the exit takes streams` 类），再导入链接测连接

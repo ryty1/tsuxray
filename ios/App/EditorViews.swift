@@ -12,7 +12,7 @@ struct NodeEditorView: View {
     private let types = ["tsubasa", "vless", "vmess", "trojan", "ss", "socks"]
     private let networks = ["tcp", "ws", "grpc", "http"]
     private let securities = ["", "tls", "reality"]
-    private let transports = ["auto", "udp", "faketcp", "faketcp-auto"] // 312 无 tcp 通道，旧 tcp 导入时归一 faketcp
+    private let transports = ["udp", "faketcp", "faketcp-auto"]
 
     init(node: Node) {
         _node = State(initialValue: node)
@@ -43,12 +43,6 @@ struct NodeEditorView: View {
                     Section(header: Text("tsubasa 隧道")) {
                         SecureField("密码", text: $node.password)
                         Toggle("FEC 前向纠错", isOn: $node.fec)
-                        Toggle("混淆 obfs", isOn: $node.obfs)
-                            .disabled(!node.look.isEmpty)
-                        if !node.look.isEmpty {
-                            Text("开着 look 伪装时混淆不生效（两者不共用）")
-                                .font(.caption).foregroundColor(.secondary)
-                        }
                         Toggle("Streams (TCP 绕 FEC)", isOn: $node.streams)
                         Picker("Copa 拥塞控制", selection: Binding(
                             get: { node.ccMode }, set: { node.ccMode = $0 })) {
@@ -67,31 +61,17 @@ struct NodeEditorView: View {
                     Section(
                         header: Text("look 伪装 / 313 服务端"),
                         footer: Text("""
-                        look：QUIC 伪装。开着时混淆不生效（两者不共用），服务端 313.43 一键脚本默认开启。
-                        伪装域名可留空：313.43 客户端按密码+服务器自动从 16 个 HTTP/3 站点选站并在被拦时换站/换端口。
+                        look：QUIC 伪装，313.71 一键脚本固定开启。
+                        伪装域名可留空：313.71 客户端按密码+服务器自动从 29 个 Akamai HTTP/3 站点选站并在被拦时换站/换端口。
                         """)) {
                         Picker("伪装 look", selection: $node.look) {
                             Text("关").tag("")
                             Text("quic (UDP，推荐)").tag("quic")
                             Text("tls (TCP)").tag("tls")
                         }
-                        Toggle("浏览器 hello (hello=browser)", isOn: Binding(
-                            get: { node.helloBrowser }, set: { node.helloBrowser = $0 }))
-                            .disabled(node.look.isEmpty)
-                        if node.look.isEmpty {
-                            Text("hello 只在 look 伪装开着时生效；服务端升到 313 后打开")
-                                .font(.caption).foregroundColor(.secondary)
-                        } else if node.helloBrowser {
-                            Text("连接与节点探测都按浏览器式 hello 握手（服务端需 313）")
-                                .font(.caption).foregroundColor(.secondary)
-                        }
                         TextField("伪装域名 (sni，留空=自动选站)", text: $node.sni)
                             .autocapitalization(.none).disableAutocorrection(true)
                             .disabled(node.look.isEmpty)
-                        if node.look == "quic" && node.effectiveSNI != node.sni {
-                            Text("313.43: google/youtube/facebook 域名易被拦截，连接时改用自动选站（留空）")
-                                .font(.caption).foregroundColor(.secondary)
-                        }
                         TextField("端口跳跃 hop（如 10m，空=关）", text: $node.hop)
                             .autocapitalization(.none).disableAutocorrection(true)
                         TextField("上行限速 max-rate（如 30M，空=不限）", text: $node.maxRate)

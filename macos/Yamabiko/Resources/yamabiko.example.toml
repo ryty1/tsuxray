@@ -1,18 +1,18 @@
-# yamabiko.example.toml — macOS 示例配置（核心 313.71 / 面板 313.71-split1）
+# yamabiko.example.toml — macOS 示例配置（核心 313.71 / 面板 313.71-split2）
 # 首次使用：把 nodes 里的示例链接换成你自己的 tsubasa:// 节点（服务端一键脚本会输出），
 # 保存后启动核心。也可在应用面板「添加节点」里粘贴链接。
 #
 # 313.71 新特性（313.70/313.71）：
-#   • 首次访问站点提前建连（-streams，需两端 313.43+）：names.at-once 默认开启，
-#     客户端先返回代表地址、服务端同时解析并建连，首访站点快约 1 个 RTT；
-#     设为 false 可关闭。
+#   • 首次访问站点提前建连（-streams）：names.at-once 默认开启，客户端先返回代表地址、
+#     服务端同时解析并建连，首访站点快约 1 个 RTT；设为 false 可关闭。
 #   • look-name/sni 可留空：QUIC look 客户端按密码+服务器自动从 29 个 Akamai HTTP/3 站点选站，
-#     域名被切断时自动换站/换端口（需服务端 313.33+、nftables 防火墙及云安全组放行备用 UDP 端口）。
-#   • 控制接口：control 写 TCP 地址时，313.33 会在配置文件旁额外打开 unix socket（完整 API），
+#     域名被切断时自动换站/换端口（需 nftables 防火墙及云安全组放行备用 UDP 端口）。
+#   • 节点链接只使用 313.71 核心字段：transport/look/sni/hello/via/ip/also。
+#   • 控制接口：control 写 TCP 地址时会在配置文件旁额外打开 unix socket（完整 API），
 #     TCP 仅提供只读状态；本地面板自动通过 unix socket 控制核心。
 #   • let-in：允许服务端侧发起的连接进入（默认 false；普通客户端保持 false 即可）。
 
-nodes = ["tsubasa://your-password@main.example:15300?transport=faketcp-auto&look=quic&fec=1&cc=auto&streams=1&hop=10m&hello=browser#main"]
+nodes = ["tsubasa://your-password@main.example:15300?transport=faketcp-auto&look=quic&hello=browser#main"]
 active = "main"
 
 # TUN 模式（需要管理员密码）
@@ -43,9 +43,6 @@ harq = true
 target = 0.0005
 
 [cc]
-enabled = false
-
-[obfs]
 enabled = false
 
 [streams]

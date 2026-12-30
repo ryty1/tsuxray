@@ -13,7 +13,7 @@
       <div class="logo">Y</div>
       <div>
         <div class="brand-name">Yamabiko</div>
-        <div class="brand-ver" id="sideVer">v313.71-split1</div>
+        <div class="brand-ver" id="sideVer">v313.71-split2</div>
       </div>
     </div>
     <nav class="nav" id="nav">
@@ -187,11 +187,9 @@
           <div class="form-grid">
             <div class="field"><label class="fld" for="setTransport">传输协议（transport）</label>
               <select id="setTransport">
-                <option value="udp">udp（默认）</option>
-                <option value="tcp">tcp（TLS 流）</option>
-                <option value="auto">auto</option>
+                <option value="faketcp-auto">faketcp-auto（UDP 优先/faketcp 回退）</option>
+                <option value="udp">udp</option>
                 <option value="faketcp">faketcp</option>
-                <option value="faketcp-auto">faketcp-auto</option>
               </select></div>
             <div class="field"><label class="fld" for="setMtu">接口 MTU（mtu）</label><input id="setMtu" type="number" min="576" max="65535"></div>
             <div class="field"><label class="fld" for="setTunMtu">TUN MTU（tun-mtu）</label><input id="setTunMtu" type="number" min="576" max="65535"></div>
@@ -205,9 +203,8 @@
               <div class="form-grid" style="gap:10px">
                 <div class="switch-row"><div><span>国内地址直连</span><small>route.china-direct</small></div><label class="switch"><input type="checkbox" id="setChinaDirect"><i></i></label></div>
                 <div class="switch-row"><div><span>前进纠错 FEC</span><small>fec.enabled</small></div><label class="switch"><input type="checkbox" id="setFec"><i></i></label></div>
-                <div class="field"><label class="fld" for="setCCMode">Copa 拥塞控制（cc.mode，节点链接 cc= 优先）</label>
+                <div class="field"><label class="fld" for="setCCMode">Copa 拥塞控制（cc.enabled）</label>
                   <select id="setCCMode"><option value="auto">auto（丢包≥10% 自动开）</option><option value="on">on（常开）</option><option value="off">off（关）</option></select></div>
-                <div class="switch-row"><div><span>外层混淆</span><small>obfs.enabled</small></div><label class="switch"><input type="checkbox" id="setObfs"><i></i></label></div>
                 <div class="switch-row"><div><span>乱序重排</span><small>reorder</small></div><label class="switch"><input type="checkbox" id="setReorder"><i></i></label></div>
                 <div class="switch-row"><div><span>TCP 流模式（streams.tcp，关掉走包模式）</span><small>streams.tcp</small></div><label class="switch"><input type="checkbox" id="setStreamsTcp"><i></i></label></div>
                 <div class="switch-row"><div><span>详细日志</span><small>verbose</small></div><label class="switch"><input type="checkbox" id="setVerbose"><i></i></label></div>
@@ -1111,7 +1108,6 @@ function fillSettings(f) {
   $('setChinaDirect').checked = f.domestic ? f.domestic !== 'none' : !!f.china_direct;
   $('setFec').checked = !!f.fec_enabled;
   $('setCCMode').value = ['auto','on','off'].includes(f.cc_mode) ? f.cc_mode : 'auto';
-  $('setObfs').checked = !!f.obfs_enabled;
   $('setReorder').checked = !!f.reorder;
   $('setVerbose').checked = !!f.verbose;
   $('setStreamsTcp').checked = f.streams_tcp !== false;
@@ -1161,7 +1157,6 @@ async function saveSettings() {
     f.domestic = $('setChinaDirect').checked ? 'cn' : 'none'; delete f.china_direct;
     f.fec_enabled = $('setFec').checked;
     f.cc_mode = $('setCCMode').value; f.cc_enabled = f.cc_mode === 'on';
-    f.obfs_enabled = $('setObfs').checked; delete f.obfs_prefix; // 313.33: obfs prefix removed, never send it back
     f.reorder = $('setReorder').checked;
     f.verbose = $('setVerbose').checked;
     f.streams_tcp = $('setStreamsTcp').checked;

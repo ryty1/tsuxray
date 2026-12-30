@@ -1,4 +1,4 @@
-# Yamabiko macOS（313.71-split1 / build 26，非官方构建）
+# Yamabiko macOS（313.71-split2 / build 27，非官方构建）
 
 > **Unofficial build — changed core**：本目录与发布包不是 AFK-in-RL 官方 Yamabiko 构建，核心经过本地修改（`core-patch/`）。
 > 上游 yamabiko 按 PolyForm Noncommercial 1.0.0 许可发布：`LICENSE` 与 `NOTICE` 位于本目录，也会随 DMG 根目录及 `Yamabiko.app/Contents/Resources/` 一并分发。
@@ -19,7 +19,15 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.71 核心（a
 | `LICENSE`、`NOTICE` | 上游 yamabiko 的许可证（PolyForm Noncommercial 1.0.0）与版权声明；同时复制进 app 包和 DMG 根目录 |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
 
-## 313.71 适配（313.71-split1 / build 26）
+## 313.71 专用参数清理（313.71-split2 / build 27）
+
+- 严格只接受 313.71 canonical 链接字段 `transport/look/sni/hello/via/ip/also`；旧 `x-transport`、`transport=tcp/auto`、`look=tls(udp)`、`obfs` 等别名直接拒绝。
+- 面板移除 `obfs` 开关与 `obfs_prefix` 字段；传输选项只保留 `faketcp-auto` / `udp` / `faketcp`；`cc.mode` 标签去掉旧“节点链接 cc= 优先”。
+- 删除旧 `macfix` 预处理：313.71 已原生支持 macOS `route.rules` 的 `cidr` 规则，不再删除地址规则，也不再改写已废弃的 `apps.enabled`；`yamabiko-helper` 不再调用 `fix-macos`。
+- 移除状态接口旧扁平字段回退（只读 `stats`）；示例配置/安装说明链接改为 `?transport=faketcp-auto&look=quic&hello=browser#名字`，去掉 `fec/cc/streams/hop` 与 `[obfs]` 示例。
+- 核心/面板版本 `313.71-split2 / build 27`。
+
+## 313.71 适配（313.71-split2 / build 27）
 
 - 核心同步上游 **yamabiko 313.71**（313.70/313.71）：修复旧服务端/客户端可被伪造报告或单个数据报停止的安全问题；内存占用大幅降低；规则引擎支持 port/tcp/udp/device/country/geosite/lua/ask/tree 与多出口 lane；Mac 原生支持 `transport=faketcp`/`faketcp-auto`（BPF，无需驱动/防火墙规则）；QUIC look 数据报不超过 1250 字节、自动站点改为 29 个 Akamai 站点。
 - `core-patch/core.patch` 基于 v313.71 重做：本地代理 `socks-listen` 模式仍支持 `nodes` + `[lanes]` + `route.rules`/`route.direct`/`route.domestic` 分流与多节点；TUN 策略组 `direct`/`block`/`proxy` 改写为规则生效；启动/退出 TUN 刷新 macOS DNS 缓存；`/nodes` 允许 `faketcp-auto + look=quic` 走 UDP 探测；`paths` 面板显示 `selected` 字段。
@@ -34,7 +42,7 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.71 核心（a
   313.71 `/config/fields` 对齐，写出的 TOML 通过 `yamabiko -check`）。
 - Swift 外壳通过面板 `/api/status` 读取状态（兼容嵌套 `stats` 与 offline），停止核心走面板
   `/api/quit` → unix `/quit`。
-- 节点/链接：隧道网段固定默认 `10.9.0.0/24`（客户端 `tun-addr 10.9.0.2/24`），节点链接不再逐个写 `ip=`（自定义网段才保留）；解析旧链接兼容 `x-transport=auto` 并映射为 `faketcp-auto`；支持 `look=quic` 无 `sni`（自动选站）；面板添加/订阅/切换/规则/模式/默认 v13
+- 节点/链接：隧道网段固定默认 `10.9.0.0/24`（客户端 `tun-addr 10.9.0.2/24`），节点链接不再逐个写 `ip=`（自定义网段才保留）；只接受 313.71 canonical 链接字段（拒绝旧 `x-transport`/`tcp`/`auto` 别名）；支持 `look=quic` 无 `sni`（自动从 29 个 Akamai 站点选站）；面板添加/订阅/切换/规则/模式/默认 v13
   分组恢复（含王者荣耀国际服、苹果服务默认直连、保留现有策略组选择与自定义规则）。
 - 本地代理（SOCKS）模式：Swift 外壳生成的 `yamabiko-socks.toml` 保留主配置的 `nodes` / `active` /
   `[lanes]` / `route.rules`（只去掉 TUN 专用键并强制 `route.ipv6=block`），控制 socket 与主配置共用
@@ -98,6 +106,6 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 版本
 
-- 应用版本：`313.71-split1`，build `26`
+- 应用版本：`313.71-split2`，build `27`
 - 核心：`yamabiko 313.71 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.70/313.71：修复服务端被单数据报/伪造报告停止、内存大幅优化、规则引擎扩展与 macOS fake-TCP 等）
-- 面板：`yamabiko-panel 313.71-split1`
+- 面板：`yamabiko-panel 313.71-split2`

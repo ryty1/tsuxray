@@ -28,7 +28,6 @@ case "$ACTION" in
       echo "helper start $(date) user=$USER_NAME"
       ls -l "$BIN" "$PANEL" "$RUNNER" "$CFG" 2>&1
     } >> "$LOG" 2>&1
-    "$PANEL" -cli fix-macos -- "$CFG" >> "$LOG" 2>&1 || true
     exec /bin/sh "$RUNNER" "$BIN" "$CFG" "$LOG" "$PID"
     ;;
   stop)

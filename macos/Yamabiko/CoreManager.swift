@@ -2,7 +2,7 @@ import Foundation
 import AppKit
 import ServiceManagement
 
-// MARK: - SOCKS-mode config conversion (313.33 has no nodes in socks mode)
+// MARK: - SOCKS-mode config conversion (313.71 local-proxy mode)
 
 private struct SocksNodeInfo {
     var name: String
@@ -11,7 +11,6 @@ private struct SocksNodeInfo {
     var transport: String
     var look: String
     var sni: String
-    var obfs: Bool
 }
 
 private func tomlQuote(_ s: String) -> String {
@@ -92,16 +91,15 @@ private func parseTsubasaNodeLink(_ link: String) -> SocksNodeInfo? {
     }
     let decodedFrag = fragment.removingPercentEncoding ?? fragment
     let name = decodedFrag.isEmpty ? address : decodedFrag
-    let trRaw = (qd["transport"] ?? qd["x-transport"] ?? "udp").lowercased()
-    var transport = trRaw == "auto" ? "faketcp-auto" : (trRaw == "tcp" ? "faketcp" : trRaw)
-    if !["udp", "faketcp", "faketcp-auto"].contains(transport) { transport = "udp" }
-    var look = (qd["look"] ?? "").lowercased()
-    if look == "none" { look = "" }
-    if look == "tls" && transport == "udp" { look = "quic" }
-    let sni = qd["sni"] ?? qd["look-name"] ?? ""
-    let obfsRaw = (qd["obfs"] ?? "").lowercased()
-    let obfs = look.isEmpty && !obfsRaw.isEmpty && !["0", "false", "off", "no", "none"].contains(obfsRaw)
-    return SocksNodeInfo(name: name, address: address, password: password, transport: transport, look: look, sni: sni, obfs: obfs)
+    // 313.71 链接只接受 canonical 字段；旧 x-transport/tcp/auto/obfs 别名直接拒绝。
+    let transport = (qd["transport"] ?? "udp").lowercased()
+    guard ["udp", "faketcp", "faketcp-auto"].contains(transport) else { return nil }
+    let look = (qd["look"] ?? "").lowercased()
+    guard ["", "quic", "tls"].contains(look) else { return nil }
+    if look == "quic" && !["udp", "faketcp-auto"].contains(transport) { return nil }
+    if look == "tls" && transport != "faketcp" { return nil }
+    let sni = qd["sni"] ?? ""
+    return SocksNodeInfo(name: name, address: address, password: password, transport: transport, look: look, sni: sni)
 }
 
 private func topLevelArray(_ lines: [String], key: String) -> [String] {
@@ -201,11 +199,6 @@ struct CoreStatus: Decodable {
     var version: String?
     var offline: Bool?
     var stats: CoreStatusStats?
-    // Legacy flat fields (older cores/panel), kept as fallback.
-    var rtt_ms: Double?
-    var loss_pct: Double?
-    var bytes_up: Int64?
-    var bytes_down: Int64?
 }
 
 private func socksConfigText(_ text: String) -> String {
@@ -213,7 +206,7 @@ private func socksConfigText(_ text: String) -> String {
     let originalControl = topLevelString(lines, key: "control") ?? ""
     let socksControl = originalControl.hasPrefix("unix:") ? originalControl : "unix:yamabiko.sock"
 
-    // 313.43 + TsuXray core patch: keep nodes/active/[lanes] and route rules
+    // 313.71 + TsuXray core patch: keep nodes/active/[lanes] and route rules
     // intact so the local proxy can use every node a policy lane names (and
     // direct/block/proxy lanes), instead of collapsing to one exit.
     var out: [String] = []
@@ -440,7 +433,7 @@ final class CoreManager: ObservableObject {
     }
 
     func refreshStatus() async {
-        // 313.33: ask the panel (which talks to the core's unix control socket)
+        // 313.71: ask the panel (which talks to the core's unix control socket)
         // so status works whether control is TCP+unix or unix only.
         guard let url = URL(string: "http://127.0.0.1:9377/api/status") else { return }
         var req = URLRequest(url: url)
@@ -465,14 +458,13 @@ final class CoreManager: ObservableObject {
             activeNode = status.active ?? ""
             coreVersion = status.version ?? ""
             let st = status.stats
-            let rtt = st?.rtt_ms ?? status.rtt_ms
-            if let rtt = rtt, rtt > 0 {
+            if let rtt = st?.rtt_ms, rtt > 0 {
                 rttText = String(format: "%.0f ms", rtt)
             } else {
                 rttText = "—"
             }
             let now = Date()
-            if let up = st?.bytes_up ?? status.bytes_up, let down = st?.bytes_down ?? status.bytes_down {
+            if let up = st?.bytes_up, let down = st?.bytes_down {
                 if let last = lastBytes {
                     let dt = max(now.timeIntervalSince(last.at), 0.1)
                     let upRate = Double(max(up - last.up, 0)) / dt

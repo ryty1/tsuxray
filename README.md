@@ -13,9 +13,9 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuXray** | 支持 tsubasa 隧道与 Xray 核心（同一 Go 运行时） | `0.4.6 / build 81` | `TsuXray-0.4.6-build81.ipa` |
-| **macOS 客户端 Yamabiko** | SwiftUI 外壳 + yamabiko 313.71 核心（含本地修改）+ 本地 Go 面板 | `313.71-split1 / build 26` | `Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg` |
-| **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh | 核心 `313.71` | [`server/install.sh`](server/install.sh) |
+| **iOS 客户端 TsuXray** | 支持 tsubasa 隧道与 Xray 核心（同一 Go 运行时） | `0.4.6 / build 82` | `TsuXray-0.4.6-build82.ipa` |
+| **macOS 客户端 Yamabiko** | SwiftUI 外壳 + yamabiko 313.71 核心（含本地修改）+ 本地 Go 面板 | `313.71-split2 / build 27` | `Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg` |
+| **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.71 专用） | 核心 `313.71` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
 - 上游项目：[AFK-in-RL/tsubasa](https://github.com/AFK-in-RL/tsubasa) · [AFK-in-RL/yamabiko](https://github.com/AFK-in-RL/yamabiko)
@@ -42,17 +42,17 @@
 
 ### iOS IPA
 
-- 文件：`TsuXray-0.4.6-build81.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.6 / build 81`，核心 `313.71`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`56c72f5d67665f01b0a4b5cb8119c7a7b3e24f59f6f333f48d9da3231032b86e`
+- 文件：`TsuXray-0.4.6-build82.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.6 / build 82`，核心 `313.71`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`3d6636186bca3631d68a4494fa209edee01f569e0064bbe09d23a7b50c6b336e`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
 
 - 文件：`Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`313.71-split1 / build 26`，核心 `yamabiko 313.71`，arm64，面板内嵌 v13 规则
-- SHA-256：`71edb8a68e2e1cf860e7afd52c162b37c08e48a4ed639c2704e9a6b07a98b450`
+- 应用版本：`313.71-split2 / build 27`，核心 `yamabiko 313.71`，arm64，面板内嵌 v13 规则
+- SHA-256：`fa280aa5a450a4c144b598209ca78bb85654da97bdd841334eb07272a42e6cf1`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `Yamabiko.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -66,8 +66,9 @@
 bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/install.sh)
 ```
 
-- 默认核心 `313.71`，下载官方 `tsubasa-313.71-linux-{amd64,arm64}.tar.gz` 并用 `SHA256SUMS-313.71` 校验
+- 固定核心 `313.71`（313.71 专用，不兼容旧核心/旧链接字段），下载官方 `tsubasa-313.71-linux-{amd64,arm64}.tar.gz` 并用 `SHA256SUMS-313.71` 校验
 - **安全更新**：313.44+ 修复 313.43 及更早服务端可被持有密码者/单个数据报/伪造报告停止的问题，旧服务端请尽快升级
+- 节点链接只输出 313.71 核心实际解析的字段：`transport=faketcp-auto&look=quic[&sni=域名]&hello=browser#节点名`；不再输出 `fec/cc/streams/hop/obfs/ip` 等旧版或应用侧干扰参数
 - 详细说明：[`server/README.md`](server/README.md)
 
 > 需要 root；云安全组和本机防火墙需放行所选 UDP/TCP 端口（段），使用 QUIC look 换端口容错时建议放行完整端口段及 nftables 备用端口。
@@ -148,12 +149,12 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 支持子命令：`install | update | status | link | password | port | restart | logs | config | uninstall | mesh`
 
 - 1) 安装/重装　2) 更新核心　3) 状态　4) 节点链接　5) 改密码　6) 改端口　7) 重启　8) 日志　9) 修改配置　10) 卸载　11) Mesh 组网
-- 更新核心保留端口/密码/look/cc/节点名等配置并自动校验、失败回滚
+- 更新核心保留端口/密码/look-name/节点名/streams/Mesh 配置并自动校验、失败回滚；自动把 `config.env` 重写为干净的 313.71 配置
 - 默认服务端参数：
   `-mode server -listen :端口[-端口] -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec -streams -multi -transport auto`
-- `config.env` 中 `STREAMS=1/0` 可开关流模式（默认开）；菜单 9 提示 `streams 流模式 (1开/0关)`；菜单 3 显示 `streams=开/关`；关闭后启动参数不带 `-streams`，节点链接写 `streams=0`
-- `look-name/sni`：默认留空（自动 29 个 Akamai HTTP/3 站点）；菜单 9 已有值回车保留，输入 `-`/`none`/`auto` 清除为自动选站；旧的 `LOOK_NAME='-'` 会在加载时自动归一为空
-  - 网络对自动站点不稳定时建议设固定 `www.fastly.com`（不要用 google/youtube/facebook）
+- `config.env` 中 `STREAMS=1/0` 可开关流模式（默认开）；菜单 9 提示 `streams 流模式 (1开/0关)`；菜单 3 显示 `streams=开/关`；关闭后启动参数不带 `-streams`（`streams` 是服务端参数，不进链接）
+- `look-name/sni`：固定 `look=quic`，sni 默认留空（自动 29 个 Akamai HTTP/3 站点）；菜单 9 已有值回车保留，输入 `-` 清除为自动选站；自定义域名直接校验，google/youtube/facebook 会被拒绝并改为自动选站
+  - 网络对自动站点不稳定时建议设固定 `www.fastly.com`
 - **多 VPS Mesh 组网**：`mesh new/invite/join/show/share/out/at/off/help`，服务端自动加 `-mesh <DIR>`（隐含 `-multi`），首台 `-can own,server` 保存网络密钥，支持 `-out NAME` / `BY>NAME` 出口
 - `-client-to-client` 脚本默认不启用；手动启用时被连入的客户端需配置 `let-in = true`
 
@@ -172,13 +173,15 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 与官方 313.71 `tsubasa-tun -link` 对齐：
 
 ```text
-tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&sni=www.fastly.com&fec=1&cc=auto&streams=1&hop=10m&hello=browser#节点名
+tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser#节点名
 ```
 
-- `look=quic` 时 `sni` 可留空（313.70+ 客户端自动从 29 个 Akamai HTTP/3 站点选站）；建议在自动选站不稳的网络固定 `www.fastly.com`
-- 或者关闭 look 用 `obfs=tls`（不建议旧 google/youtube/facebook 域名）
-- `paths` 是客户端全局设置，**不进节点链接**；服务端链接默认 `fec=1&cc=auto&streams=1&hop=10m&hello=browser`
-- 默认隧道网段固定 `10.9.0.0/24`（服务端 `10.9.0.1/24`，客户端默认 `10.9.0.2/24`），链接不再写默认 `ip=10.9.0.0/24`；只有自定义地址才带 `ip=`
+- **313.71 专用**：链接只包含核心实际解析的字段 `transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#节点名`
+- 不再输出或解析 `fec/cc/streams/hop/max-rate/obfs` 等应用侧旧参数，也不接受 `x-transport`、`transport=tcp/auto`、`look=tls(udp)` 等旧别名
+- `look=quic` 时 `sni` 可留空（客户端自动从 29 个 Akamai HTTP/3 站点选站）；建议在自动选站不稳的网络固定 `www.fastly.com`
+- 需要指定伪装域名时加 `&sni=你的域名`（不要用 google/youtube/facebook）
+- `paths`/`fec`/`cc`/`streams`/`hop` 由客户端配置控制，**不进节点链接**
+- 默认隧道网段固定 `10.9.0.0/24`（服务端 `10.9.0.1/24`，客户端默认 `10.9.0.2/24`），链接不写 `ip=`；只有自定义地址才带 `ip=`
 - `ip=` 也可指定网段（如 `ip=10.9.0.0/24`，客户端取段内 +2）或具体主机地址（如 `ip=10.9.0.3/24`）
 
 ### 多设备地址规则（重要）
@@ -222,7 +225,7 @@ tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&sni=www.fastl
 <details>
 <summary><b>2. TUN 模式下域名分流不生效</b></summary>
 
-- macOS 必须在启动 TUN 时刷新 DNS 缓存（当前 split1 已自动重启 mDNSResponder / mDNSResponderHelper）；仍异常可退出浏览器重开清掉浏览器自身 DNS/连接缓存。
+- macOS 必须在启动 TUN 时刷新 DNS 缓存（当前 split2 已自动重启 mDNSResponder / mDNSResponderHelper）；仍异常可退出浏览器重开清掉浏览器自身 DNS/连接缓存。
 - 不要与其他 TUN/VPN（Loon、Clash、FlowZ 等）同时运行，否则路由和 `198.19.0.0/16` 冲突。
 - 策略组值为 `direct`/`block`/`proxy` 在 TUN 下由 `core-patch` 转为对应规则生效；未知节点名会被关闭并拒绝连接。
 
@@ -241,7 +244,7 @@ tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&sni=www.fastl
 <summary><b>4. 服务端 streams / 首访提前建连</b></summary>
 
 - 服务端 `-streams`（脚本默认带；`config.env` `STREAMS=1`），客户端 `[streams] tcp = true`（默认），客户端日志应出现 `the exit takes streams`。
-- 首访提前建连需两端 313.43+（建议 313.71）且 `names.at-once` 未关闭；默认开启。
+- 首访提前建连需两端 313.71 且 `names.at-once` 未关闭；默认开启。
 
 </details>
 
@@ -292,8 +295,6 @@ bash -n server/install.sh
 ```
 
 - 更新核心通过官方 release tarball + `SHA256SUMS-<VERSION>` 校验，失败自动回滚
-- 指定版本：`TSUBASA_VERSION=313.71 sudo -E bash install.sh install`
-
 ---
 
 ## 版本演进记录
@@ -302,6 +303,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.6 / build 82** | 313.71 专用清理：分享/导入链接只保留 313.71 核心字段（`transport/look/sni/hello/via/ip/also`），移除 `x-transport`、`tcp/auto` 传输别名、`fec/cc/streams/hop/max-rate/obfs` 链接参数、google/youtube/facebook SNI 旧映射、混淆开关、每节点 `paths` 旧字段；固定 `hello=browser`；服务端脚本同步清理 |
 | **0.4.6 / build 81** | 核心同步 tsubasa / yamabiko **313.71**（安全修复、iPhone 内存优化、新规则引擎/多出口 lane 适配）；接入 `PacketFlow.MemoryLeft`（`os_proc_available_memory`）；修复锁屏唤醒>30s 无条件重启核心导致每次亮屏重握手/断流 |
 | **0.4.6 / build 80** | 在线规则 v13 去重（631→479 条）；`RuleParser` / `RuleExpander` 同类型同值只保留第一条，消除旧缓存/旧配置跨组重复导致的 Xray/yamabiko 判定不一致 |
 | **0.4.6 / build 79** | 设置新增「调试 → 详细日志」开关：打开后核心输出 `verbose` 详细日志、日志页多留行数，关闭保持原状；连接中切换自动重连生效 |
@@ -318,6 +320,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **313.71-split2 / build 27** | 313.71 专用清理：严格只接受 canonical 链接字段，移除 `x-transport`/`tcp`/`auto`/`look=tls(udp)` 别名与 `obfs` 面板项/`obfs_prefix`；删除旧 `macfix`（313.71 已原生支持 macOS `cidr` 规则，不再删除地址规则或改写 `apps.enabled`）；移除状态旧扁平字段回退；示例配置/安装说明同步清理 |
 | **313.71-split1 / build 26** | 核心同步 yamabiko **313.71**；`core.patch` 基于 313.71 重做（socks 分流/多节点 lanes/TUN 策略组 direct/block/proxy/DNS 刷新）；面板适配新字段模型（移除旧 `[apps]` 字段写入、保留 `apps.smart-dns`、支持 313.71 规则）；内嵌规则 v13 |
 | **313.43-split5 / build 25** | 面板内嵌规则升级 v13 去重（631→479 条）；「更新远程规则」/ 默认规则写入按同类型同值首条优先，旧配置过期重复项不再覆盖现行规则 |
 | **313.43-split4 / build 24** | 非官方 DMG 改名 `...-unofficial-changed-core.dmg`；源码/安装包补齐 `LICENSE`/`NOTICE`；TUN 启动刷新 DNS 缓存（修复 TUN 域名规则失效） |
@@ -329,7 +332,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **313.71** | 默认核心 313.71（安全修复 313.44+：旧服务端可被单数据报/伪造报告停止；内存优化、新规则引擎、Mac fake-TCP 等）；`STREAMS=1/0` 可调控并显示在状态/链接；`look-name` 支持 `-` 清除与旧值归一；多 VPS Mesh（菜单 11 / `mesh` 子命令） |
+| **313.71（专用）** | 固定核心 313.71（安全修复 313.44+：旧服务端可被单数据报/伪造报告停止；内存优化、新规则引擎、Mac fake-TCP 等）；节点链接只保留 `transport=faketcp-auto&look=quic[&sni=]&hello=browser#名字`，去掉 `fec/cc/streams/hop/obfs` 等旧干扰参数；固定 look=quic；`STREAMS=1/0` 可调；look-name 校验拒绝 google/youtube/facebook；`config.env` 去掉 `LOOK/CC/PATHS` 旧字段；多 VPS Mesh（菜单 11 / `mesh` 子命令） |
 | 313.43 | 默认核心 313.43；nftables `-gateway` 修复、防火墙重载恢复、首访提前建连 |
 | 313.34 | 核心 313.34；恢复路由修复；Mesh 首次加入；默认隧道网段 `10.9.0.0/24`、链接不写默认 `ip=` |
 | 313.33 | `look=quic` 空 sni 自动选站/换端口、`hello=browser`、`look-name` 黑名单迁移 |

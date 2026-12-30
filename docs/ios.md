@@ -3,11 +3,19 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build81.ipa`。
+下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build82.ipa`。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `TsuXray.app/LICENSE`、`NOTICE` 分发。
 
-当前版本 **0.4.6 / build 81**，隧道核心跟上上游 **yamabiko/tsubasa 313.71**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**；在线规则 **v13**（2026-12-29 去重）。
+当前版本 **0.4.6 / build 82**，隧道核心跟上上游 **yamabiko/tsubasa 313.71**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**；在线规则 **v13**（2026-12-29 去重）。
+
+## 0.4.6 / build 82（313.71 专用参数清理，不向下兼容）
+
+- 分享/导入链接只保留 313.71 核心实际解析的字段：`transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#名字`；不再输出或导入 `fec/cc/streams/hop/max-rate/obfs` 等应用侧旧参数。
+- 严格传输/look 校验：只接受 `transport=udp|faketcp|faketcp-auto` 与对应合法 look（`quic` 配 `udp/faketcp-auto`，`tls` 配 `faketcp`）；移除 `x-transport`、`transport=tcp/auto`、`look=tls(udp)` 等旧别名。
+- 固定使用 313.71 `hello=browser`（移除 hello 开关）；移除混淆 `obfs` 开关与 `[obfs]` 配置输出；移除每节点旧 `paths` 字段及其迁移逻辑；移除 google/youtube/facebook SNI 旧映射。
+- 设置页伪装说明更新为 313.71 / 29 个 Akamai HTTP/3 站点；`fec/cc/streams/hop/max-rate` 仍在客户端设置里按 313.71 配置项生效，但不进节点链接。
+- 其余同 build 81（核心 313.71、`PacketFlow.MemoryLeft`、唤醒不再无条件重启核心）。
 
 ## 0.4.6 / build 81（核心 313.71）
 

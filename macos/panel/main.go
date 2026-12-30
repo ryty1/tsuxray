@@ -1,7 +1,7 @@
 // Command yamabiko-panel is the local dashboard for the yamabiko 313.71 core.
 //
 // It serves the single-page UI on 127.0.0.1:9377 and talks to yamabiko over
-// its unix control socket (the full API in 313.33+; the TCP control address is
+// its unix control socket (the full API in 313.71+; the TCP control address is
 // read-only). It also works while the core is stopped, editing the config file
 // directly with the same field model as yamabiko's /config/fields.
 package main
@@ -31,7 +31,7 @@ import (
 //go:embed index.html rules/groups/*.txt
 var assets embed.FS
 
-const panelVersion = "313.71-split1"
+const panelVersion = "313.71-split2"
 
 type ctlResult struct {
 	code int
@@ -54,7 +54,7 @@ type panelState struct {
 }
 
 type panel struct {
-	control   string // TCP fallback, e.g. 127.0.0.1:9301 (read-only in 313.33)
+	control   string // TCP fallback, e.g. 127.0.0.1:9301 (read-only in 313.71)
 	socket    string // unix control socket beside the config
 	cfgPath   string
 	allowTCP  bool
@@ -83,7 +83,7 @@ func normalizeControl(c string) string {
 
 var controlLineRe = regexp.MustCompile(`(?m)^\s*control\s*=\s*"([^"]*)"`)
 
-// socketPath derives the unix control socket the 313.33 core opens beside its
+// socketPath derives the unix control socket the 313.71 core opens beside its
 // config (or names in control = "unix:...").
 func socketPath(cfgPath, controlFlag string) string {
 	dir := filepath.Dir(cfgPath)
@@ -1099,7 +1099,7 @@ func (p *panel) routes() http.Handler {
 		_, _ = w.Write(res.body)
 	}))
 	mux.HandleFunc("/api/nodes", p.guard(func(w http.ResponseWriter, r *http.Request) {
-		// 313.43 + core patch: socks config now carries all nodes, so the core
+		// 313.71 + core patch: socks config now carries all nodes, so the core
 		// probes every node over UDP for both TUN and local-proxy modes.
 		if !p.proxyGET(w, "/nodes", 25*time.Second) {
 			// core down: an empty list keeps the offline UI working
@@ -1539,18 +1539,6 @@ func (p *panel) runCLI(cmd string, args []string) int {
 		}
 		fmt.Print(string(res.body))
 		return 0
-	case "fix-macos":
-		if len(args) == 0 {
-			return fail("缺少配置文件路径")
-		}
-		r, err := fixMacConfig(args[0])
-		if err != nil {
-			return fail("调整配置失败：" + err.Error())
-		}
-		if r.Changed {
-			fmt.Println(r.Message)
-		}
-		return 0
 	default:
 		return fail("未知命令：" + cmd)
 	}
@@ -1565,7 +1553,7 @@ func main() {
 		defCfg = filepath.Join(home, "Library", "Application Support", "Yamabiko", "yamabiko.toml")
 	}
 	cfg := flag.String("config", defCfg, "yamabiko config file")
-	cli := flag.String("cli", "", "run one command and exit: nodes | switch | add-node | subscription | subscription-info | fix-macos")
+	cli := flag.String("cli", "", "run one command and exit: nodes | switch | add-node | subscription | subscription-info")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 
