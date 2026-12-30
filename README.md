@@ -14,7 +14,7 @@
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
 | **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.6 / build 87` | `TsuBasa-0.4.6-build87.ipa` |
-| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 313.90 核心（含本地修改）+ 本地 Go 面板 | `313.90-split5 / build 36` | `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 313.90 核心（含本地修改）+ 本地 Go 面板 | `313.90-split6 / build 37` | `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.90 专用） | 核心 `313.90` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -51,8 +51,8 @@
 
 - 文件：`TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`313.90-split5 / build 36`，核心 `yamabiko 313.90`，arm64，面板内嵌 v13 规则
-- SHA-256：`56a73514a103be4e0cbd69b27ae7d6c1f56cdd9e6102e1c8181aa8161d24c37b`
+- 应用版本：`313.90-split6 / build 37`，核心 `yamabiko 313.90`，arm64，面板内嵌 v13 规则
+- SHA-256：`dc8299d36babb553e4cc96162344210bb31403a6b3c8315c870a33a2d62691b1`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -333,9 +333,10 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **313.90-split6 / build 37** | 稳定性：面板进程异常退出时自动重启；新增 `~/Library/Logs/Yamabiko/app.log` 记录启动/退出/面板事件；菜单栏「停止核心（断开代理）」移至「重启核心」下方并明确文案，减少误触 |
 | **313.90-split5 / build 36** | 文档全面更新：README / iOS / macOS 说明 / 安装说明统一 TsuBasa 命名，补充 313.90、移除 Xray、新图标、面板更新说明 |
 | **313.90-split4 / build 35** | 面板侧边栏改用土拨鼠应用图标 logo（128×128 内嵌，离线可用） |
-| **313.90-split5 / build 34** | 面板/窗口/菜单/提示统一改名 TsuBasa；「代理」页不再显示延迟（顶栏 RTT 仅首页显示，首页保留延迟统计与节点延迟）；安装说明同步 |
+| **313.90-split4 / build 34** | 面板/窗口/菜单/提示统一改名 TsuBasa；「代理」页不再显示延迟（顶栏 RTT 仅首页显示，首页保留延迟统计与节点延迟）；安装说明同步 |
 | **313.90-split3 / build 33** | 图标改为原图中心裁切铺满 1024×1024（去除深蓝补边） |
 | **313.90-split2 / build 32** | 核心同步 313.90；IPA 移除 Xray/HevSocks5Tunnel；IPA/DMG 应用统一显示名 TsuBasa，新图标，非官方 DMG 名含 `unofficial-changed-core` |
 | **313.90-split1 / build 31** | sni 下拉默认项文案简化为「自动」（设置页与节点编辑弹窗同步）；节点卡片编辑/设置精简/伪装 look+sni 下拉/313.90 字段与补丁适配 |

@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Cmd+Q bypasses quitApp(); never leave an orphan panel serving a
         // stale UI to the next launch.
         MainActor.assumeIsolated {
+            CoreManager.shared?.noteTerminate()
             CoreManager.shared?.stopPanel()
         }
     }
@@ -39,9 +40,9 @@ struct MenuContent: View {
         }
         Divider()
         if manager.running {
-            Button("停止 TsuBasa") { manager.stopCore() }
-                .disabled(manager.busy)
             Button("重启核心") { manager.restartCore() }
+                .disabled(manager.busy)
+            Button("停止核心（断开代理）") { manager.stopCore() }
                 .disabled(manager.busy)
         } else {
             Button("启动 TUN 全局模式") {

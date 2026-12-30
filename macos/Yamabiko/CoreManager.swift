@@ -285,6 +285,21 @@ final class CoreManager: ObservableObject {
     let panelURL = URL(string: "http://127.0.0.1:9377/")!
     private var panelProcess: Process?
     private var timer: Timer?
+    private var terminating = false
+    private var restartingPanel = false
+
+    func logApp(_ msg: String) {
+        let fm = FileManager.default
+        let dir = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Yamabiko")
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent("app.log")
+        let line = "[\(ISO8601DateFormatter().string(from: Date()))] \(msg)\n"
+        if let h = try? FileHandle(forWritingTo: url) {
+            h.seekToEndOfFile(); if let d = line.data(using: .utf8) { h.write(d) }; try? h.close()
+        } else {
+            try? line.write(to: url, atomically: true, encoding: .utf8)
+        }
+    }
 
     private var supportDir: URL {
         FileManager.default.homeDirectoryForCurrentUser
@@ -312,6 +327,7 @@ final class CoreManager: ObservableObject {
         CoreManager.shared = self
         applyAppearance()
         prepareFiles()
+        logApp("app launched version=\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?") build=\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?")")
         Task {
             await ensurePanel()
             await refreshStatus()
@@ -398,8 +414,24 @@ final class CoreManager: ObservableObject {
         do {
             try proc.run()
             panelProcess = proc
+            logApp("panel started pid=\(proc.processIdentifier)")
+            proc.terminationHandler = { [weak self, weak proc] p in
+                Task { @MainActor in
+                    guard let self, let proc, self.panelProcess === proc, !self.terminating else { return }
+                    self.panelProcess = nil
+                    self.panelReady = false
+                    self.logApp("panel exited unexpectedly status=\(p.terminationStatus) reason=\(p.terminationReason.rawValue)")
+                    guard !self.restartingPanel else { return }
+                    self.restartingPanel = true
+                    self.message = "本地面板已退出，正在自动重启…"
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    await self.ensurePanel()
+                    self.restartingPanel = false
+                }
+            }
         } catch {
             message = "本地面板启动失败：\(error.localizedDescription)"
+            logApp("panel start failed: \(error.localizedDescription)")
             return
         }
         for _ in 0..<20 {
@@ -422,8 +454,15 @@ final class CoreManager: ObservableObject {
     }
 
     func stopPanel() {
+        panelProcess?.terminationHandler = nil
         panelProcess?.terminate()
         panelProcess = nil
+        panelReady = false
+    }
+
+    func noteTerminate() {
+        terminating = true
+        logApp("app terminating")
     }
 
     // MARK: - Status
@@ -674,6 +713,8 @@ final class CoreManager: ObservableObject {
     }
 
     func quitApp() {
+        terminating = true
+        logApp("quit requested running=\(running)")
         if running {
             stopCore { [weak self] in
                 Task { @MainActor in
