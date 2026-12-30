@@ -3,45 +3,45 @@
 安卓版 TsuXray 的 iOS 重构：同一个客户端软件，两种节点，iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build85.ipa`。
+下载：Releases 里的 `ios-v0.4.6` → `TsuXray-0.4.6-build86.ipa`。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `TsuXray.app/LICENSE`、`NOTICE` 分发。
 
-当前版本 **0.4.6 / build 85**，隧道核心跟上上游 **yamabiko/tsubasa 313.71**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**；在线规则 **v13**（2026-12-29 去重）。
+当前版本 **0.4.6 / build 86**，隧道核心跟上上游 **yamabiko/tsubasa 313.90**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下），Xray 跟到 **26.12.22**；在线规则 **v13**（2026-12-29 去重）。
 
-## 0.4.6 / build 85（sni 默认项文案）
+## 0.4.6 / build 86（sni 默认项文案）
 
 - 伪装域名 sni 下拉的默认选项文案从「自动（默认，29 个 Akamai 站点）」简化为「自动」。
 
-## 0.4.6 / build 84（编辑页精简）
+## 0.4.6 / build 86（编辑页精简）
 
-- 节点编辑页删除 Copa CC、`hop`、`max-rate`、`via` 输入项（这些不是 313.71 连接必需项；`via` 链接仍可导入保留，但不在编辑页显示）。
-- 配置不再写 `[cc]`（313.71 默认关闭 Copa）；保留 `[fec]`、`[streams]`、传输、look 与 sni 下拉。
+- 节点编辑页删除 Copa CC、`hop`、`max-rate`、`via` 输入项（这些不是 313.90 连接必需项；`via` 链接仍可导入保留，但不在编辑页显示）。
+- 配置不再写 `[cc]`（313.90 默认关闭 Copa）；保留 `[fec]`、`[streams]`、传输、look 与 sni 下拉。
 - 编辑页保留：密码、FEC、Streams、传输（udp/faketcp/faketcp-auto）、伪装 look（quic/tls/关）、伪装域名 sni 下拉（自动/29 个 Akamai 站点/自定义）。
 
 ## 0.4.6 / build 83（伪装 sni 可选下拉）
 
 - 节点编辑「伪装域名 (sni)」改为下拉选择：
-  - 默认「自动（默认，29 个 Akamai 站点）」= 不写 `sni=`，由 313.71 客户端按密码+服务器自动选站；
+  - 默认「自动（默认，29 个 Akamai 站点）」= 不写 `sni=`，由 313.90 客户端按密码+服务器自动选站；
   - 内置 29 个 Akamai HTTP/3 站点（与服务端 `relay/sites.go` 同步）；
   - 保留「自定义…」可手填其它 HTTP/3 域名；旧节点已填自定义域名会自动显示为自定义项。
 - 选中具体站点时导出/连接会带 `sni=该域名`；自动时不带 `sni=`。服务端无需设置 sni，会自动跟随客户端请求的域名。
 
-## 0.4.6 / build 82（313.71 专用参数清理，不向下兼容）
+## 0.4.6 / build 82（313.90 专用参数清理，不向下兼容）
 
-- 分享/导入链接只保留 313.71 核心实际解析的字段：`transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#名字`；不再输出或导入 `fec/cc/streams/hop/max-rate/obfs` 等应用侧旧参数。
+- 分享/导入链接只保留 313.90 核心实际解析的字段：`transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#名字`；不再输出或导入 `fec/cc/streams/hop/max-rate/obfs` 等应用侧旧参数。
 - 严格传输/look 校验：只接受 `transport=udp|faketcp|faketcp-auto` 与对应合法 look（`quic` 配 `udp/faketcp-auto`，`tls` 配 `faketcp`）；移除 `x-transport`、`transport=tcp/auto`、`look=tls(udp)` 等旧别名。
-- 固定使用 313.71 `hello=browser`（移除 hello 开关）；移除混淆 `obfs` 开关与 `[obfs]` 配置输出；移除每节点旧 `paths` 字段及其迁移逻辑；移除 google/youtube/facebook SNI 旧映射。
-- 设置页伪装说明更新为 313.71 / 29 个 Akamai HTTP/3 站点；`fec/cc/streams/hop/max-rate` 仍在客户端设置里按 313.71 配置项生效，但不进节点链接。
-- 其余同 build 81（核心 313.71、`PacketFlow.MemoryLeft`、唤醒不再无条件重启核心）。
+- 固定使用 313.90 `hello=browser`（移除 hello 开关）；移除混淆 `obfs` 开关与 `[obfs]` 配置输出；移除每节点旧 `paths` 字段及其迁移逻辑；移除 google/youtube/facebook SNI 旧映射。
+- 设置页伪装说明更新为 313.90 / 29 个 Akamai HTTP/3 站点；`fec/cc/streams/hop/max-rate` 仍在客户端设置里按 313.90 配置项生效，但不进节点链接。
+- 其余同 build 81（核心 313.90、`PacketFlow.MemoryLeft`、唤醒不再无条件重启核心）。
 
-## 0.4.6 / build 81（核心 313.71）
+## 0.4.6 / build 81（核心 313.90）
 
-- 核心 vendored 同步上游 **tsubasa / yamabiko 313.71**（wire protocol 2，与 310/312/313 客户端互通）：
+- 核心 vendored 同步上游 **tsubasa / yamabiko 313.90**（wire protocol 2，与 310/312/313 客户端互通）：
   - 313.44+ 安全修复（旧服务端可被单数据报/伪造报告停止）；iPhone 内存大幅优化（乱序包缓存/队列按块/限额、多下载并发更快、更少被系统 50MB 限制结束）；新规则引擎（port/tcp/udp/device/country/geosite/lua/ask/tree、多出口 lane 等）；QUIC look 1250 字节上限与 29 个 Akamai 自动站点；`via=`/streams 提速、低丢包握手更快、`faketcp-auto` 被限速数秒切换等。
-  - iOS 桥接适配：新增 `PacketFlow.MemoryLeft`（`memory_ios.go` 通过 cgo 调 `os_proc_available_memory()`）；`SetMemoryLimit` 改为 `tsubasa/memory.Keep`；保留全部本地补丁（paths 上限 4、`route.default-lane`、懒加载 lane、wake 统计、`hello=browser` 探测一致、`Tracef` 启动追踪）；规则 v13 去重语义与 313.71 规则引擎兼容。
+  - iOS 桥接适配：新增 `PacketFlow.MemoryLeft`（`memory_ios.go` 通过 cgo 调 `os_proc_available_memory()`）；`SetMemoryLimit` 改为 `tsubasa/memory.Keep`；保留全部本地补丁（paths 上限 4、`route.default-lane`、懒加载 lane、wake 统计、`hello=browser` 探测一致、`Tracef` 启动追踪）；规则 v13 去重语义与 313.90 规则引擎兼容。
   - 修复日志里反复出现 adapter/lane 重建：`wake()` 不再对锁屏 >30s 无条件触发核心重启；醒来只巡检，数据面真的全死才重启核心；网络接口切换仍由 pathMonitor 触发刷新。
-  - 更新依赖：`github.com/AFK-in-RL/tsubasa v1.313.71`、新增 `github.com/yuin/gopher-lua v1.1.2`（规则 Lua 条件）。
+  - 更新依赖：`github.com/AFK-in-RL/tsubasa v1.313.90`、新增 `github.com/yuin/gopher-lua v1.1.2`（规则 Lua 条件）。
 
 ## 0.4.6 / build 80（规则 v13 去重）
 

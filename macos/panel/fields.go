@@ -88,6 +88,7 @@ type rawFields struct {
 	NamesSubnet   string   `json:"names_subnet,omitempty"`
 	NamesStale    string   `json:"names_serve_stale,omitempty"`
 
+	RenewFlows *bool `json:"renew_flows,omitempty"`
 	StreamsTCP *bool `json:"streams_tcp,omitempty"`
 	StreamsUDP *bool `json:"streams_udp,omitempty"`
 	StreamsH3  *bool `json:"streams_http3,omitempty"`
@@ -461,6 +462,7 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	f.NamesSubnet = strAt(names, "subnet")
 	f.NamesStale = strAt(names, "serve-stale")
 
+	f.RenewFlows = boolPtrAt(m, "renew-flows")
 	streams := mapOf(m, "streams")
 	f.StreamsTCP = boolPtrAt(streams, "tcp")
 	f.StreamsUDP = boolPtrAt(streams, "udp")
@@ -569,6 +571,9 @@ func composeTOML(f rawFields, password string) string {
 	}
 	if f.Keepalive != "" {
 		fmt.Fprintf(&b, "keepalive = %s\n", q(f.Keepalive))
+	}
+	if f.RenewFlows != nil {
+		fmt.Fprintf(&b, "renew-flows = %v\n", *f.RenewFlows)
 	}
 	if f.Hop != "" {
 		fmt.Fprintf(&b, "hop       = %s\n", q(f.Hop))

@@ -3,7 +3,6 @@ import Darwin
 import Network
 import NetworkExtension
 import TsuxrayCore
-import HevSocks5Tunnel
 import os
 
 /// 系统的 VPN 服务。适配器归系统所有。
@@ -88,12 +87,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                               completionHandler: @escaping (Error?) -> Void) {
         guard
             let proto = protocolConfiguration as? NETunnelProviderProtocol,
-            let conf = proto.providerConfiguration,
-            let mode = conf[Shared.modeKey] as? String
+            let conf = proto.providerConfiguration
         else {
             completionHandler(problem("VPN 配置里没有核心配置"))
             return
         }
+        let mode = "tsubasa"
         self.mode = mode
         // 进程/实例可能被系统复用，上一会话的状态一律重置；
         // 残留的切换指令清掉，绝不能在新隧道上重放切回旧节点。
@@ -136,21 +135,14 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             self.cancelTunnelWithError(self.problem(text))
         }
         // 一进来就落快照：App 靠它判断扩展有没有被拉起（连不上时最要紧的信息）
-        let configText = (conf[Shared.configKey] as? String) ?? (conf[Shared.xrayKey] as? String) ?? ""
+        let configText = (conf[Shared.configKey] as? String) ?? ""
         MirrorStore.write(Mirror(
             mode: mode, time: Date(), running: false, coreError: "", statusBody: "",
             logs: "扩展已启动 mode=\(mode)，配置 \(configText.count) 字符",
             messages: 0, reads: 0, writes: 0, reply: nil), force: true)
         setPhase("已进扩展")
         startHeartbeat()
-        switch mode {
-        case "tsubasa":
-            startTsubasa(conf, completionHandler)
-        case "xray":
-            startXray(conf, completionHandler)
-        default:
-            completionHandler(problem("未知的核心类型: \(mode)"))
-        }
+        startTsubasa(conf, completionHandler)
     }
 
     override func stopTunnel(with reason: NEProviderStopReason,
@@ -187,12 +179,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             completionHandler()
         }
         DispatchQueue.global(qos: .userInitiated).async {
-            if self.mode == "tsubasa" {
-                TsuxrayStopTsubasa()
-            } else {
-                hev_socks5_tunnel_quit()
-                _ = TsuxrayStopXray()
-            }
+            TsuxrayStopTsubasa()
             finish()
         }
         DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 5) {
@@ -239,16 +226,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         DispatchQueue.global(qos: .userInitiated).async {
             switch request.op {
             case "logs":
-                let body = self.mode == "tsubasa" ? TsuxrayTsubasaLogs() : self.note(nil, read: true)
+                let body = TsuxrayTsubasaLogs()
                 completionHandler?(body.data(using: .utf8))
             case "control":
-                if self.mode == "tsubasa" {
-                    let answer = TsuxrayTsubasaControl(request.method, request.target, request.body)
-                    completionHandler?(answer.data(using: .utf8))
-                } else {
-                    let answer = TunnelAnswer(status: 200, body: self.note(nil, read: true))
-                    completionHandler?(try? JSONEncoder().encode(answer))
-                }
+                let answer = TsuxrayTsubasaControl(request.method, request.target, request.body)
+                completionHandler?(answer.data(using: .utf8))
             default:
                 completionHandler?(nil)
             }
@@ -517,100 +499,6 @@ v6.excludedRoutes = serverRoutesV6(in: config)
         return out
     }
 
-    // MARK: - Xray
-
-    private func startXray(_ conf: [String: Any],
-                           _ completionHandler: @escaping (Error?) -> Void) {
-        guard let xrayJSON = conf[Shared.xrayKey] as? String,
-              let socksPort = conf[Shared.socksPortKey] as? Int, socksPort > 0
-        else {
-            completionHandler(problem("没有 Xray 配置"))
-            return
-        }
-        TsuxraySetMemoryLimit(Shared.memoryLimitMB)
-        // geoip.dat / geosite.dat 在扩展自己的 bundle 里
-        let assets = (conf[Shared.assetsKey] as? String) ?? Bundle.main.bundlePath
-        TsuxraySetAssetDir(assets)
-        DispatchQueue.global(qos: .userInitiated).async {
-            let problem = TsuxrayStartXray(xrayJSON)
-            if !problem.isEmpty {
-                completionHandler(self.problem("Xray 启动失败: \(problem)"))
-                return
-            }
-            self.note("Xray 已启动 (版本 \(TsuxrayXrayVersion()))，SOCKS 入站 127.0.0.1:\(socksPort)")
-            self.applyXray(socksPort: socksPort, completionHandler)
-        }
-    }
-
-    /// 适配器 172.19.0.1/30 与 fd00::2，一切路由进隧道，DNS 1.1.1.1；
-    /// 适配器起来以后把它的 fd 交给 hev-socks5-tunnel 跑起来。
-    private func applyXray(socksPort: Int, _ completionHandler: @escaping (Error?) -> Void) {
-        let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "127.0.0.1")
-        let v4 = NEIPv4Settings(addresses: ["172.19.0.1"], subnetMasks: ["255.255.255.252"])
-        v4.includedRoutes = [NEIPv4Route.default()]
-        settings.ipv4Settings = v4
-        let v6 = NEIPv6Settings(addresses: ["fd00::2"], networkPrefixLengths: [64])
-        v6.includedRoutes = [NEIPv6Route.default()]
-        settings.ipv6Settings = v6
-        let dns = NEDNSSettings(servers: ["1.1.1.1"])
-        dns.matchDomains = [""]
-        settings.dnsSettings = dns
-        settings.mtu = NSNumber(value: 1500)
-
-        setTunnelNetworkSettings(settings) { error in
-            if let error {
-                _ = TsuxrayStopXray()
-                completionHandler(error)
-                return
-            }
-            let fd = tsx_utun_fd()
-            if fd < 0 {
-                _ = TsuxrayStopXray()
-                completionHandler(self.problem("找不到系统的适配器 (utun fd)"))
-                return
-            }
-            self.note("适配器已就绪，utun fd=\(fd)，交给 hev-socks5-tunnel")
-            let hevConfig = """
-            tunnel:
-              mtu: 1500
-              ipv4: 172.19.0.1
-              ipv6: 'fd00::2'
-              icmp: 'reply'
-            socks5:
-              port: \(socksPort)
-              address: 127.0.0.1
-              udp: 'udp'
-            misc:
-              log-level: warn
-              task-stack-size: 24576
-              tcp-buffer-size: 4096
-              max-session-count: 768
-              connect-timeout: 5000
-              read-write-timeout: 60000
-              limit-nofile: 65535
-
-            """
-            self.heartbeat?.cancel()
-            self.heartbeat = nil
-            self.reading = true
-            self.watchCore()
-            DispatchQueue.global(qos: .userInitiated).async {
-                let code = hevConfig.withCString { pointer in
-                    Int32(hev_socks5_tunnel_main_from_str(
-                        UnsafeRawPointer(pointer).assumingMemoryBound(to: UInt8.self),
-                        UInt32(hevConfig.utf8.count), fd))
-                }
-                self.note("hev-socks5-tunnel 退出，返回 \(code)")
-                if !self.stopping {
-                    self.reading = false
-                    self.cancelTunnelWithError(self.problem("tun2socks 退出 (\(code))"))
-                }
-            }
-            self.startSettled = true
-            completionHandler(nil)
-        }
-    }
-
     // MARK: - 适配器
 
     private func escaped(_ text: String) -> String {
@@ -640,20 +528,17 @@ v6.excludedRoutes = serverRoutesV6(in: config)
         countLock.lock()
         let counts = (messageCount, readCount, 0)
         countLock.unlock()
-        let running = mode == "tsubasa" ? TsuxrayTsubasaRunning() : TsuxrayXrayRunning()
+        let running = TsuxrayTsubasaRunning()
         var statusBody = ""
         var coreError = ""
-        if mode == "tsubasa" {
-            let raw = TsuxrayTsubasaControl("GET", "/status", "")
-            if let data = raw.data(using: .utf8),
-               let answer = try? JSONDecoder().decode(TunnelAnswer.self, from: data),
-               answer.status == 200 {
-                statusBody = answer.body
-            }
-            coreError = TsuxrayTsubasaLastError()
+        let raw = TsuxrayTsubasaControl("GET", "/status", "")
+        if let data = raw.data(using: .utf8),
+           let answer = try? JSONDecoder().decode(TunnelAnswer.self, from: data),
+           answer.status == 200 {
+            statusBody = answer.body
         }
-        // tsubasa 的核心日志也要进 mirror：之前这里写死空串，所以 App 里日志永远是空的
-        if mode == "tsubasa", includeLogs {
+        coreError = TsuxrayTsubasaLastError()
+        if includeLogs {
             let fresh = TsuxrayTsubasaLogs()
             if !fresh.isEmpty { _ = note(fresh) }
         }
@@ -693,7 +578,7 @@ v6.excludedRoutes = serverRoutesV6(in: config)
     /// 返回是否真执行了一条新指令（巡检据此把下一次间隔压到 5 秒确认落地）。
     @discardableResult
     private func runCommand() -> Bool {
-        guard mode == "tsubasa", let command = CommandStore.read() else { return false }
+        guard let command = CommandStore.read() else { return false }
         commandLock.lock()
         let isNew = command.id != lastCommandID
         if isNew { lastCommandID = command.id }
@@ -824,29 +709,19 @@ v6.excludedRoutes = serverRoutesV6(in: config)
         // 偏高时每次巡检都 GC 抖动。心跳在启动成功后被 cancel，
         // 它里面的 ReleaseMemory 从来没在运行期执行过——长后台足迹
         // 只涨不还被 jetsam 杀，就是这么来的，这条不能丢。
-        if mode == "tsubasa", now.timeIntervalSince(lastReleaseAt) >= 60 {
+        if now.timeIntervalSince(lastReleaseAt) >= 60 {
             if releaseMemoryIfFootprintHigh() { lastReleaseAt = now }
         }
-        if mode == "tsubasa" {
-            if !TsuxrayTsubasaRunning() {
-                // 核心死了但适配器还在：先在扩展内用原配置+原 fd 重起，
-                // 不用等用户进 App。重起不了/太频繁才 cancel 交给
-                // On-Demand 由系统按流量重新拉起整个扩展。
-                if restartCoreInPlace(why: "核心已停止") { return }
-                let why = TsuxrayTsubasaLastError()
-                reading = false
-                cancelTunnelWithError(problem(why.isEmpty ? "隧道已结束" : why))
-                return
-            }
-        } else if !TsuxrayXrayRunning() {
+        if !TsuxrayTsubasaRunning() {
+            if restartCoreInPlace(why: "核心已停止") { return }
+            let why = TsuxrayTsubasaLastError()
             reading = false
-            hev_socks5_tunnel_quit()
-            cancelTunnelWithError(problem("Xray 核心已结束"))
+            cancelTunnelWithError(problem(why.isEmpty ? "隧道已结束" : why))
             return
         }
         // 路由刷新：长锁屏唤醒/路径变化后不等死判定（旧 path 可能假活），
         // 直接重启核心让 socket 绑新路由；30 秒内只刷一次防路径抖动连环重启。
-        if needsRouteRefresh, mode == "tsubasa" {
+        if needsRouteRefresh {
             needsRouteRefresh = false
             if lastRouteRefreshAt.map({ now.timeIntervalSince($0) >= 30 }) ?? true {
                 lastRouteRefreshAt = now
@@ -854,7 +729,7 @@ v6.excludedRoutes = serverRoutesV6(in: config)
                 if restartCoreInPlace(why: "唤醒/路径变化路由刷新（reason=\(reason)）", force: true) { return }
             }
         }
-        let health = mode == "tsubasa" ? dataPlaneAlive(statusBody: statusBody) : nil
+        let health = dataPlaneAlive(statusBody: statusBody)
         var interval: TimeInterval
         if health == false {
             // 有包进来（字节在涨）却没会话 = 规则外流量正在等隧道，
@@ -934,7 +809,7 @@ v6.excludedRoutes = serverRoutesV6(in: config)
     /// 只在 patrolQueue 上调用（inspect 内）。
     @discardableResult
     private func restartCoreInPlace(why: String, force: Bool = false) -> Bool {
-        guard mode == "tsubasa", !stopping, !restartingCore,
+        guard !stopping, !restartingCore,
               !lastTsubasaConfig.isEmpty, lastUtunFD >= 0 else { return false }
         let now = Date()
         restartTimes = restartTimes.filter { now.timeIntervalSince($0) < 600 }
@@ -1090,7 +965,7 @@ v6.excludedRoutes = serverRoutesV6(in: config)
     /// 但足迹不高时无条件 GC+FreeOSMemory 只是白耗电。返回是否真释放了。
     @discardableResult
     private func releaseMemoryIfFootprintHigh() -> Bool {
-        guard mode == "tsubasa", tsx_footprint() > 16 * 1024 * 1024 else { return false }
+        guard tsx_footprint() > 16 * 1024 * 1024 else { return false }
         TsuxrayReleaseMemory()
         return true
     }
@@ -1108,7 +983,7 @@ v6.excludedRoutes = serverRoutesV6(in: config)
         // 心跳只进 trace（一行追加，很轻）：「阶段 + 可用内存 + 真实足迹」，
         // 进程被系统按内存上限杀掉时，这是最后留下的证据。
         tsx_trace(tracePath, "beat「\(phase)」\(seconds)s 可用\(tsx_available_memory() / 1048576)MB 足迹\(tsx_footprint() / 1048576)MB")
-        if mode == "tsubasa", !startSettled {
+        if !startSettled {
             let fresh = TsuxrayTsubasaLogs()
             if !fresh.isEmpty {
                 coreLog += fresh

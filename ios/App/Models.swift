@@ -422,7 +422,7 @@ enum RuleParser {
     }
 
     private static func fail(_ number: Int, _ line: String, _ why: String = "格式不对") -> NSError {
-        NSError(domain: "TsuXray", code: 1, userInfo: [
+        NSError(domain: "TsuBasa", code: 1, userInfo: [
             NSLocalizedDescriptionKey: "第 \(number) 行\(why): \(line)",
         ])
     }
@@ -813,6 +813,7 @@ enum LinkCodec {
     static func parseOne(_ raw: String) throws -> Node {
         guard let schemeEnd = raw.range(of: "://") else { throw LinkError.unsupported(raw) }
         let scheme = raw[raw.startIndex..<schemeEnd.lowerBound].lowercased()
+        guard scheme == "tsubasa" else { throw LinkError.malformed(raw) }
         var rest = String(raw[schemeEnd.upperBound...])
         var name = ""
         if let hash = rest.firstIndex(of: "#") {

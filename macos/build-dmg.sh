@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rebuild Yamabiko.app (SwiftUI shell + split11 resources) and package a clean,
+# Rebuild TsuBasa.app (SwiftUI shell + split11 resources) and package a clean,
 # properly ad-hoc-signed arm64 DMG.
 #
 # Fixes compared with the old Xcode "Make DMG" script:
@@ -11,11 +11,12 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-APP_NAME="Yamabiko"
-CORE_VERSION="313.71"
-APP_VERSION="313.71-split6"
-BUILD_NUMBER="31"
-OUT="${1:-$HOME/Desktop/Yamabiko-${CORE_VERSION}-macOS-arm64-unofficial-changed-core.dmg}"
+APP_NAME="TsuBasa"
+SCHEME="Yamabiko"
+CORE_VERSION="313.90"
+APP_VERSION="313.90-split1"
+BUILD_NUMBER="32"
+OUT="${1:-$HOME/Desktop/TsuBasa-${CORE_VERSION}-macOS-arm64-unofficial-changed-core.dmg}"
 BACKUP_DIR="$ROOT/backup"
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
@@ -35,7 +36,7 @@ for f in LICENSE NOTICE; do
 done
 
 # Build yamabiko-panel from panel/ (embeds panel/index.html and the v13
-# rules/groups fallback; talks to yamabiko 313.71's unix control socket).
+# rules/groups fallback; talks to yamabiko 313.90's unix control socket).
 if [ -f "$ROOT/panel/main.go" ]; then
   GO_BIN="${GO_BIN:-/Users/serok/Desktop/tsubasa/tsuxray-src/tsuxray/go/bin/go}"
   if [ ! -x "$GO_BIN" ]; then GO_BIN="$(command -v go || true)"; fi
@@ -55,14 +56,14 @@ cleanup() {
 trap cleanup EXIT
 
 # Preserve the first untouched DMG shipped on the Desktop (run with no argument).
-if [ "$OUT" = "$HOME/Desktop/Yamabiko-${CORE_VERSION}-macOS-arm64-unofficial-changed-core.dmg" ] && [ -f "$OUT" ] && [ ! -f "$BACKUP_DIR/$(basename "$OUT").orig" ]; then
+if [ "$OUT" = "$HOME/Desktop/TsuBasa-${CORE_VERSION}-macOS-arm64-unofficial-changed-core.dmg" ] && [ -f "$OUT" ] && [ ! -f "$BACKUP_DIR/$(basename "$OUT").orig" ]; then
   mkdir -p "$BACKUP_DIR"
   cp -p "$OUT" "$BACKUP_DIR/$(basename "$OUT").orig"
 fi
 
 step "Building $APP_NAME $APP_VERSION ($BUILD_NUMBER) Release (unsigned, clean temp dir)"
 LOG="$WORK/xcodebuild.log"
-if ! xcodebuild -project "$ROOT/Yamabiko.xcodeproj" -scheme "$APP_NAME" -configuration Release \
+if ! xcodebuild -project "$ROOT/Yamabiko.xcodeproj" -scheme "$SCHEME" -configuration Release \
       -derivedDataPath "$WORK/dd" OBJROOT="$WORK/obj" SYMROOT="$WORK/products" \
       clean build CODE_SIGNING_ALLOWED=NO >"$LOG" 2>&1; then
   tail -50 "$LOG" >&2
@@ -123,17 +124,17 @@ cp "$ROOT/LICENSE" "$STAGE/LICENSE"
 cp "$ROOT/NOTICE" "$STAGE/NOTICE"
 ln -s /Applications "$STAGE/Applications"
 cat > "$STAGE/Open-damaged.txt" <<'TXT'
-如果 Yamabiko 提示“已损坏”无法打开：
+如果 TsuBasa 提示“已损坏”无法打开：
 
-1. 先把 Yamabiko.app 拖进「应用程序」，不要点「移到废纸篓」。
+1. 先把 TsuBasa.app 拖进「应用程序」，不要点「移到废纸篓」。
 
 2. 打开「终端」执行：
 
-xattr -cr /Applications/Yamabiko.app
+xattr -cr /Applications/TsuBasa.app
 
-3. 再打开 Yamabiko。
+3. 再打开 TsuBasa。
 
-（如果仍不行，再执行：codesign --force --sign - /Applications/Yamabiko.app）
+（如果仍不行，再执行：codesign --force --sign - /Applications/TsuBasa.app）
 TXT
 find "$STAGE" \( -name '.DS_Store' -o -name '._*' \) -delete
 xattr -cr "$STAGE" 2>/dev/null || true

@@ -11,9 +11,7 @@ struct NodeEditorView: View {
     @State private var customSNI: Bool
     private let customSNITag = "__custom__"
 
-    private let types = ["tsubasa", "vless", "vmess", "trojan", "ss", "socks"]
-    private let networks = ["tcp", "ws", "grpc", "http"]
-    private let securities = ["", "tls", "reality"]
+    private let types = ["tsubasa"]
     private let transports = ["udp", "faketcp", "faketcp-auto"]
 
     init(node: Node) {
@@ -83,69 +81,6 @@ struct NodeEditorView: View {
                             TextField("自定义 sni 域名（勿用 google/youtube/facebook）", text: $node.sni)
                                 .autocapitalization(.none).disableAutocorrection(true)
                         }
-                    }
-                }
-
-                if node.type == "vless" || node.type == "vmess" || node.type == "trojan" {
-                    Section(header: Text("协议")) {
-                        if node.type != "trojan" {
-                            TextField("UUID", text: $node.uuid)
-                                .autocapitalization(.none)
-                                .disableAutocorrection(true)
-                        }
-                        if node.type == "trojan" {
-                            SecureField("密码", text: $node.password)
-                        }
-                        if node.type == "vmess" {
-                            HStack {
-                                Text("alterId")
-                                TextField("0", value: $node.alterId, formatter: NumberFormatter())
-                                    .keyboardType(.numberPad)
-                                    .multilineTextAlignment(.trailing)
-                            }
-                            TextField("加密 (auto / aes-128-gcm …)", text: $node.method)
-                                .autocapitalization(.none)
-                        }
-                        if node.type == "vless" {
-                            TextField("flow (xtls-rprx-vision)", text: $node.flow)
-                                .autocapitalization(.none)
-                        }
-                        Picker("传输层", selection: $node.network) {
-                            ForEach(networks, id: \.self) { Text($0).tag($0) }
-                        }
-                        Picker("安全", selection: $node.security) {
-                            ForEach(securities, id: \.self) { Text($0.isEmpty ? "none" : $0).tag($0) }
-                        }
-                        TextField("SNI", text: $node.sni)
-                            .autocapitalization(.none)
-                        TextField("path / serviceName", text: $node.path)
-                            .autocapitalization(.none)
-                        TextField("Host", text: $node.host)
-                            .autocapitalization(.none)
-                        if node.security == "reality" {
-                            TextField("publicKey (pbk)", text: $node.publicKey)
-                                .autocapitalization(.none)
-                            TextField("shortId (sid)", text: $node.shortId)
-                                .autocapitalization(.none)
-                            TextField("fingerprint (fp)", text: $node.fingerprint)
-                                .autocapitalization(.none)
-                        }
-                    }
-                }
-
-                if node.type == "ss" {
-                    Section(header: Text("Shadowsocks")) {
-                        TextField("method", text: $node.method)
-                            .autocapitalization(.none)
-                        SecureField("密码", text: $node.password)
-                    }
-                }
-
-                if node.type == "socks" {
-                    Section(header: Text("SOCKS")) {
-                        TextField("用户名（可空）", text: $node.username)
-                            .autocapitalization(.none)
-                        SecureField("密码（可空）", text: $node.password)
                     }
                 }
 
@@ -295,7 +230,6 @@ struct SettingsView: View {
 
                 Section(header: Text("关于")) {
                     HStack { Text("隧道核心"); Spacer(); Text("yamabiko \(TsuxrayTsubasaVersion())") }
-                    HStack { Text("普通节点核心"); Spacer(); Text("Xray \(TsuxrayXrayVersion())") }
                 }
             }
             .navigationTitle("设置")

@@ -1,4 +1,4 @@
-# TsuXray · Yamabiko macOS · tsubasa 服务端一键脚本
+# TsuXray · TsuBasa macOS · tsubasa 服务端一键脚本
 
 > **非官方构建（Unofficial build，核心经过修改 / changed core）**
 >
@@ -13,9 +13,9 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuXray** | 支持 tsubasa 隧道与 Xray 核心（同一 Go 运行时） | `0.4.6 / build 85` | `TsuXray-0.4.6-build85.ipa` |
-| **macOS 客户端 Yamabiko** | SwiftUI 外壳 + yamabiko 313.71 核心（含本地修改）+ 本地 Go 面板 | `313.71-split6 / build 31` | `Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg` |
-| **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.71 专用） | 核心 `313.71` | [`server/install.sh`](server/install.sh) |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.6 / build 86` | `TsuBasa-0.4.6-build86.ipa` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 313.90 核心（含本地修改）+ 本地 Go 面板 | `313.90-split1 / build 32` | `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg` |
+| **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.90 专用） | 核心 `313.90` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
 - 上游项目：[AFK-in-RL/tsubasa](https://github.com/AFK-in-RL/tsubasa) · [AFK-in-RL/yamabiko](https://github.com/AFK-in-RL/yamabiko)
@@ -25,7 +25,7 @@
 ## 目录
 
 - [快速下载与校验](#快速下载与校验)
-- [核心 313.71 能力与兼容性](#核心-31371-能力与兼容性)
+- [核心 313.90 能力与兼容性](#核心-31371-能力与兼容性)
 - [iOS TsuXray](#ios-tsuxray)
 - [macOS Yamabiko](#macos-yamabiko)
 - [服务端一键脚本](#服务端一键脚本)
@@ -42,22 +42,22 @@
 
 ### iOS IPA
 
-- 文件：`TsuXray-0.4.6-build85.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.6 / build 85`，核心 `313.71`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`c834f68000d393c4e6b54432828418a06868797c0331edddfed3ee2ad12dbd98`
+- 文件：`TsuBasa-0.4.6-build86.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.6 / build 86`，核心 `313.90`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`7dd10b6539ae05623e28a768e173fb9ecd607772a011892d52c1a836ca8f91a3`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
 
-- 文件：`Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg`
+- 文件：`TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`313.71-split6 / build 31`，核心 `yamabiko 313.71`，arm64，面板内嵌 v13 规则
-- SHA-256：`516799adc514476b3d66de92dfdf1c0c262e5ab89f1bf72ba6b6f0faa50b24ed`
-- 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `Yamabiko.app/Contents/Resources/`）
+- 应用版本：`313.90-split1 / build 32`，核心 `yamabiko 313.90`，arm64，面板内嵌 v13 规则
+- SHA-256：`39a821cedbdf1abd5e1df9587bc2d83825ee968dc2b2f0f1693df71eef5bd145`
+- 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
   ```bash
-  xattr -cr /Applications/Yamabiko.app
+  xattr -cr /Applications/TsuBasa.app
   ```
 
 ### 服务端
@@ -66,25 +66,25 @@
 bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/install.sh)
 ```
 
-- 固定核心 `313.71`（313.71 专用，不兼容旧核心/旧链接字段），下载官方 `tsubasa-313.71-linux-{amd64,arm64}.tar.gz` 并用 `SHA256SUMS-313.71` 校验
+- 固定核心 `313.90`（313.90 专用，不兼容旧核心/旧链接字段），下载官方 `tsubasa-313.90-linux-{amd64,arm64}.tar.gz` 并用 `SHA256SUMS-313.90` 校验
 - **安全更新**：313.44+ 修复 313.43 及更早服务端可被持有密码者/单个数据报/伪造报告停止的问题，旧服务端请尽快升级
-- 节点链接只输出 313.71 核心实际解析的字段：`transport=faketcp-auto&look=quic[&sni=域名]&hello=browser#节点名`；不再输出 `fec/cc/streams/hop/obfs/ip` 等旧版或应用侧干扰参数
+- 节点链接只输出 313.90 核心实际解析的字段：`transport=faketcp-auto&look=quic[&sni=域名]&hello=browser#节点名`；不再输出 `fec/cc/streams/hop/obfs/ip` 等旧版或应用侧干扰参数
 - 详细说明：[`server/README.md`](server/README.md)
 
 > 需要 root；云安全组和本机防火墙需放行所选 UDP/TCP 端口（段），使用 QUIC look 换端口容错时建议放行完整端口段及 nftables 备用端口。
 
 ---
 
-## 核心 313.71 能力与兼容性
+## 核心 313.90 能力与兼容性
 
-当前 iOS 与 macOS 核心同步上游 **tsubasa / yamabiko 313.71**（wire protocol 2），与 310 / 312 / 313 客户端可互通。
+当前 iOS 与 macOS 核心同步上游 **tsubasa / yamabiko 313.90**（wire protocol 2），与 310 / 312 / 313 客户端可互通。
 
 - **安全修复（务必更新服务端）**：313.44+ 修复 312.25–313.43 服务端可被持有密码者用单个短数据报/伪造报告停止的问题；`-out` 越权、fake-TCP 无会话段、`-carry-listen` + `-mesh` 等问题一并修复。
-- **iPhone 内存大幅优化**：313.70/313.71 减少乱序包缓存与队列占用，按系统可用内存动态限流；多下载并发更快、更不容易被系统因 50MB 限制结束 VPN（iOS 已接入 `os_proc_available_memory` → `PacketFlow.MemoryLeft`）。
+- **iPhone 内存大幅优化**：313.70/313.90 减少乱序包缓存与队列占用，按系统可用内存动态限流；多下载并发更快、更不容易被系统因 50MB 限制结束 VPN（iOS 已接入 `os_proc_available_memory` → `PacketFlow.MemoryLeft`）。
 - **规则引擎扩展**：`route.rules` 支持 `port/tcp/udp/device/country/geosite/lua`、`ask` 询问、`tree`、脚本、多出口 lane（最近者）等；名称/网络规则仍按最接近匹配；我们的 iOS/macOS 面板继续使用原有域名/CIDR/lane 配置并保持兼容。
 - **传输与性能**：QUIC look 数据报不超过浏览器长度（1250），默认站点换为 29 个 Akamai 站点；Mac 支持 `transport=faketcp`/`faketcp-auto`（BPF，无需驱动）；`via=`/`-streams` 上传下载提速、低丢包握手更快、`-streams` 尾包问题修复。
 - **修复**：UDP 被限速时 `faketcp-auto` 数秒内切换；丢包后乱序队列不再翻倍占内存；规则关于程序/网络的首个连接正确生效；服务重启后旧连接立即重置；Mac/Windows/Linux 多项稳定性修复。
-- **兼容性**：新增特性需两端 313.71+（部分 313.70+）；Mesh 需 313.34+ 全成员，建议全部统一到 313.71。
+- **兼容性**：新增特性需两端 313.90+（部分 313.70+）；Mesh 需 313.34+ 全成员，建议全部统一到 313.90。
 
 ---
 
@@ -129,7 +129,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 
 ### 注意
 
-- 不要与 Loon / Clash / FlowZ 等其他 TUN/VPN 同时运行；`198.19.0.0/16` 同时被上游 313.71 用作 DNS 代表地址段，会被其他 TUN 占用冲突。
+- 不要与 Loon / Clash / FlowZ 等其他 TUN/VPN 同时运行；`198.19.0.0/16` 同时被上游 313.90 用作 DNS 代表地址段，会被其他 TUN 占用冲突。
 - `transport=faketcp-auto` 在 macOS 313.70+ 已支持 fake-TCP（BPF 抓包，无需驱动/防火墙规则）；仍以 UDP 优先，UDP 被限速时自动切换。
 - 主配置中 `verbose = true` 会记录每条代理连接，建议长期使用时关闭以降低日志量。
 - 多设备同时连接同一 `-multi` 服务端时，Mac 默认 `10.9.0.2/24,fd09::2/64`，iOS 自动落在 `.64-.250`；不要手工把多台设备设成同一个地址。
@@ -149,7 +149,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 支持子命令：`install | update | status | link | password | port | restart | logs | config | uninstall | mesh`
 
 - 1) 安装/重装　2) 更新核心　3) 状态　4) 节点链接　5) 改密码　6) 改端口　7) 重启　8) 日志　9) 修改配置　10) 卸载　11) Mesh 组网
-- 更新核心保留端口/密码/look-name/节点名/streams/Mesh 配置并自动校验、失败回滚；自动把 `config.env` 重写为干净的 313.71 配置
+- 更新核心保留端口/密码/look-name/节点名/streams/Mesh 配置并自动校验、失败回滚；自动把 `config.env` 重写为干净的 313.90 配置
 - 默认服务端参数：
   `-mode server -listen :端口[-端口] -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec -streams -multi -transport auto`
 - `config.env` 中 `STREAMS=1/0` 可开关流模式（默认开）；菜单 9 提示 `streams 流模式 (1开/0关)`；菜单 3 显示 `streams=开/关`；关闭后启动参数不带 `-streams`（`streams` 是服务端参数，不进链接）
@@ -161,7 +161,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 ### 防火墙与端口
 
 - UDP/TCP 端口（段）需在云安全组 + 本机放行
-- `-gateway` 需要 `nft` 或 `iptables`；313.71 起 `[gateway]` 支持仅 nft
+- `-gateway` 需要 `nft` 或 `iptables`；313.90 起 `[gateway]` 支持仅 nft
 - 使用 QUIC look 自动换站/换端口时，需要 Linux nftables 防火墙开启（脚本默认传 `-firewall`，可手动加 `-firewall=false` 关闭但会失去备用端口）且云安全组放行备用 UDP 端口
 
 ---
@@ -170,13 +170,13 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 
 ### 节点链接格式
 
-与官方 313.71 `tsubasa-tun -link` 对齐：
+与官方 313.90 `tsubasa-tun -link` 对齐：
 
 ```text
 tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser#节点名
 ```
 
-- **313.71 专用**：链接只包含核心实际解析的字段 `transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#节点名`
+- **313.90 专用**：链接只包含核心实际解析的字段 `transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#节点名`
 - 不再输出或解析 `fec/cc/streams/hop/max-rate/obfs` 等应用侧旧参数，也不接受 `x-transport`、`transport=tcp/auto`、`look=tls(udp)` 等旧别名
 - `look=quic` 时 `sni` 可留空（客户端自动从 29 个 Akamai HTTP/3 站点选站）；建议在自动选站不稳的网络固定 `www.fastly.com`
 - 需要指定伪装域名时加 `&sni=你的域名`（不要用 google/youtube/facebook）
@@ -225,7 +225,7 @@ tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser
 <details>
 <summary><b>2. TUN 模式下域名分流不生效</b></summary>
 
-- macOS 必须在启动 TUN 时刷新 DNS 缓存（当前 split6 已自动重启 mDNSResponder / mDNSResponderHelper）；仍异常可退出浏览器重开清掉浏览器自身 DNS/连接缓存。
+- macOS 必须在启动 TUN 时刷新 DNS 缓存（当前 split1 已自动重启 mDNSResponder / mDNSResponderHelper）；仍异常可退出浏览器重开清掉浏览器自身 DNS/连接缓存。
 - 不要与其他 TUN/VPN（Loon、Clash、FlowZ 等）同时运行，否则路由和 `198.19.0.0/16` 冲突。
 - 策略组值为 `direct`/`block`/`proxy` 在 TUN 下由 `core-patch` 转为对应规则生效；未知节点名会被关闭并拒绝连接。
 
@@ -244,7 +244,7 @@ tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser
 <summary><b>4. 服务端 streams / 首访提前建连</b></summary>
 
 - 服务端 `-streams`（脚本默认带；`config.env` `STREAMS=1`），客户端 `[streams] tcp = true`（默认），客户端日志应出现 `the exit takes streams`。
-- 首访提前建连需两端 313.71 且 `names.at-once` 未关闭；默认开启。
+- 首访提前建连需两端 313.90 且 `names.at-once` 未关闭；默认开启。
 
 </details>
 
@@ -284,9 +284,9 @@ bash install.sh mesh off
   ```bash
   cd macos
   bash build-dmg.sh
-  # 输出：~/Desktop/Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg
+  # 输出：~/Desktop/TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg
   ```
-- 脚本会重建 `yamabiko-panel`、编译并裁剪 `Yamabiko.app`、复制 `LICENSE`/`NOTICE` 进 app 与 DMG 根目录、ad-hoc 签名并校验
+- 脚本会重建 `yamabiko-panel`、编译并裁剪 `TsuBasa.app`、复制 `LICENSE`/`NOTICE` 进 app 与 DMG 根目录、ad-hoc 签名并校验
 
 ### 服务端脚本
 
@@ -297,17 +297,23 @@ bash -n server/install.sh
 - 更新核心通过官方 release tarball + `SHA256SUMS-<VERSION>` 校验，失败自动回滚
 ---
 
+## 313.90 / TsuBasa 说明
+
+- 核心同步 tsubasa / yamabiko **313.90**：ConfusedTCP 防护、陌生人资源上限、低内存多下载修复、短 MTU FEC 修复、`renew-flows` 同会话续流、多 `look-name`、IPv6-only 启动、空闲 CPU 优化。
+- IPA 已移除 Xray 核心、libXray、HevSocks5Tunnel 与相关节点 UI/配置，仅保留 tsubasa 隧道。
+- IPA 与 DMG 应用统一改名 **TsuBasa**，统一使用新图标（源图 `~/Desktop/1.png`）；DMG 产物为 `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg`。
+
 ## 版本演进记录
 
 ### iOS
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **0.4.6 / build 85** | sni 下拉默认项文案简化为「自动」（去掉括号说明）；macOS 面板同步 |
-| **0.4.6 / build 84** | 节点编辑页精简：删除 Copa CC、hop、max-rate、via 输入项；不再写 `[cc]`（核心默认关），只保留密码/FEC/Streams/传输/look/sni 下拉 |
+| **0.4.6 / build 86** | sni 下拉默认项文案简化为「自动」（去掉括号说明）；macOS 面板同步 |
+| **0.4.6 / build 86** | 节点编辑页精简：删除 Copa CC、hop、max-rate、via 输入项；不再写 `[cc]`（核心默认关），只保留密码/FEC/Streams/传输/look/sni 下拉 |
 | **0.4.6 / build 83** | 伪装域名 sni 改为可选下拉：默认「自动（29 个 Akamai 站点）」，内置 29 个 Akamai HTTP/3 站点，保留「自定义…」输入；链接仍只在非自动时带 `sni=` |
-| **0.4.6 / build 82** | 313.71 专用清理：分享/导入链接只保留 313.71 核心字段（`transport/look/sni/hello/via/ip/also`），移除 `x-transport`、`tcp/auto` 传输别名、`fec/cc/streams/hop/max-rate/obfs` 链接参数、google/youtube/facebook SNI 旧映射、混淆开关、每节点 `paths` 旧字段；固定 `hello=browser`；服务端脚本同步清理 |
-| **0.4.6 / build 81** | 核心同步 tsubasa / yamabiko **313.71**（安全修复、iPhone 内存优化、新规则引擎/多出口 lane 适配）；接入 `PacketFlow.MemoryLeft`（`os_proc_available_memory`）；修复锁屏唤醒>30s 无条件重启核心导致每次亮屏重握手/断流 |
+| **0.4.6 / build 82** | 313.90 专用清理：分享/导入链接只保留 313.90 核心字段（`transport/look/sni/hello/via/ip/also`），移除 `x-transport`、`tcp/auto` 传输别名、`fec/cc/streams/hop/max-rate/obfs` 链接参数、google/youtube/facebook SNI 旧映射、混淆开关、每节点 `paths` 旧字段；固定 `hello=browser`；服务端脚本同步清理 |
+| **0.4.6 / build 81** | 核心同步 tsubasa / yamabiko **313.90**（安全修复、iPhone 内存优化、新规则引擎/多出口 lane 适配）；接入 `PacketFlow.MemoryLeft`（`os_proc_available_memory`）；修复锁屏唤醒>30s 无条件重启核心导致每次亮屏重握手/断流 |
 | **0.4.6 / build 80** | 在线规则 v13 去重（631→479 条）；`RuleParser` / `RuleExpander` 同类型同值只保留第一条，消除旧缓存/旧配置跨组重复导致的 Xray/yamabiko 判定不一致 |
 | **0.4.6 / build 79** | 设置新增「调试 → 详细日志」开关：打开后核心输出 `verbose` 详细日志、日志页多留行数，关闭保持原状；连接中切换自动重连生效 |
 | **0.4.6 / build 78** | 日志详情页左上角新增「复制」按钮，一键复制当前全部日志 |
@@ -323,12 +329,12 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **313.71-split6 / build 31** | 面板 sni 下拉默认项文案简化为「自动」（设置页与节点编辑弹窗同步） |
-| **313.71-split5 / build 30** | 面板节点卡片新增「编辑」：可改节点名/服务器/端口/密码/传输/伪装 look/sni 下拉（自动、29 个 Akamai 站点、自定义），保存写回干净 313.71 链接，自动同步 active 与策略组引用 |
-| **313.71-split4 / build 29** | 面板设置同步精简：删除 Copa CC 控件，不再读写 `[cc]`（核心默认关）；保留伪装 look / sni 下拉与 FEC/Streams/传输等核心参数 |
-| **313.71-split3 / build 28** | 面板设置新增「伪装 look（look）」与「伪装域名（look-name / sni）」下拉：默认自动（29 个 Akamai 站点），内置 29 个 Akamai HTTP/3 站点，保留当前自定义值；iOS 同步内置 sni 下拉 |
-| **313.71-split2 / build 27** | 313.71 专用清理：严格只接受 canonical 链接字段，移除 `x-transport`/`tcp`/`auto`/`look=tls(udp)` 别名与 `obfs` 面板项/`obfs_prefix`；删除旧 `macfix`（313.71 已原生支持 macOS `cidr` 规则，不再删除地址规则或改写 `apps.enabled`）；移除状态旧扁平字段回退；示例配置/安装说明同步清理 |
-| **313.71-split1 / build 26** | 核心同步 yamabiko **313.71**；`core.patch` 基于 313.71 重做（socks 分流/多节点 lanes/TUN 策略组 direct/block/proxy/DNS 刷新）；面板适配新字段模型（移除旧 `[apps]` 字段写入、保留 `apps.smart-dns`、支持 313.71 规则）；内嵌规则 v13 |
+| **313.90-split1 / build 31** | 面板 sni 下拉默认项文案简化为「自动」（设置页与节点编辑弹窗同步） |
+| **313.90-split5 / build 30** | 面板节点卡片新增「编辑」：可改节点名/服务器/端口/密码/传输/伪装 look/sni 下拉（自动、29 个 Akamai 站点、自定义），保存写回干净 313.90 链接，自动同步 active 与策略组引用 |
+| **313.90-split4 / build 29** | 面板设置同步精简：删除 Copa CC 控件，不再读写 `[cc]`（核心默认关）；保留伪装 look / sni 下拉与 FEC/Streams/传输等核心参数 |
+| **313.90-split3 / build 28** | 面板设置新增「伪装 look（look）」与「伪装域名（look-name / sni）」下拉：默认自动（29 个 Akamai 站点），内置 29 个 Akamai HTTP/3 站点，保留当前自定义值；iOS 同步内置 sni 下拉 |
+| **313.90-split2 / build 27** | 313.90 专用清理：严格只接受 canonical 链接字段，移除 `x-transport`/`tcp`/`auto`/`look=tls(udp)` 别名与 `obfs` 面板项/`obfs_prefix`；删除旧 `macfix`（313.90 已原生支持 macOS `cidr` 规则，不再删除地址规则或改写 `apps.enabled`）；移除状态旧扁平字段回退；示例配置/安装说明同步清理 |
+| **313.90-split1 / build 26** | 核心同步 yamabiko **313.90**；`core.patch` 基于 313.90 重做（socks 分流/多节点 lanes/TUN 策略组 direct/block/proxy/DNS 刷新）；面板适配新字段模型（移除旧 `[apps]` 字段写入、保留 `apps.smart-dns`、支持 313.90 规则）；内嵌规则 v13 |
 | **313.43-split5 / build 25** | 面板内嵌规则升级 v13 去重（631→479 条）；「更新远程规则」/ 默认规则写入按同类型同值首条优先，旧配置过期重复项不再覆盖现行规则 |
 | **313.43-split4 / build 24** | 非官方 DMG 改名 `...-unofficial-changed-core.dmg`；源码/安装包补齐 `LICENSE`/`NOTICE`；TUN 启动刷新 DNS 缓存（修复 TUN 域名规则失效） |
 | 313.43-split2 / build 22 | TUN 策略组 `direct`/`block`/`reject`/`proxy` 正确生效（修复 TUN 分流无效）；本地代理/多路径显示 |
@@ -339,7 +345,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **313.71（专用）** | 固定核心 313.71（安全修复 313.44+：旧服务端可被单数据报/伪造报告停止；内存优化、新规则引擎、Mac fake-TCP 等）；节点链接只保留 `transport=faketcp-auto&look=quic[&sni=]&hello=browser#名字`，去掉 `fec/cc/streams/hop/obfs` 等旧干扰参数；固定 look=quic；`STREAMS=1/0` 可调；look-name 校验拒绝 google/youtube/facebook；`config.env` 去掉 `LOOK/CC/PATHS` 旧字段；多 VPS Mesh（菜单 11 / `mesh` 子命令） |
+| **313.90（专用）** | 固定核心 313.90（安全修复 313.44+：旧服务端可被单数据报/伪造报告停止；内存优化、新规则引擎、Mac fake-TCP 等）；节点链接只保留 `transport=faketcp-auto&look=quic[&sni=]&hello=browser#名字`，去掉 `fec/cc/streams/hop/obfs` 等旧干扰参数；固定 look=quic；`STREAMS=1/0` 可调；look-name 校验拒绝 google/youtube/facebook；`config.env` 去掉 `LOOK/CC/PATHS` 旧字段；多 VPS Mesh（菜单 11 / `mesh` 子命令） |
 | 313.43 | 默认核心 313.43；nftables `-gateway` 修复、防火墙重载恢复、首访提前建连 |
 | 313.34 | 核心 313.34；恢复路由修复；Mesh 首次加入；默认隧道网段 `10.9.0.0/24`、链接不写默认 `ip=` |
 | 313.33 | `look=quic` 空 sni 自动选站/换端口、`hello=browser`、`look-name` 黑名单迁移 |
@@ -380,6 +386,6 @@ bash -n server/install.sh
 - 上游 yamabiko / tsubasa 代码采用 **PolyForm Noncommercial License 1.0.0**：
   - `LICENSE`：`ios/core/tsubasa/LICENSE`、`ios/core/yamabiko/LICENSE`、`ios/App/LICENSE`、`macos/LICENSE`
   - `NOTICE`：`ios/core/tsubasa/NOTICE`、`ios/core/yamabiko/NOTICE`、`ios/App/NOTICE`、`macos/NOTICE`
-  - 安装包内：DMG 根目录与 `Yamabiko.app/Contents/Resources/`；IPA 内 `TsuXray.app/`
-- **非官方构建声明**：本仓库不是 AFK-in-RL 官方仓库；Yamabiko macOS 与 TsuXray iOS 安装包中的核心经过本地修改，仓库内的 `core-patch/`、`ios/core/` 保留完整补丁与改动说明。商业使用/再分发请遵守 PolyForm Noncommercial 1.0.0 与上游 `NOTICE`。
+  - 安装包内：DMG 根目录与 `TsuBasa.app/Contents/Resources/`；IPA 内 `TsuXray.app/`
+- **非官方构建声明**：本仓库不是 AFK-in-RL 官方仓库；TsuBasa macOS 与 TsuXray iOS 安装包中的核心经过本地修改，仓库内的 `core-patch/`、`ios/core/` 保留完整补丁与改动说明。商业使用/再分发请遵守 PolyForm Noncommercial 1.0.0 与上游 `NOTICE`。
 - 相关文档：[`docs/ios.md`](docs/ios.md) · [`macos/README.md`](macos/README.md) · [`server/README.md`](server/README.md) · [`rules/README.md`](rules/README.md)

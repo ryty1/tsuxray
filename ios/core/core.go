@@ -17,7 +17,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"runtime"
 	"runtime/debug"
 	"strconv"
@@ -30,7 +29,6 @@ import (
 
 	yam "github.com/pingmike2/tsuxray/ios/core/yamabiko/mobile"
 	ycore "github.com/pingmike2/tsuxray/ios/core/yamabiko/yamabiko"
-	libxray "github.com/xtls/libxray"
 )
 
 func init() {
@@ -262,112 +260,6 @@ func TsubasaControl(method, target, body string) string {
 // TsubasaLogs returns what the core logged since the last call.
 func TsubasaLogs() string { return yam.Logs() }
 
-// ------------------------------------------------------------------- xray --
-
-// xrayInvoke calls libXray and unwraps its {"success","data","error"} answer.
-func xrayInvoke(method string, payload any) (json.RawMessage, error) {
-	request := map[string]any{"apiVersion": 3, "method": method}
-	if payload != nil {
-		request["payload"] = payload
-	}
-	raw, err := json.Marshal(request)
-	if err != nil {
-		return nil, err
-	}
-	var answer struct {
-		Success bool            `json:"success"`
-		Data    json.RawMessage `json:"data"`
-		Error   string          `json:"error"`
-	}
-	if err := json.Unmarshal([]byte(libxray.Invoke(string(raw))), &answer); err != nil {
-		return nil, err
-	}
-	if !answer.Success {
-		if answer.Error == "" {
-			answer.Error = "the Xray call failed"
-		}
-		return nil, errors.New(answer.Error)
-	}
-	return answer.Data, nil
-}
-
-// StartXray runs Xray-core on the configuration text given. It returns once
-// the core is running, with its inbound listening; it answers with what went
-// wrong, or with nothing when the core is up.
-func StartXray(xrayJSON string) string {
-	if _, err := xrayInvoke("runXray", map[string]any{"xrayJson": xrayJSON}); err != nil {
-		return err.Error()
-	}
-	return ""
-}
-
-// StopXray ends the core. It answers with what went wrong, or with nothing.
-func StopXray() string {
-	if _, err := xrayInvoke("stopXray", nil); err != nil && err.Error() != "Xray is not running" {
-		return err.Error()
-	}
-	return ""
-}
-
-// XrayRunning reports whether the core is running.
-func XrayRunning() bool {
-	data, err := xrayInvoke("getXrayState", nil)
-	if err != nil {
-		return false
-	}
-	var state struct {
-		Running bool `json:"running"`
-	}
-	if err := json.Unmarshal(data, &state); err != nil {
-		return false
-	}
-	return state.Running
-}
-
-// XrayVersion is the core's version.
-func XrayVersion() string {
-	data, err := xrayInvoke("xrayVersion", nil)
-	if err != nil {
-		return ""
-	}
-	var version struct {
-		Version string `json:"version"`
-	}
-	if err := json.Unmarshal(data, &version); err != nil {
-		return ""
-	}
-	return version.Version
-}
-
-// SetAssetDir tells Xray-core where geoip.dat and geosite.dat are: the
-// resources of the extension's bundle. Call it before StartXray.
-func SetAssetDir(dir string) {
-	if dir == "" {
-		return
-	}
-	_ = os.Setenv("xray.location.asset", dir)
-	_ = os.Setenv("XRAY_LOCATION_ASSET", dir)
-}
-
-// FreePorts asks the system for a free loopback port for the SOCKS inbound.
-// gomobile only binds []byte slices, so there is no exclude list.
-func FreePorts(count int) (string, error) {
-	data, err := xrayInvoke("getFreePorts", map[string]any{"count": count})
-	if err != nil {
-		return "", err
-	}
-	var ports struct {
-		Ports []int `json:"ports"`
-	}
-	if err := json.Unmarshal(data, &ports); err != nil {
-		return "", err
-	}
-	if len(ports.Ports) == 0 {
-		return "", errors.New("no free port was found")
-	}
-	return fmt.Sprint(ports.Ports[0]), nil
-}
-
 // ------------------------------------------------------------- probe ------
 
 // TsubasaProbeResult is one node's probe answer.
@@ -439,19 +331,3 @@ func TsubasaProbe(nodesJSON string) string {
 	return string(raw)
 }
 
-// XrayPing measures each node's latency with Xray's own pingBatch: configs is
-// the JSON of libXray's PingBatchRequest. The answer is a JSON array of
-// {"success":bool,"delay":ms,"error":""} in the order of the configs.
-func XrayPing(configs string) string {
-	data, err := xrayInvoke("pingBatch", json.RawMessage(configs))
-	if err != nil {
-		return "[]"
-	}
-	var answer struct {
-		Results json.RawMessage `json:"results"`
-	}
-	if err := json.Unmarshal(data, &answer); err != nil || len(answer.Results) == 0 {
-		return string(data)
-	}
-	return string(answer.Results)
-}
