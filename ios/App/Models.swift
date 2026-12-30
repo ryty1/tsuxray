@@ -25,26 +25,6 @@ struct Node: Codable, Identifiable, Hashable {
     var params: [String: String] = [:] // 未知参数原样保留
     // tsubasa 参数，每节点独立
     var fec: Bool = true
-    var cc: Bool = false
-    /// Copa 档位：auto / on / off。auto 存 params["ccMode"]（不加新字段，
-    /// 旧版存下的节点 JSON 照样能解），此时 cc 本身保持 false（默认关），
-    /// 真开不开由 ConfigBuilder 按上次实测丢包决定。on/off 不留 ccMode。
-    var ccMode: String {
-        get { params["ccMode"] == "auto" ? "auto" : (cc ? "on" : "off") }
-        set {
-            switch newValue {
-            case "auto":
-                params["ccMode"] = "auto"
-                cc = false
-            case "on":
-                params.removeValue(forKey: "ccMode")
-                cc = true
-            default:
-                params.removeValue(forKey: "ccMode")
-                cc = false
-            }
-        }
-    }
     var streams: Bool = true
     /// 313.71 固定使用浏览器式 hello（hello=browser），连接/探测时核心据此设 TwoKeys。
     var helloBrowser: Bool {
@@ -53,9 +33,7 @@ struct Node: Codable, Identifiable, Hashable {
     }
     var transport: String = "faketcp-auto" // udp / faketcp / faketcp-auto
     var look: String = ""              // "" / quic / tls：QUIC(TLS) 伪装
-    var via: String = ""               // 中转链密码：有它时 server 是第一跳中转
-    var hop: String = ""               // 端口跳跃间隔，如 10m（空=关）
-    var maxRate: String = ""           // 上行限速，如 30M（空=不限）
+    var via: String = ""               // 中转链密码：有它时 server 是第一跳中转（仅链接导入保留，不在编辑页显示）
 
     var isTsubasa: Bool { type == "tsubasa" }
 
@@ -80,7 +58,6 @@ struct Node: Codable, Identifiable, Hashable {
         let tp = transport == "faketcp" ? "fakeTCP" : (transport == "udp" ? "UDP" : "UDP/fakeTCP")
         if !look.isEmpty, look != "none" {
             return "伪装 look=\(look.uppercased())（QUIC 伪装）· \(tp)"
-                + (hop.isEmpty ? "" : " · 端口跳跃 \(hop)")
                 + (via.isEmpty ? "" : " · 中转")
         }
         return "FEC \(fec ? "开" : "关") · \(tp)"
@@ -123,8 +100,8 @@ struct Node: Codable, Identifiable, Hashable {
     var fingerprintKey: String {
         [type, endpoint, password, uuid, String(alterId), method, username, security, sni,
          network, path, host, flow, publicKey, shortId, fingerprint,
-         String(fec), String(cc), ccMode, String(streams), transport,
-         look, via, hop, maxRate, "browser"]
+         String(fec), String(streams), transport,
+         look, via, "browser"]
             .joined(separator: "|")
     }
 }

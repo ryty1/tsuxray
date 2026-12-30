@@ -132,23 +132,6 @@ enum ConfigBuilder {
         }
     }
 
-    /// 端口跳跃间隔与上行限速：配置顶层键，不在节点 URI 里。
-    /// 313 parser 实测：hop 不是 duration、max-rate 不是「数字+k/M/G」时
-    /// 整份配置被拒、隧道起不来。链接导入/手填的无效值直接丢弃（同
-    /// fecTarget 的处理），不要拖垮整份配置。
-    static func hopAndRateLines(_ node: Node) -> String {
-        var out = ""
-        let hop = node.hop.trimmingCharacters(in: .whitespaces)
-        if hop.range(of: #"^[0-9]+(\.[0-9]+)?(ms|s|m|h)$"#, options: .regularExpression) != nil || hop == "0" {
-            out += "hop = \"\(hop)\"\n"
-        }
-        let rate = node.maxRate.trimmingCharacters(in: .whitespaces)
-        if rate.range(of: #"^[0-9]+(\.[0-9]+)?[kKmMgG]$"#, options: .regularExpression) != nil {
-            out += "max-rate = \"\(rate)\"\n"
-        }
-        return out
-    }
-
     /// 多节点配置里每个节点的名字（App 侧 id → 核心里的名字）。
     /// 生成配置和发 /switch 指令必须用同一套名字，所以抽成公共函数。
     static func coreNames(node activeNode: Node, nodes: [Node], plan: [ResolvedGroup])
@@ -257,7 +240,6 @@ enum ConfigBuilder {
         // 换成国内解析器，拿到就近节点；Cloudflare 国内的站点也才能落到 cn 网段走直连。
         let dnsList = settings.ruleMode == 0 ? ["223.5.5.5", "119.29.29.29"] : ["1.1.1.1", "8.8.8.8"]
         out += "dns = [\(dnsList.map { "\"\($0)\"" }.joined(separator: ", "))]\n"
-        out += hopAndRateLines(activeNode)
         // 1280：warp 路径 PMTU 实测 1400（内含 60 字节 WG 开销），
         // 1380 的隧道包 + 60 > 1400 会被 DF 丢，大包（视频）就断；
         // 1280 留足余量，小包网页不受影响。
@@ -285,21 +267,7 @@ enum ConfigBuilder {
         // 不然一串乱码写进配置，核心整份拒收、隧道起不来。
         let fecTarget = Double(settings.fecTarget).flatMap { (0..<1).contains($0) ? $0 : nil } ?? 0.0005
         out += "\nreorder-depth = 64\nconn-window = \"\(connWindow)\"\n[fec]\nenabled = \(activeNode.fec)\ngen = 8\nharq = true\ntarget = \(fecTarget)\n"
-        // [cc] 只写 enabled：compete 是旧速率控制的键，310.29 起核心只读不用，不再写。
-        // cc=auto（params ccMode=auto）：按上次实测丢包决定——TunnelManager 把
-        // /status 的 loss_pct（百分数值）存进 UserDefaults lastLossPct，
-        // >=2% 开、<2% 关、没数据关（Copa 默认关）。
-        let ccEnabled: Bool
-        if activeNode.ccMode == "auto" {
-            if UserDefaults.standard.object(forKey: "lastLossPct") != nil {
-                ccEnabled = UserDefaults.standard.double(forKey: "lastLossPct") >= 2.0
-            } else {
-                ccEnabled = false
-            }
-        } else {
-            ccEnabled = activeNode.cc
-        }
-        out += "\n[cc]\nenabled = \(ccEnabled)\n"
+        // 313.71 默认关闭 Copa CC（[cc] 不写即 enabled=false）；编辑页已移除 Copa 设置。
         // streams.udp 保持关（显式写 false）：313 两端都新时 UDP-on-streams
         // 已与包模式同速，但出口 <=312.25 时 QUIC-on-stream 只有约 1/10 速；
         // 本机节点/分流 lane 可能混着旧服务端，包模式 UDP 本来就能跑

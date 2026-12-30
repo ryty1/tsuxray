@@ -47,16 +47,6 @@ struct NodeEditorView: View {
                         SecureField("密码", text: $node.password)
                         Toggle("FEC 前向纠错", isOn: $node.fec)
                         Toggle("Streams (TCP 绕 FEC)", isOn: $node.streams)
-                        Picker("Copa 拥塞控制", selection: Binding(
-                            get: { node.ccMode }, set: { node.ccMode = $0 })) {
-                            Text("自动").tag("auto")
-                            Text("开").tag("on")
-                            Text("关").tag("off")
-                        }
-                        if node.ccMode == "auto" {
-                            Text("自动：按上次实测丢包决定，丢包 ≥2% 开 Copa，没数据关（默认关）")
-                                .font(.caption).foregroundColor(.secondary)
-                        }
                         Picker("传输", selection: $node.transport) {
                             ForEach(transports, id: \.self) { Text($0).tag($0) }
                         }
@@ -93,11 +83,6 @@ struct NodeEditorView: View {
                             TextField("自定义 sni 域名（勿用 google/youtube/facebook）", text: $node.sni)
                                 .autocapitalization(.none).disableAutocorrection(true)
                         }
-                        TextField("端口跳跃 hop（如 10m，空=关）", text: $node.hop)
-                            .autocapitalization(.none).disableAutocorrection(true)
-                        TextField("上行限速 max-rate（如 30M，空=不限）", text: $node.maxRate)
-                            .autocapitalization(.none).disableAutocorrection(true)
-                        SecureField("中转密码 via（空=直连）", text: $node.via)
                     }
                 }
 

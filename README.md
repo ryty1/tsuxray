@@ -13,7 +13,7 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuXray** | 支持 tsubasa 隧道与 Xray 核心（同一 Go 运行时） | `0.4.6 / build 83` | `TsuXray-0.4.6-build83.ipa` |
+| **iOS 客户端 TsuXray** | 支持 tsubasa 隧道与 Xray 核心（同一 Go 运行时） | `0.4.6 / build 84` | `TsuXray-0.4.6-build84.ipa` |
 | **macOS 客户端 Yamabiko** | SwiftUI 外壳 + yamabiko 313.71 核心（含本地修改）+ 本地 Go 面板 | `313.71-split3 / build 28` | `Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.71 专用） | 核心 `313.71` | [`server/install.sh`](server/install.sh) |
 
@@ -42,9 +42,9 @@
 
 ### iOS IPA
 
-- 文件：`TsuXray-0.4.6-build83.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.6 / build 83`，核心 `313.71`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`6629f1600a4db779e53bfc33c7f5f361e5cb9018fbc4664a4c644039ee9d99d6`
+- 文件：`TsuXray-0.4.6-build84.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.6 / build 84`，核心 `313.71`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`6249f5c860daae57dd32cb72d8e5089b62a563aa69320bb7add214eea4cdb993`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
@@ -303,6 +303,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.6 / build 84** | 节点编辑页精简：删除 Copa CC、hop、max-rate、via 输入项；不再写 `[cc]`（核心默认关），只保留密码/FEC/Streams/传输/look/sni 下拉 |
 | **0.4.6 / build 83** | 伪装域名 sni 改为可选下拉：默认「自动（29 个 Akamai 站点）」，内置 29 个 Akamai HTTP/3 站点，保留「自定义…」输入；链接仍只在非自动时带 `sni=` |
 | **0.4.6 / build 82** | 313.71 专用清理：分享/导入链接只保留 313.71 核心字段（`transport/look/sni/hello/via/ip/also`），移除 `x-transport`、`tcp/auto` 传输别名、`fec/cc/streams/hop/max-rate/obfs` 链接参数、google/youtube/facebook SNI 旧映射、混淆开关、每节点 `paths` 旧字段；固定 `hello=browser`；服务端脚本同步清理 |
 | **0.4.6 / build 81** | 核心同步 tsubasa / yamabiko **313.71**（安全修复、iPhone 内存优化、新规则引擎/多出口 lane 适配）；接入 `PacketFlow.MemoryLeft`（`os_proc_available_memory`）；修复锁屏唤醒>30s 无条件重启核心导致每次亮屏重握手/断流 |
