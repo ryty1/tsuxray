@@ -219,17 +219,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         // 新快照，让 App 的过期判定和下面的死判定尽早拿到真状态，
         // 而不是等巡检慢慢恢复、界面一直显示睡前的「已连接」。
         guard reading, !stopping else { return }
-        // 长锁屏（>30s）后 UDP socket 绑的旧路径/NAT 映射多半已失效，
-        // /status 还可能显示旧 path 活着（探针没来得及判死），流量却黑洞。
-        // 标记路由刷新：巡检里直接扩展内重启核心，新 socket 走当前路由。
-        // 不重下发 setTunnelNetworkSettings：那会让系统换 utun、fd 失效，
-        // 路由/DNS 本身没变，失效的是核心 socket。
-        if let at = sleepAt, Date().timeIntervalSince(at) > 30 {
-            patrolQueue.async { [weak self] in self?.needsRouteRefresh = true }
-        }
+        // 长锁屏醒来不再无条件重启核心：旧逻辑 >30s 就设 needsRouteRefresh，
+        // 每次亮屏都换一个新会话（重新握手、丢连接、日志反复 adapter/lane）。
+        // yamabiko 313.71 的路径探测/重连会自己处理失效的 NAT 映射；若醒来时
+        // 数据面真的全死，下面 inspect(reason:"wake") 仍会立即在扩展内重启核心。
+        // 网络接口/路由真的变化由 pathMonitor 处理（reason:"path"）。
         sleepAt = nil
-        // inspect(reason:"wake") 里若核心已死/数据面全死，会在扩展内
-        // 直接重启核心（restartCoreInPlace），不等 App、不等 90 秒死判定。
         requestInspect("wake", resetBackoff: true)
     }
 

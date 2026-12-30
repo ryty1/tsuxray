@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/AFK-in-RL/tsubasa/crypto"
+	"github.com/AFK-in-RL/tsubasa/memory"
 	"github.com/AFK-in-RL/tsubasa/relay"
 
 	yam "github.com/pingmike2/tsuxray/ios/core/yamabiko/mobile"
@@ -52,8 +53,12 @@ type PacketFlow interface {
 // ---------------------------------------------------------------- tsubasa --
 
 // SetMemoryLimit tells the Go runtime to keep within megabytes. The system
-// stops a packet tunnel extension at about 50 MB.
-func SetMemoryLimit(megabytes int) { debug.SetGCPercent(25); yam.SetMemoryLimit(megabytes) }
+// stops a packet tunnel extension at about 50 MB. yamabiko 313.70+ adjusts
+// this itself from the system's available memory (MemoryLeft) while running.
+func SetMemoryLimit(megabytes int) {
+	debug.SetGCPercent(25)
+	memory.Keep(int64(megabytes) << 20)
+}
 
 // ReleaseMemory hands back to the system the pages Go has freed but is still
 // holding. SetMemoryLimit only makes the collector run earlier: the runtime
@@ -111,6 +116,10 @@ type flowWithSettings struct{ PacketFlow }
 func (f flowWithSettings) ChangeSettings(settings string) {
 	Trace("go: ChangeSettings ignored (no mesh / exit always set): " + settings)
 }
+
+// MemoryLeft is yamabiko 313.70+'s PacketFlow addition: bytes the system
+// lets this process take (os_proc_available_memory on iOS).
+func (f flowWithSettings) MemoryLeft() int64 { return availableMemory() }
 
 // 当前活着的适配器设备：StartTsubasaFD 返回（隧道起来）后读包循环还要继续跑，
 // 所以要在这里留个引用，等 StopTsubasa 时再真正关掉它。
