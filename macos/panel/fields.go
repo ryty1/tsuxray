@@ -60,7 +60,6 @@ type rawFields struct {
 	FECMin           int         `json:"fec_min"`
 	FECTarget        float64     `json:"fec_target"`
 	FECHARQ          bool        `json:"fec_harq"`
-	CCEnabled        bool        `json:"cc_enabled"`
 	Look             string      `json:"look"`
 	LookName         string      `json:"look_name"`
 	LookCut          []string    `json:"look_cut,omitempty"`
@@ -113,7 +112,6 @@ type rawFields struct {
 // plus the dashboard-only keys.
 type uiIncoming struct {
 	rawFields
-	CCMode    string `json:"cc_mode"`
 	RouteMode string `json:"route_mode"`
 }
 
@@ -417,8 +415,6 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	} else {
 		f.FECHARQ = true
 	}
-	cc := mapOf(m, "cc")
-	f.CCEnabled, _ = boolAt(cc, "enabled")
 
 	route := mapOf(m, "route")
 	dom := strings.ToLower(strings.TrimSpace(strAt(route, "domestic")))
@@ -597,7 +593,6 @@ func composeTOML(f rawFields, password string) string {
 		fmt.Fprintf(&b, "target = %v\n", f.FECTarget)
 	}
 	fmt.Fprintf(&b, "harq = %v\n", f.FECHARQ)
-	fmt.Fprintf(&b, "\n[cc]\nenabled = %v\n", f.CCEnabled)
 	fmt.Fprintf(&b, "\n[route]\n")
 	if home := strings.ToLower(strings.TrimSpace(f.Domestic)); home != "" {
 		fmt.Fprintf(&b, "domestic = %s\n", q(home))
@@ -787,15 +782,6 @@ func fieldsForUI(raw rawFields, st panelState) map[string]any {
 	if m["route_mode"] == nil || m["route_mode"] == "" {
 		m["route_mode"] = "rule"
 	}
-	ccMode := st.CCMode
-	if ccMode == "" {
-		if raw.CCEnabled {
-			ccMode = "on"
-		} else {
-			ccMode = "auto"
-		}
-	}
-	m["cc_mode"] = ccMode
 	m["final_policy"] = "proxy"
 	return m
 }

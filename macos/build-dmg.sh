@@ -13,8 +13,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="Yamabiko"
 CORE_VERSION="313.71"
-APP_VERSION="313.71-split3"
-BUILD_NUMBER="28"
+APP_VERSION="313.71-split5"
+BUILD_NUMBER="30"
 OUT="${1:-$HOME/Desktop/Yamabiko-${CORE_VERSION}-macOS-arm64-unofficial-changed-core.dmg}"
 BACKUP_DIR="$ROOT/backup"
 

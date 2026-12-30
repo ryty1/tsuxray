@@ -13,7 +13,7 @@
       <div class="logo">Y</div>
       <div>
         <div class="brand-name">Yamabiko</div>
-        <div class="brand-ver" id="sideVer">v313.71-split3</div>
+        <div class="brand-ver" id="sideVer">v313.71-split5</div>
       </div>
     </div>
     <nav class="nav" id="nav">
@@ -242,8 +242,6 @@
               <div class="form-grid" style="gap:10px">
                 <div class="switch-row"><div><span>国内地址直连</span><small>route.china-direct</small></div><label class="switch"><input type="checkbox" id="setChinaDirect"><i></i></label></div>
                 <div class="switch-row"><div><span>前进纠错 FEC</span><small>fec.enabled</small></div><label class="switch"><input type="checkbox" id="setFec"><i></i></label></div>
-                <div class="field"><label class="fld" for="setCCMode">Copa 拥塞控制（cc.enabled）</label>
-                  <select id="setCCMode"><option value="auto">auto（丢包≥10% 自动开）</option><option value="on">on（常开）</option><option value="off">off（关）</option></select></div>
                 <div class="switch-row"><div><span>乱序重排</span><small>reorder</small></div><label class="switch"><input type="checkbox" id="setReorder"><i></i></label></div>
                 <div class="switch-row"><div><span>TCP 流模式（streams.tcp，关掉走包模式）</span><small>streams.tcp</small></div><label class="switch"><input type="checkbox" id="setStreamsTcp"><i></i></label></div>
                 <div class="switch-row"><div><span>详细日志</span><small>verbose</small></div><label class="switch"><input type="checkbox" id="setVerbose"><i></i></label></div>
@@ -279,6 +277,38 @@
       <button class="btn" id="btnConfirmAdd">添加</button>
     </div>
     <div id="addMsg" class="result hidden"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="editModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>编辑节点</h3><button class="icon-btn" id="btnCloseEdit">✕</button></div>
+    <div class="form-grid">
+      <div class="field"><label class="fld" for="editName">节点名</label><input id="editName" type="text"></div>
+      <div class="field"><label class="fld" for="editServer">服务器</label><input id="editServer" type="text" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label class="fld" for="editPort">端口</label><input id="editPort" type="number" min="1" max="65535"></div>
+      <div class="field"><label class="fld" for="editPassword">密码</label><input id="editPassword" type="text" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><label class="fld" for="editTransport">传输（transport）</label>
+        <select id="editTransport">
+          <option value="faketcp-auto">faketcp-auto（UDP 优先/faketcp 回退）</option>
+          <option value="udp">udp</option>
+          <option value="faketcp">faketcp</option>
+        </select></div>
+      <div class="field"><label class="fld" for="editLook">伪装 look</label>
+        <select id="editLook">
+          <option value="quic">quic（推荐）</option>
+          <option value="tls">tls（fakeTCP）</option>
+          <option value="">关闭</option>
+        </select></div>
+      <div class="field full"><label class="fld" for="editSNI">伪装域名（sni）</label>
+        <select id="editSNI"><option value="">自动（默认，29 个 Akamai 站点）</option></select></div>
+      <div class="field full" id="editSNICustomRow" style="display:none"><label class="fld" for="editSNICustom">自定义 sni 域名（勿用 google/youtube/facebook）</label><input id="editSNICustom" type="text" autocapitalize="none" spellcheck="false"></div>
+    </div>
+    <div id="editMsg" class="result hidden"></div>
+    <div class="row end" style="margin-top:12px">
+      <button class="btn ghost" id="btnCancelEdit">取消</button>
+      <button class="btn" id="btnSaveEdit">保存</button>
+    </div>
   </div>
 </div>
 
@@ -662,6 +692,10 @@ function renderProxies() {
       lat.textContent = row.name === data.active && !row.probed ? '使用中' : latencyText(row);
       foot.appendChild(lat);
       if (boxId === 'proxyGrid') {
+        const edit = document.createElement('button');
+        edit.className = 'btn ghost sm'; edit.textContent = '编辑';
+        edit.addEventListener('click', (ev) => { ev.stopPropagation(); openEditNode(row.name); });
+        foot.appendChild(edit);
         const del = document.createElement('button');
         del.className = 'btn danger sm'; del.textContent = '删除';
         del.addEventListener('click', (ev) => { ev.stopPropagation(); deleteNode(row.name); });
@@ -773,6 +807,154 @@ async function deleteNode(name) {
     renderProxies(); refreshStatus(); refreshNodes();
   } catch (e) {
     toast('删除失败：' + e.message, true);
+  }
+}
+
+let editOldName = null;
+let editExtras = {};
+
+function decodePart(s) { try { return decodeURIComponent(s); } catch (_) { return s; } }
+
+function parseTsubasaLinkJS(link) {
+  const s = String(link || '').trim();
+  if (!s.startsWith('tsubasa://')) return null;
+  let rest = s.slice('tsubasa://'.length), frag = '';
+  const hi = rest.indexOf('#');
+  if (hi >= 0) { frag = decodePart(rest.slice(hi + 1)); rest = rest.slice(0, hi); }
+  let qs = '';
+  const qi = rest.indexOf('?');
+  if (qi >= 0) { qs = rest.slice(qi + 1); rest = rest.slice(0, qi); }
+  const ai = rest.lastIndexOf('@');
+  if (ai < 0) return null;
+  const password = decodePart(rest.slice(0, ai));
+  const endpoint = rest.slice(ai + 1);
+  const ci = endpoint.lastIndexOf(':');
+  if (ci < 0) return null;
+  let host = endpoint.slice(0, ci);
+  if (host.startsWith('[') && host.endsWith(']')) host = host.slice(1, -1);
+  const port = parseInt(endpoint.slice(ci + 1), 10);
+  const q = {};
+  qs.split('&').filter(Boolean).forEach((pair) => {
+    const kv = pair.split('=');
+    const k = decodePart(kv[0]).toLowerCase();
+    q[k] = decodePart(kv.slice(1).join('='));
+  });
+  return {
+    name: frag, password, host, port,
+    transport: (q.transport || 'udp').toLowerCase(),
+    look: (q.look || '').toLowerCase(),
+    sni: q.sni || '', also: q.also || '', via: q.via || '', ip: q.ip || '',
+  };
+}
+
+function closeEditModal() { $('editModal').className = 'modal hidden'; }
+
+async function openEditNode(name) {
+  try {
+    const f = await loadFields(true);
+    const specs = Array.isArray(f.node_specs) ? f.node_specs : [];
+    const links = Array.isArray(f.nodes) ? f.nodes : [];
+    let idx = -1;
+    links.forEach((l, i) => { if (idx < 0 && specs[i] && specs[i].name === name) idx = i; });
+    if (idx < 0) links.forEach((l, i) => { if (idx < 0) { const p = parseTsubasaLinkJS(l); if (p && p.name === name) idx = i; } });
+    if (idx < 0) { toast('没找到节点「' + name + '」', true); return; }
+    const p = parseTsubasaLinkJS(links[idx]) || {};
+    const sp = specs[idx] || {};
+    editOldName = name;
+    editExtras = { also: p.also || '', via: p.via || '', ip: p.ip || '' };
+    $('editName').value = sp.name || p.name || name;
+    let host = p.host || '';
+    if (!host && sp.server) {
+      const sv = String(sp.server);
+      const ci = sv.lastIndexOf(':');
+      host = ci > 0 ? sv.slice(0, ci).replace(/^\[|\]$/g, '') : sv;
+    }
+    $('editServer').value = host;
+    $('editPort').value = p.port || (sp.server ? parseInt(String(sp.server).split(':').pop(), 10) : 0) || 15300;
+    $('editPassword').value = p.password || '';
+    const tr = (sp.transport || p.transport || 'faketcp-auto').toLowerCase();
+    if (![...$('editTransport').options].some((o) => o.value === tr)) {
+      const o = document.createElement('option'); o.value = tr; o.textContent = tr; $('editTransport').appendChild(o);
+    }
+    $('editTransport').value = tr;
+    let look = (sp.look !== undefined && sp.look !== null ? sp.look : p.look) || '';
+    look = String(look).toLowerCase(); if (look === 'none') look = '';
+    if (![...$('editLook').options].some((o) => o.value === look)) look = 'quic';
+    $('editLook').value = look;
+    const sni = (sp.sni !== undefined && sp.sni !== null) ? String(sp.sni) : (p.sni || '');
+    const sel = $('editSNI');
+    const vals = [...sel.options].map((o) => o.value);
+    if (sni && !vals.includes(sni)) {
+      sel.value = '__custom__';
+      $('editSNICustom').value = sni;
+      $('editSNICustomRow').style.display = '';
+    } else {
+      sel.value = sni || '';
+      $('editSNICustom').value = '';
+      $('editSNICustomRow').style.display = 'none';
+    }
+    hideMsg('editMsg');
+    $('editModal').className = 'modal';
+    $('editName').focus();
+  } catch (e) {
+    toast('读取节点失败：' + e.message, true);
+  }
+}
+
+async function saveEditNode() {
+  hideMsg('editMsg');
+  const oldName = editOldName;
+  const name = $('editName').value.trim();
+  let host = $('editServer').value.trim();
+  if (host.startsWith('[') && host.endsWith(']')) host = host.slice(1, -1);
+  const port = parseInt($('editPort').value, 10);
+  const password = $('editPassword').value;
+  const transport = $('editTransport').value;
+  const look = $('editLook').value;
+  const sni = $('editSNI').value === '__custom__' ? $('editSNICustom').value.trim() : $('editSNI').value;
+  if (!name) { showMsg('editMsg', false, '节点名不能为空。'); return; }
+  if (!host) { showMsg('editMsg', false, '服务器不能为空。'); return; }
+  if (!(port > 0 && port < 65536)) { showMsg('editMsg', false, '端口必须是 1-65535。'); return; }
+  if (!password) { showMsg('editMsg', false, '密码不能为空。'); return; }
+  if (look === 'quic' && !['udp', 'faketcp-auto'].includes(transport)) { showMsg('editMsg', false, 'look=quic 只能配合 udp 或 faketcp-auto。'); return; }
+  if (look === 'tls' && transport !== 'faketcp') { showMsg('editMsg', false, 'look=tls 只能配合 faketcp。'); return; }
+  if (sni && ['www.google.com', 'google.com', 'www.youtube.com', 'youtube.com', 'www.facebook.com', 'facebook.com'].includes(sni.toLowerCase())) {
+    showMsg('editMsg', false, '不要使用 google/youtube/facebook 作为伪装域名，请选择自动或其它 HTTP/3 站点。'); return;
+  }
+  try {
+    const f = JSON.parse(JSON.stringify(await loadFields(true)));
+    const specs = Array.isArray(f.node_specs) ? f.node_specs : [];
+    const links = Array.isArray(f.nodes) ? f.nodes : [];
+    let idx = -1;
+    links.forEach((l, i) => { if (idx < 0 && specs[i] && specs[i].name === oldName) idx = i; });
+    if (idx < 0) links.forEach((l, i) => { if (idx < 0) { const p = parseTsubasaLinkJS(l); if (p && p.name === oldName) idx = i; } });
+    if (idx < 0) { showMsg('editMsg', false, '没找到原节点，可能已变更，请刷新后重试。'); return; }
+    let q = 'transport=' + encodeURIComponent(transport);
+    if (look) q += '&look=' + encodeURIComponent(look);
+    if (sni) q += '&sni=' + encodeURIComponent(sni);
+    q += '&hello=browser';
+    if (editExtras.via) q += '&via=' + encodeURIComponent(editExtras.via);
+    if (editExtras.ip) q += '&ip=' + encodeURIComponent(editExtras.ip);
+    if (editExtras.also) q += '&also=' + encodeURIComponent(editExtras.also);
+    const ep = host.includes(':') ? '[' + host + ']:' + port : host + ':' + port;
+    links[idx] = 'tsubasa://' + encodeURIComponent(password) + '@' + ep + '?' + q + '#' + encodeURIComponent(name);
+    f.nodes = links;
+    if (f.active === oldName) f.active = name;
+    if (f.lanes && typeof f.lanes === 'object') {
+      Object.keys(f.lanes).forEach((k) => { if (f.lanes[k] === oldName) f.lanes[k] = name; });
+    }
+    const r = await api('/api/fields', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(f),
+    });
+    if (!r.ok) throw new Error(r.message || '保存失败');
+    closeEditModal();
+    state.fields = null;
+    toast('节点「' + name + '」已保存。运行中需重启 Yamabiko 后完全生效。', false);
+    renderProxies(); refreshStatus(); refreshNodes();
+  } catch (e) {
+    showMsg('editMsg', false, '保存失败：' + e.message);
   }
 }
 
@@ -1155,7 +1337,6 @@ function fillSettings(f) {
   $('setSocks').value = f.socks_listen || '';
   $('setChinaDirect').checked = f.domestic ? f.domestic !== 'none' : !!f.china_direct;
   $('setFec').checked = !!f.fec_enabled;
-  $('setCCMode').value = ['auto','on','off'].includes(f.cc_mode) ? f.cc_mode : 'auto';
   $('setReorder').checked = !!f.reorder;
   $('setVerbose').checked = !!f.verbose;
   $('setStreamsTcp').checked = f.streams_tcp !== false;
@@ -1206,7 +1387,6 @@ async function saveSettings() {
     f.socks_listen = $('setSocks').value.trim();
     f.domestic = $('setChinaDirect').checked ? 'cn' : 'none'; delete f.china_direct;
     f.fec_enabled = $('setFec').checked;
-    f.cc_mode = $('setCCMode').value; f.cc_enabled = f.cc_mode === 'on';
     f.reorder = $('setReorder').checked;
     f.verbose = $('setVerbose').checked;
     f.streams_tcp = $('setStreamsTcp').checked;
@@ -1319,6 +1499,21 @@ $('btnCloseAdd').addEventListener('click', closeAddModal);
 $('btnCancelAdd').addEventListener('click', closeAddModal);
 $('btnConfirmAdd').addEventListener('click', confirmAddNode);
 $('addModal').addEventListener('click', (e) => { if (e.target === $('addModal')) closeAddModal(); });
+[...$('setLookName').options].forEach((o) => {
+  if (!o.value) return;
+  const c = document.createElement('option'); c.value = o.value; c.textContent = o.textContent;
+  $('editSNI').appendChild(c);
+});
+const editSNICustomOpt = document.createElement('option'); editSNICustomOpt.value = '__custom__'; editSNICustomOpt.textContent = '自定义…';
+$('editSNI').appendChild(editSNICustomOpt);
+$('editSNI').addEventListener('change', () => {
+  $('editSNICustomRow').style.display = $('editSNI').value === '__custom__' ? '' : 'none';
+  if ($('editSNI').value === '__custom__') $('editSNICustom').focus();
+});
+$('btnCloseEdit').addEventListener('click', closeEditModal);
+$('btnCancelEdit').addEventListener('click', closeEditModal);
+$('btnSaveEdit').addEventListener('click', saveEditNode);
+$('editModal').addEventListener('click', (e) => { if (e.target === $('editModal')) closeEditModal(); });
 $('btnSubSave').addEventListener('click', () => {
   const u = $('subUrl').value.trim();
   if (!u) { showMsg('subMsg', false, '请输入订阅链接。'); return; }

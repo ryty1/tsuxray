@@ -31,7 +31,7 @@ import (
 //go:embed index.html rules/groups/*.txt
 var assets embed.FS
 
-const panelVersion = "313.71-split3"
+const panelVersion = "313.71-split5"
 
 type ctlResult struct {
 	code int
@@ -48,7 +48,6 @@ type savedRule struct {
 type panelState struct {
 	Auto      bool       `json:"auto,omitempty"`
 	Mode      string     `json:"mode,omitempty"`
-	CCMode    string     `json:"cc_mode,omitempty"`
 	Seeded    bool       `json:"seeded,omitempty"`
 	SavedRule *savedRule `json:"saved_rule,omitempty"`
 }
@@ -1179,11 +1178,6 @@ func (p *panel) routes() http.Handler {
 					writeJSON(w, http.StatusBadRequest, actionResult{OK: false, Message: "节点链接格式不对：" + l})
 					return
 				}
-			}
-			if in.CCMode == "auto" || in.CCMode == "on" || in.CCMode == "off" {
-				st := p.loadState()
-				st.CCMode = in.CCMode
-				_ = p.saveState(st)
 			}
 			_, msg, serr := p.saveRaw(merged, online)
 			if serr != nil {

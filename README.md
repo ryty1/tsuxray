@@ -14,7 +14,7 @@
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
 | **iOS 客户端 TsuXray** | 支持 tsubasa 隧道与 Xray 核心（同一 Go 运行时） | `0.4.6 / build 84` | `TsuXray-0.4.6-build84.ipa` |
-| **macOS 客户端 Yamabiko** | SwiftUI 外壳 + yamabiko 313.71 核心（含本地修改）+ 本地 Go 面板 | `313.71-split3 / build 28` | `Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg` |
+| **macOS 客户端 Yamabiko** | SwiftUI 外壳 + yamabiko 313.71 核心（含本地修改）+ 本地 Go 面板 | `313.71-split5 / build 30` | `Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（313.71 专用） | 核心 `313.71` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -51,8 +51,8 @@
 
 - 文件：`Yamabiko-313.71-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`313.71-split3 / build 28`，核心 `yamabiko 313.71`，arm64，面板内嵌 v13 规则
-- SHA-256：`606981673afdbbaa2efe821c5427c58034f6925f9ac3285e631fca6597948235`
+- 应用版本：`313.71-split5 / build 30`，核心 `yamabiko 313.71`，arm64，面板内嵌 v13 规则
+- SHA-256：`99501e995b2d38bef66e57770592ee8436070bb19b8ca912dd501e979ddbd460`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `Yamabiko.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -225,7 +225,7 @@ tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser
 <details>
 <summary><b>2. TUN 模式下域名分流不生效</b></summary>
 
-- macOS 必须在启动 TUN 时刷新 DNS 缓存（当前 split3 已自动重启 mDNSResponder / mDNSResponderHelper）；仍异常可退出浏览器重开清掉浏览器自身 DNS/连接缓存。
+- macOS 必须在启动 TUN 时刷新 DNS 缓存（当前 split5 已自动重启 mDNSResponder / mDNSResponderHelper）；仍异常可退出浏览器重开清掉浏览器自身 DNS/连接缓存。
 - 不要与其他 TUN/VPN（Loon、Clash、FlowZ 等）同时运行，否则路由和 `198.19.0.0/16` 冲突。
 - 策略组值为 `direct`/`block`/`proxy` 在 TUN 下由 `core-patch` 转为对应规则生效；未知节点名会被关闭并拒绝连接。
 
@@ -322,6 +322,8 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **313.71-split5 / build 30** | 面板节点卡片新增「编辑」：可改节点名/服务器/端口/密码/传输/伪装 look/sni 下拉（自动、29 个 Akamai 站点、自定义），保存写回干净 313.71 链接，自动同步 active 与策略组引用 |
+| **313.71-split4 / build 29** | 面板设置同步精简：删除 Copa CC 控件，不再读写 `[cc]`（核心默认关）；保留伪装 look / sni 下拉与 FEC/Streams/传输等核心参数 |
 | **313.71-split3 / build 28** | 面板设置新增「伪装 look（look）」与「伪装域名（look-name / sni）」下拉：默认自动（29 个 Akamai 站点），内置 29 个 Akamai HTTP/3 站点，保留当前自定义值；iOS 同步内置 sni 下拉 |
 | **313.71-split2 / build 27** | 313.71 专用清理：严格只接受 canonical 链接字段，移除 `x-transport`/`tcp`/`auto`/`look=tls(udp)` 别名与 `obfs` 面板项/`obfs_prefix`；删除旧 `macfix`（313.71 已原生支持 macOS `cidr` 规则，不再删除地址规则或改写 `apps.enabled`）；移除状态旧扁平字段回退；示例配置/安装说明同步清理 |
 | **313.71-split1 / build 26** | 核心同步 yamabiko **313.71**；`core.patch` 基于 313.71 重做（socks 分流/多节点 lanes/TUN 策略组 direct/block/proxy/DNS 刷新）；面板适配新字段模型（移除旧 `[apps]` 字段写入、保留 `apps.smart-dns`、支持 313.71 规则）；内嵌规则 v13 |

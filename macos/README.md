@@ -1,4 +1,4 @@
-# Yamabiko macOS（313.71-split3 / build 28，非官方构建）
+# Yamabiko macOS（313.71-split5 / build 30，非官方构建）
 
 > **Unofficial build — changed core**：本目录与发布包不是 AFK-in-RL 官方 Yamabiko 构建，核心经过本地修改（`core-patch/`）。
 > 上游 yamabiko 按 PolyForm Noncommercial 1.0.0 许可发布：`LICENSE` 与 `NOTICE` 位于本目录，也会随 DMG 根目录及 `Yamabiko.app/Contents/Resources/` 一并分发。
@@ -19,22 +19,32 @@ Yamabiko 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 313.71 核心（a
 | `LICENSE`、`NOTICE` | 上游 yamabiko 的许可证（PolyForm Noncommercial 1.0.0）与版权声明；同时复制进 app 包和 DMG 根目录 |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
 
-## 伪装 sni 可选下拉（313.71-split3 / build 28）
+## 面板节点编辑（313.71-split5 / build 30）
+
+- 节点卡片新增「编辑」按钮：可修改节点名、服务器、端口、密码、传输（faketcp-auto/udp/faketcp）、伪装 look（quic/tls/关）、伪装域名 sni（自动 / 29 个 Akamai 站点 / 自定义…）。
+- 保存时生成干净的 313.71 链接（`transport/look/sni/hello/via/ip/also`），保留原链接的 `via`/`ip`/`also`；改名时同步更新 `active` 与 `[lanes]` 引用；保存后重启核心生效。
+
+## 面板精简（313.71-split5 / build 30）
+
+- 面板设置删除 Copa CC（`cc.mode` / `cc.enabled`）控件，保存时不再写 `[cc]`（313.71 默认关闭）；示例配置同步移除 `[cc]`。
+- 保留「伪装 look（look）」与「伪装域名（look-name / sni）」下拉（默认自动，内置 29 个 Akamai 站点，保留当前自定义值）。
+
+## 伪装 sni 可选下拉（313.71-split5 / build 30）
 
 - 面板设置新增「伪装 look（look）」下拉（`quic` / `tls` / 关闭）和「伪装域名（look-name / sni）」下拉：
   - 默认「自动（默认，29 个 Akamai 站点）」= `look-name` 留空，客户端自动选站；
   - 内置 29 个 Akamai HTTP/3 站点；配置里已有的自定义 `look-name` 会作为当前自定义项保留；
   - 保存时写回 `look` / `look-name`，核心重启后生效。
 
-## 313.71 专用参数清理（313.71-split3 / build 28）
+## 313.71 专用参数清理（313.71-split5 / build 30）
 
 - 严格只接受 313.71 canonical 链接字段 `transport/look/sni/hello/via/ip/also`；旧 `x-transport`、`transport=tcp/auto`、`look=tls(udp)`、`obfs` 等别名直接拒绝。
 - 面板移除 `obfs` 开关与 `obfs_prefix` 字段；传输选项只保留 `faketcp-auto` / `udp` / `faketcp`；`cc.mode` 标签去掉旧“节点链接 cc= 优先”。
 - 删除旧 `macfix` 预处理：313.71 已原生支持 macOS `route.rules` 的 `cidr` 规则，不再删除地址规则，也不再改写已废弃的 `apps.enabled`；`yamabiko-helper` 不再调用 `fix-macos`。
 - 移除状态接口旧扁平字段回退（只读 `stats`）；示例配置/安装说明链接改为 `?transport=faketcp-auto&look=quic&hello=browser#名字`，去掉 `fec/cc/streams/hop` 与 `[obfs]` 示例。
-- 核心/面板版本 `313.71-split3 / build 28`。
+- 核心/面板版本 `313.71-split5 / build 30`。
 
-## 313.71 适配（313.71-split3 / build 28）
+## 313.71 适配（313.71-split5 / build 30）
 
 - 核心同步上游 **yamabiko 313.71**（313.70/313.71）：修复旧服务端/客户端可被伪造报告或单个数据报停止的安全问题；内存占用大幅降低；规则引擎支持 port/tcp/udp/device/country/geosite/lua/ask/tree 与多出口 lane；Mac 原生支持 `transport=faketcp`/`faketcp-auto`（BPF，无需驱动/防火墙规则）；QUIC look 数据报不超过 1250 字节、自动站点改为 29 个 Akamai 站点。
 - `core-patch/core.patch` 基于 v313.71 重做：本地代理 `socks-listen` 模式仍支持 `nodes` + `[lanes]` + `route.rules`/`route.direct`/`route.domestic` 分流与多节点；TUN 策略组 `direct`/`block`/`proxy` 改写为规则生效；启动/退出 TUN 刷新 macOS DNS 缓存；`/nodes` 允许 `faketcp-auto + look=quic` 走 UDP 探测；`paths` 面板显示 `selected` 字段。
@@ -113,6 +123,6 @@ xattr -cr /Applications/Yamabiko.app
 
 ## 版本
 
-- 应用版本：`313.71-split3`，build `28`
+- 应用版本：`313.71-split5`，build `30`
 - 核心：`yamabiko 313.71 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.70/313.71：修复服务端被单数据报/伪造报告停止、内存大幅优化、规则引擎扩展与 macOS fake-TCP 等）
-- 面板：`yamabiko-panel 313.71-split3`
+- 面板：`yamabiko-panel 313.71-split5`
