@@ -47,7 +47,7 @@ struct ContentView: View {
                 .font(.title2)
                 .foregroundStyle(manager.running ? Color.green : Color.secondary)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Yamabiko")
+                Text("TsuBasa")
                     .font(.headline)
                 Text(manager.statusLine + (manager.running ? " · RTT \(manager.rttText)" : ""))
                     .font(.caption)

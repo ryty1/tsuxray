@@ -7,7 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if let w = sender.windows.first(where: { $0.title == "Yamabiko" }) {
+        if let w = sender.windows.first(where: { $0.title == "TsuBasa" }) {
             w.makeKeyAndOrderFront(nil)
             return false
         }
@@ -39,7 +39,7 @@ struct MenuContent: View {
         }
         Divider()
         if manager.running {
-            Button("停止 Yamabiko") { manager.stopCore() }
+            Button("停止 TsuBasa") { manager.stopCore() }
                 .disabled(manager.busy)
             Button("重启核心") { manager.restartCore() }
                 .disabled(manager.busy)
@@ -63,7 +63,7 @@ struct MenuContent: View {
         Button("查看日志") { manager.openLog() }
         Button("打开数据文件夹") { manager.openSupportFolder() }
         Divider()
-        Button("退出 Yamabiko") { manager.quitApp() }
+        Button("退出 TsuBasa") { manager.quitApp() }
     }
 }
 
@@ -73,7 +73,7 @@ struct YamabikoApp: App {
     @StateObject private var manager = CoreManager()
 
     var body: some Scene {
-        Window("Yamabiko", id: "main") {
+        Window("TsuBasa", id: "main") {
             ContentView(manager: manager)
         }
         .defaultSize(width: 1180, height: 800)

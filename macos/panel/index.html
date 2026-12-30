@@ -10,10 +10,10 @@
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
-      <div class="logo">Y</div>
+      <div class="logo">T</div>
       <div>
-        <div class="brand-name">Yamabiko</div>
-        <div class="brand-ver" id="sideVer">v313.90-split2</div>
+        <div class="brand-name">TsuBasa</div>
+        <div class="brand-ver" id="sideVer">v313.90-split3</div>
       </div>
     </div>
     <nav class="nav" id="nav">
@@ -37,7 +37,7 @@
       <div class="page-title" id="pageTitle">首页</div>
       <div class="top-chips">
         <span class="chip">当前节点 <b id="topActive">—</b></span>
-        <span class="chip">RTT <b id="topRtt">—</b></span>
+        <span class="chip" id="topRttChip">RTT <b id="topRtt">—</b></span>
         <button class="btn ghost sm" id="btnRefreshTop">刷新</button>
       </div>
     </header>
@@ -90,7 +90,7 @@
           <div class="profile-top">
             <div class="profile-icon">Y</div>
             <div class="profile-main">
-              <div class="profile-title">Yamabiko 订阅</div>
+              <div class="profile-title">TsuBasa 订阅</div>
               <div class="profile-url" id="profUrl">尚未设置</div>
               <div class="profile-meta" id="profMeta">—</div>
             </div>
@@ -102,7 +102,7 @@
               <input id="subUrl" type="url" placeholder="https://example.com/subscribe?token=..." spellcheck="false">
               <button class="btn" id="btnSubSave">保存并更新</button>
             </div>
-            <p class="hint">未启动核心时也可以添加节点、更新订阅。订阅拉取到的节点会覆盖现有节点列表（策略组与分流规则保留），启动 Yamabiko 后生效。</p>
+            <p class="hint">未启动核心时也可以添加节点、更新订阅。订阅拉取到的节点会覆盖现有节点列表（策略组与分流规则保留），启动 TsuBasa 后生效。</p>
             <div id="subMsg" class="result hidden"></div>
           </div>
         </div>
@@ -170,7 +170,7 @@
           </div>
           <div class="switch-row" style="margin-top:12px"><div><span>自动分流（域名分流 names）</span><small>names.enabled；域名规则需要开启，修改后重启生效</small></div><label class="switch"><input type="checkbox" id="namesEnabled"><i></i></label></div>
           <div id="rulesList"><div class="empty">加载中…</div></div>
-          <p class="hint">自动分流：全球拦截→应用净化→全球直连→各策略组，未命中走首页节点。支持域名/后缀/关键词/CIDR 规则，TUN 与本地代理都分流。规则与自动分流开关的修改需要重启 Yamabiko 后生效。</p>
+          <p class="hint">自动分流：全球拦截→应用净化→全球直连→各策略组，未命中走首页节点。支持域名/后缀/关键词/CIDR 规则，TUN 与本地代理都分流。规则与自动分流开关的修改需要重启 TsuBasa 后生效。</p>
           <div id="ruleMsg" class="result hidden"></div>
         </div>
       </section>
@@ -474,7 +474,7 @@ function renderStatus(s) {
   $('topRtt').textContent = (st.rtt_ms > 0) ? (Math.round(st.rtt_ms) + ' ms') : '—';
   if (s && s.version) {
     $('sideVer').textContent = 'v' + s.version;
-    document.title = 'Yamabiko · ' + (active || '未连接');
+    document.title = 'TsuBasa · ' + (active || '未连接');
   }
 
   // traffic rates
@@ -687,10 +687,12 @@ function renderProxies() {
       if (row.transport) meta.textContent += (meta.textContent ? ' · ' : '') + row.transport.toUpperCase();
       card.appendChild(meta);
       const foot = document.createElement('div'); foot.className = 'proxy-foot';
-      const lat = document.createElement('span');
-      lat.className = 'lat ' + (row.name === data.active && !row.probed ? 'fast' : latencyClass(row));
-      lat.textContent = row.name === data.active && !row.probed ? '使用中' : latencyText(row);
-      foot.appendChild(lat);
+      if (boxId === 'homeProxies') {
+        const lat = document.createElement('span');
+        lat.className = 'lat ' + (row.name === data.active && !row.probed ? 'fast' : latencyClass(row));
+        lat.textContent = row.name === data.active && !row.probed ? '使用中' : latencyText(row);
+        foot.appendChild(lat);
+      }
       if (boxId === 'proxyGrid') {
         const edit = document.createElement('button');
         edit.className = 'btn ghost sm'; edit.textContent = '编辑';
@@ -803,7 +805,7 @@ async function deleteNode(name) {
     if (!r.ok) throw new Error(r.message || '删除失败');
     state.fields = null;
     state.nodes = (state.nodes || []).filter((n) => n.name !== name);
-    toast('节点「' + name + '」已删除。运行中需重启 Yamabiko 后完全生效。', false);
+    toast('节点「' + name + '」已删除。运行中需重启 TsuBasa 后完全生效。', false);
     renderProxies(); refreshStatus(); refreshNodes();
   } catch (e) {
     toast('删除失败：' + e.message, true);
@@ -951,7 +953,7 @@ async function saveEditNode() {
     if (!r.ok) throw new Error(r.message || '保存失败');
     closeEditModal();
     state.fields = null;
-    toast('节点「' + name + '」已保存。运行中需重启 Yamabiko 后完全生效。', false);
+    toast('节点「' + name + '」已保存。运行中需重启 TsuBasa 后完全生效。', false);
     renderProxies(); refreshStatus(); refreshNodes();
   } catch (e) {
     showMsg('editMsg', false, '保存失败：' + e.message);
@@ -1247,7 +1249,7 @@ async function changeLaneNode(lane, node, prev) {
   const saved = await saveFields((f) => {
     f.lanes = f.lanes || {};
     f.lanes[lane] = node;
-  }, 'laneMsg', '策略组「' + laneLabel(lane) + '」已设为 ' + (node === 'direct' ? '直连' : node === 'block' ? '拒绝' : node === 'proxy' ? '跟随首页' : node) + '。' + (verdict ? '重启 Yamabiko 后生效。' : ''));
+  }, 'laneMsg', '策略组「' + laneLabel(lane) + '」已设为 ' + (node === 'direct' ? '直连' : node === 'block' ? '拒绝' : node === 'proxy' ? '跟随首页' : node) + '。' + (verdict ? '重启 TsuBasa 后生效。' : ''));
   if (!saved || node === 'direct' || node === 'block' || node === 'proxy') return;
   try {
     const r = await api('/api/switch', {
@@ -1271,7 +1273,7 @@ async function addLane() {
     f.lanes = f.lanes || {};
     if (f.lanes[name]) throw new Error('策略组「' + name + '」已存在。');
     f.lanes[name] = node;
-  }, 'laneMsg', '策略组「' + name + '」已添加（节点：' + node + '）。重启 Yamabiko 后生效，再把规则目标选为该组。');
+  }, 'laneMsg', '策略组「' + name + '」已添加（节点：' + node + '）。重启 TsuBasa 后生效，再把规则目标选为该组。');
   if (ok) $('laneNewName').value = '';
 }
 
@@ -1279,7 +1281,7 @@ async function deleteLane(lane) {
   await saveFields((f) => {
     if (f.lanes) delete f.lanes[lane];
     if (!f.lanes) f.lanes = {}; // send {} so offline save clears the last lane too
-  }, 'laneMsg', '策略组「' + lane + '」已删除。重启 Yamabiko 后生效；指向它的规则请一并删除。');
+  }, 'laneMsg', '策略组「' + lane + '」已删除。重启 TsuBasa 后生效；指向它的规则请一并删除。');
 }
 
 async function addRule() {
@@ -1296,19 +1298,19 @@ async function addRule() {
     if (f.route_rules.includes(line)) throw new Error('这条规则已存在。');
     f.route_rules.push(line);
     if (f.names_enabled === false) f.names_enabled = true; // domain rules need the names desk
-  }, 'ruleMsg', '规则已添加：' + line + '。重启 Yamabiko 后生效（域名分流已确保开启）。');
+  }, 'ruleMsg', '规则已添加：' + line + '。重启 TsuBasa 后生效（域名分流已确保开启）。');
   if (ok) $('ruleNewValue').value = '';
 }
 
 async function deleteRule(idx) {
   await saveFields((f) => {
     if (Array.isArray(f.route_rules)) f.route_rules.splice(idx, 1);
-  }, 'ruleMsg', '规则已删除。重启 Yamabiko 后生效。');
+  }, 'ruleMsg', '规则已删除。重启 TsuBasa 后生效。');
 }
 
 async function saveNamesEnabled() {
   await saveFields((f) => { f.names_enabled = $('namesEnabled').checked; },
-    'ruleMsg', '域名分流已' + ($('namesEnabled').checked ? '开启' : '关闭') + '。重启 Yamabiko 后生效。');
+    'ruleMsg', '域名分流已' + ($('namesEnabled').checked ? '开启' : '关闭') + '。重启 TsuBasa 后生效。');
 }
 
 function fillSettings(f) {
@@ -1477,6 +1479,7 @@ function selectPage(name) {
   document.querySelectorAll('nav.nav button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-page') === name));
   document.querySelectorAll('section.page').forEach((s) => s.classList.toggle('on', s.id === 'page-' + name));
   $('pageTitle').textContent = PAGE_TITLES[name] || name;
+  const rttChip = $('topRttChip'); if (rttChip) rttChip.style.display = (name === 'home') ? '' : 'none';
   if (name === 'home') { drawChart(); refreshNodes(); }
   if (name === 'proxies') refreshNodes();
   if (name === 'profiles') loadSubscription();
@@ -1525,7 +1528,7 @@ $('btnRefreshLogs').addEventListener('click', () => loadLogs(true));
 $('btnRefreshRules').addEventListener('click', () => loadFields(true).then(renderRules).catch((e) => showMsg('ruleMsg', false, e.message)));
 $('btnLaneAdd').addEventListener('click', addLane);
 $('btnRestoreDefaults').addEventListener('click', async () => {
-  if (!(await askConfirm('立即更新远程规则？会拉取内置远程分组规则（失败用内置 v12），保留各组现有选择与自定义策略组/规则，重启 Yamabiko 后生效。'))) return;
+  if (!(await askConfirm('立即更新远程规则？会拉取内置远程分组规则（失败用内置 v12），保留各组现有选择与自定义策略组/规则，重启 TsuBasa 后生效。'))) return;
   try {
     const r = await api('/api/defaults/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     showMsg('laneMsg', !!r.ok, r.message || '已更新远程规则。');

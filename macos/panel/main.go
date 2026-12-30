@@ -31,7 +31,7 @@ import (
 //go:embed index.html rules/groups/*.txt
 var assets embed.FS
 
-const panelVersion = "313.90-split2"
+const panelVersion = "313.90-split3"
 
 type ctlResult struct {
 	code int
@@ -356,7 +356,7 @@ func (p *panel) saveRaw(raw rawFields, wasOnline bool) (offline bool, msg string
 	if p.runningSocks() {
 		return true, "设置已保存到主配置；本地代理模式请重启核心后生效。", nil
 	}
-	return true, "设置已保存（核心未运行，已离线保存到配置文件，启动/重启 Yamabiko 后生效）。", nil
+	return true, "设置已保存（核心未运行，已离线保存到配置文件，启动/重启 TsuBasa 后生效）。", nil
 }
 
 func writeFileAtomic(path string, data []byte, mode os.FileMode) error {
@@ -869,7 +869,7 @@ func (p *panel) switchTo(name, lane string) (actionResult, int) {
 		if _, _, serr := p.saveRaw(raw, false); serr != nil {
 			return actionResult{OK: false, Message: "保存失败：" + serr.Error()}, http.StatusBadGateway
 		}
-		return actionResult{OK: true, Pending: true, Message: fmt.Sprintf("已选择 %s 作为起始节点（核心未运行，启动 Yamabiko 后生效）。", name)}, http.StatusOK
+		return actionResult{OK: true, Pending: true, Message: fmt.Sprintf("已选择 %s 作为起始节点（核心未运行，启动 TsuBasa 后生效）。", name)}, http.StatusOK
 	}
 	switch res.code {
 	case http.StatusOK:
@@ -886,7 +886,7 @@ func (p *panel) switchTo(name, lane string) (actionResult, int) {
 		}
 		return actionResult{OK: true, Message: fmt.Sprintf("已切换到 %s（当前：%s）。", name, active)}, http.StatusOK
 	case http.StatusAccepted:
-		return actionResult{OK: true, Pending: true, Message: fmt.Sprintf("已选择 %s 作为起始节点，需要重启 Yamabiko 后才会生效。", name)}, http.StatusOK
+		return actionResult{OK: true, Pending: true, Message: fmt.Sprintf("已选择 %s 作为起始节点，需要重启 TsuBasa 后才会生效。", name)}, http.StatusOK
 	default:
 		return actionResult{OK: false, Message: "切换失败：" + ctlErr(res)}, http.StatusBadGateway
 	}
@@ -1386,7 +1386,7 @@ func (p *panel) routes() http.Handler {
 			if p.runningSocks() {
 				writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "配置已保存到主配置；本地代理模式请重启核心后生效。"})
 			} else {
-				writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "配置已保存（核心未运行，启动/重启 Yamabiko 后生效）。"})
+				writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "配置已保存（核心未运行，启动/重启 TsuBasa 后生效）。"})
 			}
 		default:
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -1406,7 +1406,7 @@ func (p *panel) routes() http.Handler {
 			writeJSON(w, http.StatusBadGateway, actionResult{OK: false, Message: "停止失败：" + ctlErr(res)})
 			return
 		}
-		writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "已请求停止 Yamabiko 核心。"})
+		writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "已请求停止 TsuBasa 核心。"})
 	}))
 	mux.HandleFunc("/api/defaults/restore", p.guard(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {

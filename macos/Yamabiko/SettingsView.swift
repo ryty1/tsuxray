@@ -6,7 +6,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("通用") {
-                Toggle("开机自动启动 Yamabiko", isOn: Binding(
+                Toggle("开机自动启动 TsuBasa", isOn: Binding(
                     get: { manager.launchAtLogin },
                     set: { manager.setLaunchAtLogin($0) }
                 ))
@@ -20,7 +20,7 @@ struct SettingsView: View {
                     Text("浅色").tag("light")
                     Text("深色").tag("dark")
                 }
-                Text("关闭主窗口后，Yamabiko 会保留在菜单栏继续运行；从菜单栏图标可以启停核心或退出。")
+                Text("关闭主窗口后，TsuBasa 会保留在菜单栏继续运行；从菜单栏图标可以启停核心或退出。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
