@@ -14,7 +14,7 @@
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
 | **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 89` | `TsuBasa-0.4.7-build89.ipa` |
-| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.03 核心（含本地修改）+ 本地 Go 面板 | `314.03-split1 / build 38` | `TsuBasa-314.03-macOS-arm64-unofficial-changed-core.dmg` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.03 核心（含本地修改）+ 本地 Go 面板 | `314.03-split2 / build 39` | `TsuBasa-314.03-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.03 专用） | 核心 `314.03` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -51,8 +51,8 @@
 
 - 文件：`TsuBasa-314.03-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`314.03-split1 / build 38`，核心 `yamabiko 314.03`，arm64，面板内嵌 v13 规则
-- SHA-256：`30d1c1032e5ec61220559f31ffc8f33e8c1594a5afa3386937a8a796faf2b5ff`
+- 应用版本：`314.03-split2 / build 39`，核心 `yamabiko 314.03`，arm64，面板内嵌 v13 规则
+- SHA-256：`d35b254696acad5e67c5fb016aab9c668dccb8117387204641364a09fe9623c3`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -127,7 +127,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 节点探测（`/nodes`）：`faketcp-auto + look=quic` 走 UDP 探测，全部节点可显示延迟与有效性
 - 多路径卡片：显示真实被选为承载的 `selected` 路径，流量占比按 selected 路径归一化
 - 面板字段模型保留 `names.at-once` 与 `route.default-lane`
-- **Mesh 组网（314.03-split1 新增）**：面板新增「组网」页，可创建网络、粘贴邀请码/分享码加入、离开网络、查看成员与公网地址，并把带 exit 权限的成员设为当前出口；需 TUN 全局模式（本地代理 SOCKS 不支持 Mesh）
+- **Mesh 组网（314.03-split2 新增）**：面板新增「组网」页，可创建网络、粘贴邀请码/分享码加入、离开网络、查看成员与公网地址，并把带 exit 权限的成员设为当前出口；需 TUN 全局模式（本地代理 SOCKS 不支持 Mesh）
 - 面板/窗口/菜单统一显示 **TsuBasa**，面板侧边栏使用土拨鼠应用图标 logo；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
 - 面板保留 314.03 新字段 `renew-flows`（同会话续流）与 `route.default-lane`；sni 下拉默认「自动」
 - 非官方 DMG 文件名含 `unofficial-changed-core`；应用与 DMG 内含上游 `LICENSE` / `NOTICE`
@@ -337,7 +337,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **314.03-split1 / build 38** | 稳定性：面板进程异常退出时自动重启；新增 `~/Library/Logs/Yamabiko/app.log` 记录启动/退出/面板事件；菜单栏「停止核心（断开代理）」移至「重启核心」下方并明确文案，减少误触 |
+| **314.03-split2 / build 39** | 稳定性：面板进程异常退出时自动重启；新增 `~/Library/Logs/Yamabiko/app.log` 记录启动/退出/面板事件；菜单栏「停止核心（断开代理）」移至「重启核心」下方并明确文案，减少误触 |
 | **314.03-split5 / build 36** | 文档全面更新：README / iOS / macOS 说明 / 安装说明统一 TsuBasa 命名，补充 314.03、移除 Xray、新图标、面板更新说明 |
 | **314.03-split4 / build 35** | 面板侧边栏改用土拨鼠应用图标 logo（128×128 内嵌，离线可用） |
 | **314.03-split4 / build 34** | 面板/窗口/菜单/提示统一改名 TsuBasa；「代理」页不再显示延迟（顶栏 RTT 仅首页显示，首页保留延迟统计与节点延迟）；安装说明同步 |

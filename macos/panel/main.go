@@ -31,7 +31,7 @@ import (
 //go:embed index.html rules/groups/*.txt
 var assets embed.FS
 
-const panelVersion = "314.03-split1"
+const panelVersion = "314.03-split2"
 
 type ctlResult struct {
 	code int

@@ -1,4 +1,4 @@
-# TsuBasa macOS（314.03-split1 / build 38，非官方构建）
+# TsuBasa macOS（314.03-split2 / build 39，非官方构建）
 
 > **Unofficial build — changed core**：本目录与发布包不是 AFK-in-RL 官方 Yamabiko 构建，核心经过本地修改（`core-patch/`）。
 > 上游 yamabiko 按 PolyForm Noncommercial 1.0.0 许可发布：`LICENSE` 与 `NOTICE` 位于本目录，也会随 DMG 根目录及 `TsuBasa.app/Contents/Resources/` 一并分发。
@@ -19,14 +19,14 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.03 核心（ar
 | `LICENSE`、`NOTICE` | 上游 yamabiko 的许可证（PolyForm Noncommercial 1.0.0）与版权声明；同时复制进 app 包和 DMG 根目录 |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
 
-## 314.03 核心与 Mesh 组网（314.03-split1 / build 38）
+## 314.03 核心与 Mesh 组网（314.03-split2 / build 39）
 
 - 核心同步上游 **yamabiko 314.03**（tsubasa v1.314.3）：安全修复（持有密码者可结束服务端/耗尽内存、流编号/网络地址会话攻击）、Mac fake-TCP 与其他 VPN 共存、fake-TCP 上传性能大幅提升、控制面 socket 回退修复、新配置字段 `server-ports`（面板已保留读写）。
 - `core-patch/core.patch` 基于 314.03 重做，SOCKS 本地代理多节点/策略组/TUN 策略组/DNS 刷新/`route.default-lane` 等本地补丁全部保留；`go test ./internal/yamabiko/` 通过。
 - 面板新增「组网」页（Mesh）：调用核心控制面 `GET /mesh`、`POST /mesh/new|join|leave`，支持创建网络、粘贴服务端邀请码/分享码加入、离开网络、查看成员/权限/公网地址，并把带 `exit` 权限的成员设为当前出口（`NAME.internal`）。
 - Mesh 仅在 **TUN 全局模式** 下生效（上游限制：Mesh 节点需要适配器）；本地代理 SOCKS 模式不支持，面板会提示。加入后的成员信息保存在配置目录旁 `mesh/`，重启核心仍保持。
 
-## 界面命名与面板更新（314.03-split1 / build 38）
+## 界面命名与面板更新（314.03-split2 / build 39）
 
 - 应用显示名/窗口标题/菜单栏/面板/提示文案统一为 **TsuBasa**（内部配置目录 `~/Library/Application Support/Yamabiko`、日志目录、helper 名与 `X-Yamabiko-Panel` 请求头保留兼容，不迁移用户配置）。
 - 面板侧边栏品牌 logo 改用应用图标上的土拨鼠（128×128 PNG 内嵌进 `panel/index.html`，离线可用）。
@@ -34,36 +34,36 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.03 核心（ar
 - 应用图标由原图 `1.png` 中心裁切铺满 1024×1024（无补边），生成 `AppIcon.icns` / iOS AppIcon。
 - 安装说明同步版本号、配置路径与界面说明。
 
-## sni 默认项文案（314.03-split1 / build 38）
+## sni 默认项文案（314.03-split2 / build 39）
 
 - 设置页与节点编辑弹窗的 sni 下拉默认项改为「自动」（去掉括号说明）。
 
-## 面板节点编辑（314.03-split1 / build 38）
+## 面板节点编辑（314.03-split2 / build 39）
 
 - 节点卡片新增「编辑」按钮：可修改节点名、服务器、端口、密码、传输（faketcp-auto/udp/faketcp）、伪装 look（quic/tls/关）、伪装域名 sni（自动 / 29 个 Akamai 站点 / 自定义…）。
 - 保存时生成干净的 314.03 链接（`transport/look/sni/hello/via/ip/also`），保留原链接的 `via`/`ip`/`also`；改名时同步更新 `active` 与 `[lanes]` 引用；保存后重启核心生效。
 
-## 面板精简（314.03-split1 / build 38）
+## 面板精简（314.03-split2 / build 39）
 
 - 面板设置删除 Copa CC（`cc.mode` / `cc.enabled`）控件，保存时不再写 `[cc]`（314.03 默认关闭）；示例配置同步移除 `[cc]`。
 - 保留「伪装 look（look）」与「伪装域名（look-name / sni）」下拉（默认自动，内置 29 个 Akamai 站点，保留当前自定义值）。
 
-## 伪装 sni 可选下拉（314.03-split1 / build 38）
+## 伪装 sni 可选下拉（314.03-split2 / build 39）
 
 - 面板设置新增「伪装 look（look）」下拉（`quic` / `tls` / 关闭）和「伪装域名（look-name / sni）」下拉：
   - 默认「自动（默认，29 个 Akamai 站点）」= `look-name` 留空，客户端自动选站；
   - 内置 29 个 Akamai HTTP/3 站点；配置里已有的自定义 `look-name` 会作为当前自定义项保留；
   - 保存时写回 `look` / `look-name`，核心重启后生效。
 
-## 314.03 专用参数清理（314.03-split1 / build 38）
+## 314.03 专用参数清理（314.03-split2 / build 39）
 
 - 严格只接受 314.03 canonical 链接字段 `transport/look/sni/hello/via/ip/also`；旧 `x-transport`、`transport=tcp/auto`、`look=tls(udp)`、`obfs` 等别名直接拒绝。
 - 面板移除 `obfs` 开关与 `obfs_prefix` 字段；传输选项只保留 `faketcp-auto` / `udp` / `faketcp`；`cc.mode` 标签去掉旧“节点链接 cc= 优先”。
 - 删除旧 `macfix` 预处理：314.03 已原生支持 macOS `route.rules` 的 `cidr` 规则，不再删除地址规则，也不再改写已废弃的 `apps.enabled`；`yamabiko-helper` 不再调用 `fix-macos`。
 - 移除状态接口旧扁平字段回退（只读 `stats`）；示例配置/安装说明链接改为 `?transport=faketcp-auto&look=quic&hello=browser#名字`，去掉 `fec/cc/streams/hop` 与 `[obfs]` 示例。
-- 核心/面板版本 `314.03-split1 / build 38`。
+- 核心/面板版本 `314.03-split2 / build 39`。
 
-## 314.03 适配（314.03-split1 / build 38）
+## 314.03 适配（314.03-split2 / build 39）
 
 - 核心同步上游 **yamabiko 314.03**（313.70/314.03）：修复旧服务端/客户端可被伪造报告或单个数据报停止的安全问题；内存占用大幅降低；规则引擎支持 port/tcp/udp/device/country/geosite/lua/ask/tree 与多出口 lane；Mac 原生支持 `transport=faketcp`/`faketcp-auto`（BPF，无需驱动/防火墙规则）；QUIC look 数据报不超过 1250 字节、自动站点改为 29 个 Akamai 站点。
 - `core-patch/core.patch` 基于 v314.03 重做：本地代理 `socks-listen` 模式仍支持 `nodes` + `[lanes]` + `route.rules`/`route.direct`/`route.domestic` 分流与多节点；TUN 策略组 `direct`/`block`/`proxy` 改写为规则生效；启动/退出 TUN 刷新 macOS DNS 缓存；`/nodes` 允许 `faketcp-auto + look=quic` 走 UDP 探测；`paths` 面板显示 `selected` 字段。
@@ -142,6 +142,6 @@ xattr -cr /Applications/TsuBasa.app
 
 ## 版本
 
-- 应用版本：`314.03-split1`，build `38`
+- 应用版本：`314.03-split2`，build `39`
 - 核心：`yamabiko 314.03 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.70/314.03：修复服务端被单数据报/伪造报告停止、内存大幅优化、规则引擎扩展与 macOS fake-TCP 等）
-- 面板：`yamabiko-panel 314.03-split1`
+- 面板：`yamabiko-panel 314.03-split2`
