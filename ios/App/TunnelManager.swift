@@ -623,21 +623,21 @@ final class TunnelManager: ObservableObject {
         }
     }
 
-    private func control(_ method: String, _ target: String) async -> TunnelAnswer? {
-        guard let data = await send(TunnelRequest(op: "control", method: method, target: target))
+    private func control(_ method: String, _ target: String, body: String = "") async -> TunnelAnswer? {
+        guard let data = await send(TunnelRequest(op: "control", method: method, target: target, body: body))
         else { return nil }
         return try? JSONDecoder().decode(TunnelAnswer.self, from: data)
     }
 
-    /// 给分流诊断页用：原样问核心控制面（GET /names、/names/try?name=…）。
-    func controlPublic(_ method: String, _ target: String) async -> TunnelAnswer? {
-        if let answer = await control(method, target) { return answer }
+    /// 给分流诊断页 / Mesh 组网页用：原样问核心控制面（GET /names、/mesh、POST /mesh/join 等）。
+    func controlPublic(_ method: String, _ target: String, body: String = "") async -> TunnelAnswer? {
+        if let answer = await control(method, target, body: body) { return answer }
         // sendProviderMessage 在无签名/自签包上送不到扩展（分流诊断
         // 一直「扩展没回」就是这个）：改走指令文件 + 快照回执，
         // 和切节点同一条已验证通的路。
         let id = UUID().uuidString
         guard CommandStore.write(Command(id: id, op: "control", exit: "",
-                                         lane: nil, method: method, target: target, body: "")) else { return nil }
+                                         lane: nil, method: method, target: target, body: body)) else { return nil }
         for _ in 0..<50 {
             try? await Task.sleep(nanoseconds: 200_000_000)
             if let reply = MirrorStore.read()?.reply, reply.id == id {

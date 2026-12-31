@@ -31,7 +31,7 @@ import (
 //go:embed index.html rules/groups/*.txt
 var assets embed.FS
 
-const panelVersion = "313.90-split6"
+const panelVersion = "314.03-split1"
 
 type ctlResult struct {
 	code int
@@ -1392,6 +1392,75 @@ func (p *panel) routes() http.Handler {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 		}
 	}))
+	// ---- Mesh（多 VPS / 自有机器组网，仅 TUN 适配器模式可用）----
+	mux.HandleFunc("/api/mesh", p.guard(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		res, err := p.call(http.MethodGet, "/mesh", nil, "", 6*time.Second)
+		if err != nil || res.code != http.StatusOK {
+			raw, _, _ := p.loadRaw()
+			state := "offline"
+			if strings.TrimSpace(raw.MeshDir) != "" {
+				state = "configured"
+			}
+			writeJSON(w, http.StatusOK, map[string]any{
+				"state": state, "mesh_dir": raw.MeshDir, "nodes": []any{}, "invitations": []any{},
+				"error": "核心未运行：Mesh 需要 TUN 模式且核心已启动（本地代理 SOCKS 模式不支持 Mesh）。",
+			})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(res.body)
+	}))
+	meshPost := func(path string, okMsg string) http.HandlerFunc {
+		return p.guard(func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodPost {
+				http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+				return
+			}
+			b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20+1))
+			if err != nil {
+				writeJSON(w, http.StatusBadRequest, actionResult{OK: false, Message: "读取请求失败：" + err.Error()})
+				return
+			}
+			if len(b) > 1<<20 {
+				writeJSON(w, http.StatusRequestEntityTooLarge, actionResult{OK: false, Message: "请求超过 1 MB 上限。"})
+				return
+			}
+			if len(strings.TrimSpace(string(b))) == 0 {
+				b = []byte("{}")
+			}
+			res, cerr := p.call(http.MethodPost, path, b, "application/json", 30*time.Second)
+			if cerr != nil {
+				writeJSON(w, http.StatusBadGateway, actionResult{OK: false, Message: "无法连接核心（Mesh 需要 TUN 模式且核心已启动）：" + cerr.Error()})
+				return
+			}
+			if res.code != http.StatusOK {
+				writeJSON(w, http.StatusBadGateway, actionResult{OK: false, Message: "Mesh 操作失败：" + friendlyErr(ctlErr(res))})
+				return
+			}
+			if strings.TrimSpace(okMsg) != "" {
+				var m map[string]any
+				if json.Unmarshal(res.body, &m) == nil && m != nil {
+					m["ok"] = true
+					m["message"] = okMsg
+					writeJSON(w, http.StatusOK, m)
+					return
+				}
+				writeJSON(w, http.StatusOK, actionResult{OK: true, Message: okMsg})
+				return
+			}
+			writeJSON(w, http.StatusOK, actionResult{OK: true, Message: "已完成"})
+		})
+	}
+	mux.HandleFunc("/api/mesh/new", meshPost("/mesh/new", "已创建 Mesh 网络"))
+	mux.HandleFunc("/api/mesh/join", meshPost("/mesh/join", "已加入 Mesh 网络"))
+	mux.HandleFunc("/api/mesh/leave", meshPost("/mesh/leave", "已离开 Mesh 网络"))
+	mux.HandleFunc("/api/mesh/ask", meshPost("/mesh", ""))
+
 	mux.HandleFunc("/api/quit", p.guard(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

@@ -62,6 +62,7 @@ type rawFields struct {
 	FECHARQ          bool        `json:"fec_harq"`
 	Look             string      `json:"look"`
 	LookName         string      `json:"look_name"`
+	ServerPorts      []uint16    `json:"server_ports,omitempty"`
 	LookCut          []string    `json:"look_cut,omitempty"`
 	Domestic         string      `json:"domestic"`
 	Direct           []string    `json:"direct"`
@@ -396,6 +397,13 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	f.Look = look
 	if look != "" {
 		f.LookName = strings.TrimSpace(strAt(m, "look-name"))
+		if sp := strAt(m, "server-ports"); sp != "" {
+			for _, part := range strings.FieldsFunc(sp, func(r rune) bool { return r == ',' || r == ' ' }) {
+				if n, err := strconv.Atoi(strings.TrimSpace(part)); err == nil && n > 0 && n < 65536 {
+					f.ServerPorts = append(f.ServerPorts, uint16(n))
+				}
+			}
+		}
 	}
 
 	fec := mapOf(m, "fec")
@@ -545,6 +553,13 @@ func composeTOML(f rawFields, password string) string {
 	}
 	if name := strings.TrimSpace(f.LookName); name != "" {
 		fmt.Fprintf(&b, "look-name = %s\n", q(name))
+	}
+	if len(f.ServerPorts) > 0 {
+		parts := make([]string, 0, len(f.ServerPorts))
+		for _, p := range f.ServerPorts {
+			parts = append(parts, strconv.Itoa(int(p)))
+		}
+		fmt.Fprintf(&b, "server-ports = %s\n", strings.Join(parts, ", "))
 	}
 	if f.Mode != "" {
 		fmt.Fprintf(&b, "mode = %s\n", q(f.Mode))

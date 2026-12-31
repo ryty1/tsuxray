@@ -14,6 +14,8 @@ struct ContentView: View {
                 .tabItem { Label("节点", systemImage: "list.bullet.rectangle") }
             GroupsView()
                 .tabItem { Label("分组", systemImage: "square.stack.3d.up") }
+            MeshView()
+                .tabItem { Label("组网", systemImage: "network") }
             SettingsView()
                 .tabItem { Label("设置", systemImage: "gearshape") }
         }
