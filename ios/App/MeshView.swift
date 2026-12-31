@@ -18,10 +18,6 @@ struct MeshView: View {
         NavigationView {
             List {
                 Section {
-                    if !running {
-                        Text("请先在主页连接隧道（TUN 模式）后再加入或管理 Mesh。")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
                     HStack {
                         Text("状态")
                         Spacer()
@@ -80,7 +76,7 @@ struct MeshView: View {
                 } header: {
                     Text("加入 / 创建 / 离开")
                 } footer: {
-                    Text("邀请码来自服务端：./install.sh mesh invite；分享码来自：./install.sh mesh share。Mesh 需要 TUN 模式；本地代理（SOCKS）模式不支持。加入后重启隧道仍保持。")
+                    Text("邀请码来自服务端：./install.sh mesh invite；分享码来自：./install.sh mesh share。加入后重启隧道仍保持。")
                 }
 
                 Section {
@@ -143,7 +139,7 @@ struct MeshView: View {
         case "none": return "当前模式不支持 Mesh"
         case "out": return "已被移出网络"
         case "late": return "邀请已失效或过期"
-        default: return "未知 / 隧道未运行"
+        default: return "未连接"
         }
     }
 
