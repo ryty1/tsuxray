@@ -410,12 +410,7 @@ func (s *Stream) kept() uint64 {
 
 // tellDue says whether the peer is to be told again how far it may send.
 func (s *Stream) tellDue() bool {
-	kept := s.kept()
-	if kept >= s.said+s.step {
-		return true
-	}
-	w := s.window()
-	return kept+w >= s.recvMax+w/windowStep
+	return s.recvLimit() >= s.recvMax+s.window()/windowStep || s.kept() >= s.said+s.step
 }
 
 // window is how far ahead of its reader the stream lets the peer send: four times what the reader

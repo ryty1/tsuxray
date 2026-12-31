@@ -108,3 +108,6 @@ auto = false
 	_ = adapter.count()
 	_ = TsubasaLogs()
 }
+
+// Xray runs in this process with a SOCKS5 inbound on the loopback; the
+// extension's tun2socks carries the adapter's packets to it.

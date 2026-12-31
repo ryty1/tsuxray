@@ -261,9 +261,6 @@ func appendReset(b []byte, id uint64, code byte) []byte {
 // MEMBER, a TALLY ahead of them, and one more.
 const inlineFrames = 4
 
-// lastNumber is as far as packets are numbered, as QUIC's are: nothing that is added to a number wraps.
-const lastNumber = 1<<62 - 1
-
 // parsePacketInto splits a packet into its number, how far below that the
 // sender's watermark is, and its frames, which it appends to room: a packet
 // of no more frames than room has space for takes no allocation.
@@ -285,7 +282,7 @@ func parsePacketInto(p []byte, room []frame) (pn, below uint64, frames []frame, 
 	}
 	pn = r.uv()
 	below = r.uv()
-	if r.err != nil || pn == 0 || pn > lastNumber {
+	if r.err != nil || pn == 0 {
 		return 0, 0, nil, errShort
 	}
 	r.pn = pn
@@ -417,9 +414,7 @@ func parseFrames(r *reader, out []frame, reports bool) ([]frame, error) {
 			f.off = r.uv()
 		case fRepair, fBriefRepair, fWholeRepair:
 			f.typ, f.brief, f.uncut = fRepair, f.typ == fBriefRepair, f.typ == fWholeRepair
-			if f.off = r.uv(); f.off >= r.pn {
-				f.off = 0 // of no stripe there is: a repair comes after what it repairs
-			}
+			f.off = r.uv()
 			f.max = r.uv()
 			f.id = r.uv()
 			if f.brief {

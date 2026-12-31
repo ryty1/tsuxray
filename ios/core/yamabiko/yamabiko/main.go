@@ -61,7 +61,7 @@ var knownKeys = map[string]bool{
 	"cc.enabled":   true,
 	"cc.compete":   true, // read and not used: the panel wrote it into every file, until the rate control that had it was replaced
 	"obfs.enabled": true, "obfs.prefix": true,
-	"look": true, "look-name": true, "server-ports": true,
+	"look": true, "look-name": true,
 	"route.china-direct": true, "route.domestic": true, "route.direct": true, "route.rules": true, "route.refresh": true, "route.geosite": true, "route.ipv6": true, "route.split": true, "route.default-lane": true, // TsuXray local patch: MATCH fallback lane
 	"dns":          true,
 	"apps.enabled": true, "apps.smart-dns": true,
@@ -201,7 +201,7 @@ func prepare(doc *conf.Doc, verbose bool) (*prepared, error) {
 		FEC:       relay.FECConfig{Enabled: doc.Bool("fec.enabled", false), MaxGen: doc.Int("fec.gen", 16), MinRedundancy: doc.Int("fec.min", 0), ResidualTarget: doc.Float("fec.target", 0), HARQ: doc.Bool("fec.harq", true)},
 		CC:        doc.Bool("cc.enabled", false),
 		Obfs:      doc.Bool("obfs.enabled", false), ObfsPrefix: doc.Str("obfs.prefix", ""),
-		Look: configLook(doc), LookName: configLookName(doc), Ports: serverPorts(doc),
+		Look: configLook(doc), LookName: configLookName(doc),
 		Reorder:     doc.Bool("reorder", true),
 		ReorderHold: doc.Dur("reorder-hold", 0), ReorderDepth: doc.Int("reorder-depth", 0),
 		Paths:     doc.Int("paths", 1),
@@ -696,15 +696,11 @@ func run(path string, verbose bool) {
 	// does not answer is then said, and another can be chosen.
 	if addr := controlOf(doc); addr != "" {
 		stopControl, where, err := serveControl(addr, path, control)
-		switch {
-		case err == nil:
-			defer stopControl()
-			log.Printf("yamabiko: control plane at %s (/status · POST /switch?exit=NAME · /logs · POST /quit)", where)
-		case doc.Has("control"):
+		if err != nil {
 			anew.Fatalf("yamabiko: control: %v", err)
-		default:
-			log.Printf("yamabiko: the panel cannot ask this one, for there is no socket file: %v", err)
 		}
+		defer stopControl()
+		log.Printf("yamabiko: control plane at %s (/status · POST /switch?exit=NAME · /logs · POST /quit)", where)
 	}
 	up, err := live.await()
 	if err != nil {
@@ -834,7 +830,6 @@ func run(path string, verbose bool) {
 	begin(setGateway, ofGateway...)
 	defer eff.end()
 
-	log.Printf("yamabiko: all of it is in place, %v after the start", thisRun.Age())
 	<-ctx.Done()
 	waitDesk() // its resolvers' connections close while the routes still stand
 	waitWires(live.transports()...)
@@ -1106,12 +1101,6 @@ func configLook(d *conf.Doc) string {
 	default:
 		return v
 	}
-}
-
-// serverPorts is the servers' ports that alone are gone to, none for any that they have.
-func serverPorts(d *conf.Doc) []uint16 {
-	ports, _ := subscribe.ParsePorts(d.Strs("server-ports"))
-	return ports
 }
 
 // configLookName is the server name the config's look asks for. Without a look

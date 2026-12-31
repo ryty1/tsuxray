@@ -174,15 +174,11 @@ func runSocksMode(parent context.Context, doc *conf.Doc, cfg relay.Config, addrs
 			controlExits = controlExits[:n]
 		}
 		stopControl, where, err := runControl(addr, seen, controlExits, cfgPath, nil, nil, stop)
-		switch {
-		case err == nil:
-			defer stopControl()
-			log.Printf("yamabiko: control plane at %s", where)
-		case doc.Has("control"):
+		if err != nil {
 			return errors.New("control plane: " + err.Error())
-		default:
-			log.Printf("yamabiko: the panel cannot ask this one, for there is no socket file: %v", err)
 		}
+		defer stopControl()
+		log.Printf("yamabiko: control plane at %s", where)
 	}
 	if err := client.Start(ctx); err != nil {
 		if ctx.Err() != nil {
