@@ -243,10 +243,14 @@ struct HomeView: View {
     private var pathRows: [PathRow] {
         let configured = configuredPaths
         let live = tunnel.connected ? tunnel.paths : []
-        let count = max(configured, live.count)
-        return (0..<count).map { i in
-            if i < live.count {
-                let p = live[i]
+        // 314.03 核心会在配置的 paths 之外再开备用/试探通道（status.paths 里 active=false），
+        // 这里只展示配置的 paths 条：优先活跃通道，其余用待命通道补齐，避免出现 7、8 条「待命」。
+        let active = live.filter { ($0["active"] as? Bool) == true }
+        let rest = live.filter { ($0["active"] as? Bool) != true }
+        let picked = Array((active + rest).prefix(configured))
+        return (0..<configured).map { i in
+            if i < picked.count {
+                let p = picked[i]
                 return PathRow(
                     id: i,
                     active: (p["active"] as? Bool) == true,

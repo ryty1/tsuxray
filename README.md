@@ -13,7 +13,7 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 89` | `TsuBasa-0.4.7-build89.ipa` |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 90` | `TsuBasa-0.4.7-build90.ipa` |
 | **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.03 核心（含本地修改）+ 本地 Go 面板 | `314.03-split2 / build 39` | `TsuBasa-314.03-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.03 专用） | 核心 `314.03` | [`server/install.sh`](server/install.sh) |
 
@@ -42,9 +42,9 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build89.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 89`，核心 `314.03`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`434cee361fe1a664ed973019ba3e8754a8a408d8ce574832779123cd7b7c40da`
+- 文件：`TsuBasa-0.4.7-build90.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 90`，核心 `314.03`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`a9b87e9a16c7b0024c55837a29a62436fcb3303edd007df5249bd2882f259ac1`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
@@ -95,7 +95,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 ### 功能
 
 - 仅 **tsubasa 隧道**（yamabiko 核心直接驱动系统适配器）；build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`
-- **Mesh 组网（0.4.7 / build 89 新增）**：在「组网」页粘贴服务端 `./install.sh mesh invite` 的邀请码或 `mesh share` 分享码即可加入自有机器/多 VPS 网络；可查看成员、把带 exit 权限的机器设为当前出口，成员名（如 `nas.internal`）由核心自动分流；需 TUN 模式且隧道运行中
+- **Mesh 组网（0.4.7 / build 90 新增）**：在「组网」页粘贴服务端 `./install.sh mesh invite` 的邀请码或 `mesh share` 分享码即可加入自有机器/多 VPS 网络；可查看成员、把带 exit 权限的机器设为当前出口，成员名（如 `nas.internal`）由核心自动分流；需 TUN 模式且隧道运行中
 - 应用显示名统一 **TsuBasa**，使用土拨鼠新图标；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
 - 在线分组分流：连接/更新时拉取远程分组规则并缓存，失败使用上次缓存；当前规则 v13（2026-12-29 去重）；分组页可为每组单独选择节点或直连
 - 多路径、`route.default-lane`、懒加载 lane、`cc=auto` 按实测丢包自动开关 Copa、`hello=browser`、`look=quic`、`streams.tcp`
@@ -280,7 +280,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build89.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build90.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -315,6 +315,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.7 / build 90** | 多路径 UI 只显示配置的 paths 条（活跃优先），隐藏 314.03 核心额外备用/试探通道 |
 | **0.4.7 / build 89** | 核心同步 tsubasa/yamabiko **314.03**；新增「组网」Mesh 页面：加入/创建/离开网络、查看成员与出口、切换 Mesh 出口（TUN 模式）；修复 314.03 服务端安全与 fake-TCP 性能问题 |
 | **0.4.6 / build 87** | sni 下拉默认项文案简化为「自动」（去掉括号说明）；macOS 面板同步 |
 | **0.4.6 / build 86** | IPA 移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，仅保留 tsubasa 隧道；应用显示名改 TsuBasa，新图标 |
