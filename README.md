@@ -13,9 +13,9 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 91` | `TsuBasa-0.4.7-build91.ipa` |
-| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 313.90 核心（含本地修改）+ 本地 Go 面板 | `313.90-split7 / build 40` | `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg` |
-| **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.03 专用） | 核心 `313.90` | [`server/install.sh`](server/install.sh) |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 92` | `TsuBasa-0.4.7-build92.ipa` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.03 核心（含本地修改）+ 本地 Go 面板 | `314.03-split3 / build 41` | `TsuBasa-314.03-macOS-arm64-unofficial-changed-core.dmg` |
+| **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.03 专用） | 核心 `314.03` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
 - 上游项目：[AFK-in-RL/tsubasa](https://github.com/AFK-in-RL/tsubasa) · [AFK-in-RL/yamabiko](https://github.com/AFK-in-RL/yamabiko)
@@ -42,17 +42,17 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build91.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 91`，核心 `313.90`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`3ce746f62a1717cb9b5c9c5456d07e722932ef03dedf3e42827e9ec7a3f32169`
+- 文件：`TsuBasa-0.4.7-build92.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 92`，核心 `314.03`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`3223bb896602be642db38f335909d488318f9618e35a1985fb771c63f1b9e76d`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
 
-- 文件：`TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg`
+- 文件：`TsuBasa-314.03-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`313.90-split7 / build 40`，核心 `yamabiko 313.90`，arm64，面板内嵌 v13 规则
-- SHA-256：`7ead3a0762c1d4d0048ac01b00a5ef2711eedb8ba4858b9f9c885da2c8e41cad`
+- 应用版本：`314.03-split3 / build 41`，核心 `yamabiko 314.03`，arm64，面板内嵌 v13 规则
+- SHA-256：`bf0e5228b64460c63012ec10978677b36e7cbe87db5c5f60514012cec12ec923`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -66,7 +66,7 @@
 bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/install.sh)
 ```
 
-- 固定核心 `313.90`（314.03 专用，不兼容旧核心/旧链接字段），下载官方 `tsubasa-314.03-linux-{amd64,arm64}.tar.gz` 并用 `SHA256SUMS-314.03` 校验
+- 固定核心 `314.03`（314.03 专用，不兼容旧核心/旧链接字段），下载官方 `tsubasa-314.03-linux-{amd64,arm64}.tar.gz` 并用 `SHA256SUMS-314.03` 校验
 - **安全更新**：313.44+ 修复 313.43 及更早服务端可被持有密码者/单个数据报/伪造报告停止的问题，旧服务端请尽快升级
 - 节点链接只输出 314.03 核心实际解析的字段：`transport=faketcp-auto&look=quic[&sni=域名]&hello=browser#节点名`；不再输出 `fec/cc/streams/hop/obfs/ip` 等旧版或应用侧干扰参数
 - 详细说明：[`server/README.md`](server/README.md)
@@ -95,7 +95,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 ### 功能
 
 - 仅 **tsubasa 隧道**（yamabiko 核心直接驱动系统适配器）；build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`
-- **Mesh 组网（0.4.7 / build 91 新增）**：在「组网」页粘贴服务端 `./install.sh mesh invite` 的邀请码或 `mesh share` 分享码即可加入自有机器/多 VPS 网络；可查看成员、把带 exit 权限的机器设为当前出口，成员名（如 `nas.internal`）由核心自动分流；需 TUN 模式且隧道运行中
+- **Mesh 组网（0.4.7 / build 92 新增）**：在「组网」页粘贴服务端 `./install.sh mesh invite` 的邀请码或 `mesh share` 分享码即可加入自有机器/多 VPS 网络；可查看成员、把带 exit 权限的机器设为当前出口，成员名（如 `nas.internal`）由核心自动分流；需 TUN 模式且隧道运行中
 - 应用显示名统一 **TsuBasa**，使用土拨鼠新图标；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
 - 在线分组分流：连接/更新时拉取远程分组规则并缓存，失败使用上次缓存；当前规则 v13（2026-12-29 去重）；分组页可为每组单独选择节点或直连
 - 多路径、`route.default-lane`、懒加载 lane、`cc=auto` 按实测丢包自动开关 Copa、`hello=browser`、`look=quic`、`streams.tcp`
@@ -127,7 +127,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 节点探测（`/nodes`）：`faketcp-auto + look=quic` 走 UDP 探测，全部节点可显示延迟与有效性
 - 多路径卡片：显示真实被选为承载的 `selected` 路径，流量占比按 selected 路径归一化
 - 面板字段模型保留 `names.at-once` 与 `route.default-lane`
-- **Mesh 组网（313.90-split7 新增）**：面板新增「组网」页，可创建网络、粘贴邀请码/分享码加入、离开网络、查看成员与公网地址，并把带 exit 权限的成员设为当前出口；需 TUN 全局模式（本地代理 SOCKS 不支持 Mesh）
+- **Mesh 组网（314.03-split3 新增）**：面板新增「组网」页，可创建网络、粘贴邀请码/分享码加入、离开网络、查看成员与公网地址，并把带 exit 权限的成员设为当前出口；需 TUN 全局模式（本地代理 SOCKS 不支持 Mesh）
 - 面板/窗口/菜单统一显示 **TsuBasa**，面板侧边栏使用土拨鼠应用图标 logo；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
 - 面板保留 314.03 新字段 `renew-flows`（同会话续流）与 `route.default-lane`；sni 下拉默认「自动」
 - 非官方 DMG 文件名含 `unofficial-changed-core`；应用与 DMG 内含上游 `LICENSE` / `NOTICE`
@@ -280,7 +280,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build91.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build92.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -289,7 +289,7 @@ bash install.sh mesh off
   ```bash
   cd macos
   bash build-dmg.sh
-  # 输出：~/Desktop/TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg
+  # 输出：~/Desktop/TsuBasa-314.03-macOS-arm64-unofficial-changed-core.dmg
   ```
 - 脚本会重建 `yamabiko-panel`、编译并裁剪 `TsuBasa.app`、复制 `LICENSE`/`NOTICE` 进 app 与 DMG 根目录、ad-hoc 签名并校验
 
@@ -302,17 +302,18 @@ bash -n server/install.sh
 - 更新核心通过官方 release tarball + `SHA256SUMS-<VERSION>` 校验，失败自动回滚
 ---
 
-## 313.90 客户端 + 314.03 服务端说明
+## 314.03 客户端 + 服务端说明
 
-- 客户端（IPA/DMG）核心回退到 **313.90**：314.03 客户端多路径会额外打开最多 16 条备用/试探通道，在部分网络下导致大量 UDP 流被切断/断网；回退后恢复昨天稳定表现，同时保留 Mesh UI、新面板 UI、TsuBasa 命名/图标。
-- 服务端脚本保持 **314.03**（安全修复：持有密码者无法结束服务端/耗尽内存等），313.90 客户端与 314.03 服务端兼容。
+- 客户端（IPA/DMG）核心已更新到 **314.03**，并加入本地修复：把多路径上限限制为 `paths+1`（避免上游 314.03 的 `2*paths+2` 额外 16 条备用/试探通道导致 UDP 被切断/断网）。
+- 服务端脚本同步 **314.03**（安全修复：持有密码者无法结束服务端/耗尽内存、流编号/网络地址会话攻击修复）。
+- 保留 Mesh UI、新面板 UI、TsuBasa 命名/图标。
 
 ## 314.03 / TsuBasa 说明
 
 - 核心同步 tsubasa / yamabiko **314.03**：修复持有密码者可结束服务端/耗尽内存、流编号与网络地址会话攻击；Mac fake-TCP 可与其他 VPN 共存；fake-TCP 上传性能大幅提升；面板控制 socket 回退修复；`server-ports` 新字段。
 - iOS/macOS 客户端新增 Mesh 组网支持（加入/创建/离开、成员与出口管理、切换 Mesh 出口，需 TUN 模式）。
 - IPA 已移除 Xray 核心、libXray、HevSocks5Tunnel 与相关节点 UI/配置，仅保留 tsubasa 隧道。
-- IPA 与 DMG 应用统一改名 **TsuBasa**，统一使用新图标（源图 `~/Desktop/1.png`）；DMG 产物为 `TsuBasa-313.90-macOS-arm64-unofficial-changed-core.dmg`。
+- IPA 与 DMG 应用统一改名 **TsuBasa**，统一使用新图标（源图 `~/Desktop/1.png`）；DMG 产物为 `TsuBasa-314.03-macOS-arm64-unofficial-changed-core.dmg`。
 
 ## 版本演进记录
 
@@ -320,7 +321,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **0.4.7 / build 91** | 多路径 UI 只显示配置的 paths 条（活跃优先），隐藏 314.03 核心额外备用/试探通道 |
+| **0.4.7 / build 92** | 多路径 UI 只显示配置的 paths 条（活跃优先），隐藏 314.03 核心额外备用/试探通道 |
 | **0.4.7 / build 89** | 核心同步 tsubasa/yamabiko **314.03**；新增「组网」Mesh 页面：加入/创建/离开网络、查看成员与出口、切换 Mesh 出口（TUN 模式）；修复 314.03 服务端安全与 fake-TCP 性能问题 |
 | **0.4.6 / build 87** | sni 下拉默认项文案简化为「自动」（去掉括号说明）；macOS 面板同步 |
 | **0.4.6 / build 86** | IPA 移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，仅保留 tsubasa 隧道；应用显示名改 TsuBasa，新图标 |
@@ -343,7 +344,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **313.90-split7 / build 40** | 稳定性：面板进程异常退出时自动重启；新增 `~/Library/Logs/Yamabiko/app.log` 记录启动/退出/面板事件；菜单栏「停止核心（断开代理）」移至「重启核心」下方并明确文案，减少误触 |
+| **314.03-split3 / build 41** | 稳定性：面板进程异常退出时自动重启；新增 `~/Library/Logs/Yamabiko/app.log` 记录启动/退出/面板事件；菜单栏「停止核心（断开代理）」移至「重启核心」下方并明确文案，减少误触 |
 | **314.03-split5 / build 36** | 文档全面更新：README / iOS / macOS 说明 / 安装说明统一 TsuBasa 命名，补充 314.03、移除 Xray、新图标、面板更新说明 |
 | **314.03-split4 / build 35** | 面板侧边栏改用土拨鼠应用图标 logo（128×128 内嵌，离线可用） |
 | **314.03-split4 / build 34** | 面板/窗口/菜单/提示统一改名 TsuBasa；「代理」页不再显示延迟（顶栏 RTT 仅首页显示，首页保留延迟统计与节点延迟）；安装说明同步 |

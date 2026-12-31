@@ -1,4 +1,4 @@
-TsuBasa 313.90-split7（build 40）— macOS（Apple Silicon / M 系列芯片）
+TsuBasa 314.03-split3（build 41）— macOS（Apple Silicon / M 系列芯片）
 非官方构建（Unofficial build，core changed）：不是 AFK-in-RL 官方发布，yamabiko 核心含本地补丁；
 上游 LICENSE（PolyForm Noncommercial 1.0.0）与 NOTICE 随 DMG 根目录和 app 内 Resources 一并提供。
 ================================================================
