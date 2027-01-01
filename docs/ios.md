@@ -3,19 +3,19 @@
 TsuBasa 的 iOS 客户端：仅 tsubasa 隧道（已移除 Xray 核心），iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build92.ipa`（SHA-256 `3223bb896602be642db38f335909d488318f9618e35a1985fb771c63f1b9e76d`）。
+下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build93.ipa`（SHA-256 `50a714a5e25f985b0a6a0b8d5c55f2aadc7e714dcef29c44b2d9f197fdbd3271`）。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `LICENSE`、`NOTICE` 分发。应用显示名为 **TsuBasa**（内部 target/bundle 文件名仍保留 `TsuXray` 以兼容升级）。
 
-当前版本 **0.4.7 / build 92**，隧道核心跟上上游 **yamabiko/tsubasa 314.03**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**，图标改为土拨鼠新 logo（原图 `1.png` 中心裁切铺满）。
+当前版本 **0.4.7 / build 93**，隧道核心跟上上游 **yamabiko/tsubasa 314.67**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**，图标改为土拨鼠新 logo（原图 `1.png` 中心裁切铺满）。
 
-## 0.4.7 / build 92（多路径只显示配置条数）
+## 0.4.7 / build 93（多路径只显示配置条数）
 
-- 314.03 核心会在配置的 `paths` 之外再开备用/试探通道（`status.paths` 里 `active=false`）；主页「多路径」改为只展示配置的 paths 条（优先活跃通道，待命通道补齐），不再出现 7、8 条待命。核心内部备用通道仍保留用于容灾/换端口。
+- 314.67 核心会在配置的 `paths` 之外再开备用/试探通道（`status.paths` 里 `active=false`）；主页「多路径」改为只展示配置的 paths 条（优先活跃通道，待命通道补齐），不再出现 7、8 条待命。核心内部备用通道仍保留用于容灾/换端口。
 
-## 0.4.7 / build 89（核心 314.03 + Mesh 组网）
+## 0.4.7 / build 89（核心 314.67 + Mesh 组网）
 
-- 核心 vendored 同步上游 **tsubasa / yamabiko 314.03**（tsubasa v1.314.3）；本地补丁（paths 上限 4、`route.default-lane`、懒加载 lane、wake 统计、`hello=browser` 探测一致、省电等）全部重放到 314.03。
+- 核心 vendored 同步上游 **tsubasa / yamabiko 314.67**（tsubasa v1.314.3）；本地补丁（paths 上限 4、`route.default-lane`、懒加载 lane、wake 统计、`hello=browser` 探测一致、省电等）全部重放到 314.67。
 - 新增「组网」Tab（`App/MeshView.swift`）：通过扩展控制面调用 `GET /mesh`、`POST /mesh/join`、`POST /mesh/new`、`POST /mesh/leave`、`POST /switch?exit=NAME.internal`，支持粘贴服务端邀请码/分享码加入 Mesh、创建网络、离开网络、查看成员/权限/公网地址，并把带 `exit` 权��的成员设为当前出口。
 - Mesh 仅在隧道运行（TUN 适配器模式）时可用；成员信息保存在扩展 `Application Support/yamabiko/mesh`，重启隧道仍保持；本地代理 SOCKS 不支持。
 - 清理已失效的 Xray 单元测试，`go test ./...` 通过。
@@ -32,33 +32,33 @@ CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未�
 
 ## 0.4.6 / build 85（编辑页精简）
 
-- 节点编辑页删除 Copa CC、`hop`、`max-rate`、`via` 输入项（这些不是 314.03 连接必需项；`via` 链接仍可导入保留，但不在编辑页显示）。
-- 配置不再写 `[cc]`（314.03 默认关闭 Copa）；保留 `[fec]`、`[streams]`、传输、look 与 sni 下拉。
+- 节点编辑页删除 Copa CC、`hop`、`max-rate`、`via` 输入项（这些不是 314.67 连接必需项；`via` 链接仍可导入保留，但不在编辑页显示）。
+- 配置不再写 `[cc]`（314.67 默认关闭 Copa）；保留 `[fec]`、`[streams]`、传输、look 与 sni 下拉。
 - 编辑页保留：密码、FEC、Streams、传输（udp/faketcp/faketcp-auto）、伪装 look（quic/tls/关）、伪装域名 sni 下拉（自动/29 个 Akamai 站点/自定义）。
 
 ## 0.4.6 / build 83（伪装 sni 可选下拉）
 
 - 节点编辑「伪装域名 (sni)」改为下拉选择：
-  - 默认「自动（默认，29 个 Akamai 站点）」= 不写 `sni=`，由 314.03 客户端按密码+服务器自动选站；
+  - 默认「自动（默认，29 个 Akamai 站点）」= 不写 `sni=`，由 314.67 客户端按密码+服务器自动选站；
   - 内置 29 个 Akamai HTTP/3 站点（与服务端 `relay/sites.go` 同步）；
   - 保留「自定义…」可手填其它 HTTP/3 域名；旧节点已填自定义域名会自动显示为自定义项。
 - 选中具体站点时导出/连接会带 `sni=该域名`；自动时不带 `sni=`。服务端无需设置 sni，会自动跟随客户端请求的域名。
 
-## 0.4.6 / build 82（314.03 专用参数清理，不向下兼容）
+## 0.4.6 / build 82（314.67 专用参数清理，不向下兼容）
 
-- 分享/导入链接只保留 314.03 核心实际解析的字段：`transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#名字`；不再输出或导入 `fec/cc/streams/hop/max-rate/obfs` 等应用侧旧参数。
+- 分享/导入链接只保留 314.67 核心实际解析的字段：`transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#名字`；不再输出或导入 `fec/cc/streams/hop/max-rate/obfs` 等应用侧旧参数。
 - 严格传输/look 校验：只接受 `transport=udp|faketcp|faketcp-auto` 与对应合法 look（`quic` 配 `udp/faketcp-auto`，`tls` 配 `faketcp`）；移除 `x-transport`、`transport=tcp/auto`、`look=tls(udp)` 等旧别名。
-- 固定使用 314.03 `hello=browser`（移除 hello 开关）；移除混淆 `obfs` 开关与 `[obfs]` 配置输出；移除每节点旧 `paths` 字段及其迁移逻辑；移除 google/youtube/facebook SNI 旧映射。
-- 设置页伪装说明更新为 314.03 / 29 个 Akamai HTTP/3 站点；`fec/cc/streams/hop/max-rate` 仍在客户端设置里按 314.03 配置项生效，但不进节点链接。
-- 其余同 build 81（核心 314.03、`PacketFlow.MemoryLeft`、唤醒不再无条件重启核心）。
+- 固定使用 314.67 `hello=browser`（移除 hello 开关）；移除混淆 `obfs` 开关与 `[obfs]` 配置输出；移除每节点旧 `paths` 字段及其迁移逻辑；移除 google/youtube/facebook SNI 旧映射。
+- 设置页伪装说明更新为 314.67 / 29 个 Akamai HTTP/3 站点；`fec/cc/streams/hop/max-rate` 仍在客户端设置里按 314.67 配置项生效，但不进节点链接。
+- 其余同 build 81（核心 314.67、`PacketFlow.MemoryLeft`、唤醒不再无条件重启核心）。
 
-## 0.4.6 / build 81（核心 314.03）
+## 0.4.6 / build 81（核心 314.67）
 
-- 核心 vendored 同步上游 **tsubasa / yamabiko 314.03**（wire protocol 2，与 310/312/313 客户端互通）：
+- 核心 vendored 同步上游 **tsubasa / yamabiko 314.67**（wire protocol 2，与 310/312/313 客户端互通）：
   - 313.44+ 安全修复（旧服务端可被单数据报/伪造报告停止）；iPhone 内存大幅优化（乱序包缓存/队列按块/限额、多下载并发更快、更少被系统 50MB 限制结束）；新规则引擎（port/tcp/udp/device/country/geosite/lua/ask/tree、多出口 lane 等）；QUIC look 1250 字节上限与 29 个 Akamai 自动站点；`via=`/streams 提速、低丢包握手更快、`faketcp-auto` 被限速数秒切换等。
-  - iOS 桥接适配：新增 `PacketFlow.MemoryLeft`（`memory_ios.go` 通过 cgo 调 `os_proc_available_memory()`）；`SetMemoryLimit` 改为 `tsubasa/memory.Keep`；保留全部本地补丁（paths 上限 4、`route.default-lane`、懒加载 lane、wake 统计、`hello=browser` 探测一致、`Tracef` 启动追踪）；规则 v13 去重语义与 314.03 规则引擎兼容。
+  - iOS 桥接适配：新增 `PacketFlow.MemoryLeft`（`memory_ios.go` 通过 cgo 调 `os_proc_available_memory()`）；`SetMemoryLimit` 改为 `tsubasa/memory.Keep`；保留全部本地补丁（paths 上限 4、`route.default-lane`、懒加载 lane、wake 统计、`hello=browser` 探测一致、`Tracef` 启动追踪）；规则 v13 去重语义与 314.67 规则引擎兼容。
   - 修复日志里反复出现 adapter/lane 重建：`wake()` 不再对锁屏 >30s 无条件触发核心重启；醒来只巡检，数据面真的全死才重启核心；网络接口切换仍由 pathMonitor 触发刷新。
-  - 更新依赖：`github.com/AFK-in-RL/tsubasa v1.314.03`、新增 `github.com/yuin/gopher-lua v1.1.2`（规则 Lua 条件）。
+  - 更新依赖：`github.com/AFK-in-RL/tsubasa v1.314.67`、新增 `github.com/yuin/gopher-lua v1.1.2`（规则 Lua 条件）。
 
 ## 0.4.6 / build 80（规则 v13 去重）
 

@@ -90,6 +90,9 @@ type rawFields struct {
 	NamesStale    string   `json:"names_serve_stale,omitempty"`
 
 	RenewFlows *bool `json:"renew_flows,omitempty"`
+	AskWhere   *bool `json:"ask_where,omitempty"`
+	Knock      *bool `json:"knock,omitempty"`
+	RouteAuto  *bool `json:"route_auto,omitempty"`
 	StreamsTCP *bool `json:"streams_tcp,omitempty"`
 	StreamsUDP *bool `json:"streams_udp,omitempty"`
 	StreamsH3  *bool `json:"streams_http3,omitempty"`
@@ -471,6 +474,9 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	f.NamesStale = strAt(names, "serve-stale")
 
 	f.RenewFlows = boolPtrAt(m, "renew-flows")
+	f.AskWhere = boolPtrAt(m, "ask-where")
+	f.Knock = boolPtrAt(m, "knock")
+	f.RouteAuto = boolPtrAt(m, "route.auto")
 	streams := mapOf(m, "streams")
 	f.StreamsTCP = boolPtrAt(streams, "tcp")
 	f.StreamsUDP = boolPtrAt(streams, "udp")
@@ -589,6 +595,12 @@ func composeTOML(f rawFields, password string) string {
 	}
 	if f.RenewFlows != nil {
 		fmt.Fprintf(&b, "renew-flows = %v\n", *f.RenewFlows)
+	}
+	if f.AskWhere != nil {
+		fmt.Fprintf(&b, "ask-where = %v\n", *f.AskWhere)
+	}
+	if f.Knock != nil {
+		fmt.Fprintf(&b, "knock = %v\n", *f.Knock)
 	}
 	if f.Hop != "" {
 		fmt.Fprintf(&b, "hop       = %s\n", q(f.Hop))

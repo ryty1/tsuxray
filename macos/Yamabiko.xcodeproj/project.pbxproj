@@ -220,7 +220,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 41;
+				CURRENT_PROJECT_VERSION = 42;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -232,7 +232,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 314.03-split3;
+				MARKETING_VERSION = 314.67-split1;
 				OBJROOT = "$(SRCROOT)/Build/Intermediates";
 				PRODUCT_BUNDLE_IDENTIFIER = org.afk-in-rl.yamabiko.app;
 				PRODUCT_NAME = TsuBasa;
@@ -251,7 +251,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 41;
+				CURRENT_PROJECT_VERSION = 42;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -263,7 +263,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 314.03-split3;
+				MARKETING_VERSION = 314.67-split1;
 				OBJROOT = "$(SRCROOT)/Build/Intermediates";
 				PRODUCT_BUNDLE_IDENTIFIER = org.afk-in-rl.yamabiko.app;
 				PRODUCT_NAME = TsuBasa;

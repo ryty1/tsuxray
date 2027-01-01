@@ -1,7 +1,7 @@
 diff -ruN a/configvalidate.go b/configvalidate.go
---- a/configvalidate.go	2026-12-31 00:35:55
-+++ b/configvalidate.go	2026-12-31 19:30:57
-@@ -280,9 +280,7 @@
+--- a/configvalidate.go	2026-12-31 23:20:10
++++ b/configvalidate.go	2027-01-01 09:24:44
+@@ -287,9 +287,7 @@
  		if active := configActive(d); active != "" && !seen[active] {
  			return fmt.Errorf("active node %q does not exist", active)
  		}
@@ -13,9 +13,9 @@ diff -ruN a/configvalidate.go b/configvalidate.go
  	}
  	if d.Has("exits") {
 diff -ruN a/control.go b/control.go
---- a/control.go	2026-12-31 00:35:55
-+++ b/control.go	2026-12-31 19:30:57
-@@ -116,7 +116,7 @@
+--- a/control.go	2026-12-31 23:20:10
++++ b/control.go	2027-01-01 09:24:44
+@@ -117,7 +117,7 @@
  func pathsJSON(paths []link.PathStat) []map[string]any {
  	out := make([]map[string]any, len(paths))
  	for i, p := range paths {
@@ -24,7 +24,7 @@ diff -ruN a/control.go b/control.go
  		if p.Known {
  			e["loss"] = p.Loss
  		}
-@@ -816,8 +816,10 @@
+@@ -856,8 +856,10 @@
  					n := job.n
  					// Under TCP headers too it is asked over UDP, which a server commonly takes
  					// beside: a check is not to load a driver. One that does not answer so may
@@ -38,34 +38,25 @@ diff -ruN a/control.go b/control.go
  					}
  					password := n.Password
 diff -ruN a/fields.go b/fields.go
---- a/fields.go	2026-12-31 00:35:55
-+++ b/fields.go	2026-12-31 19:30:57
-@@ -103,7 +103,9 @@
+--- a/fields.go	2026-12-31 23:20:10
++++ b/fields.go	2027-01-01 09:25:10
+@@ -107,6 +107,7 @@
  	// RouteGeosite is route.geosite, where the file is had from that geosite rules are of; "": where they
  	// are kept (names.Categories).
  	RouteGeosite string `json:"route_geosite,omitempty"`
--	Control      string `json:"control"`
-+	// RouteDefaultLane is route.default-lane (TsuXray local patch): MATCH fallback lane.
 +	RouteDefaultLane string `json:"route_default_lane,omitempty"`
-+	Control          string `json:"control"`
+ 	RouteMode    string `json:"route_mode,omitempty"` // route.mode: "global" has everything go by the server in use, whatever the rules say
+ 	Control      string `json:"control"`
  	Metrics      string `json:"metrics"`
- 	Reorder      bool   `json:"reorder"`
- 	ReorderHold  string `json:"reorder_hold"`  // as 40ms: how long a missing datagram is waited for
-@@ -216,9 +218,10 @@
- 		RouteRules:     ruleLines(d),
- 		RouteIPv6:      d.Str("route.ipv6", routeIPv6Block),
+@@ -228,6 +229,7 @@
  		RouteSplit:     d.Str("route.split", ""),
--		RouteRefresh:   d.Str("route.refresh", ""),
--		RouteGeosite:   d.Str("route.geosite", ""),
--		DNS:            dnsField(d),
-+		RouteRefresh:     d.Str("route.refresh", ""),
-+		RouteGeosite:     d.Str("route.geosite", ""),
+ 		RouteRefresh:   d.Str("route.refresh", ""),
+ 		RouteGeosite:   d.Str("route.geosite", ""),
 +		RouteDefaultLane: d.Str("route.default-lane", ""),
-+		DNS:              dnsField(d),
+ 		RouteMode:      d.Str("route.mode", ""),
+ 		DNS:            dnsField(d),
  		Control:        d.Str("control", ""),
- 		Metrics:        d.Str("metrics", ""),
- 		Reorder:        d.Bool("reorder", true),
-@@ -496,6 +499,9 @@
+@@ -521,6 +523,9 @@
  	}
  	if v := strings.TrimSpace(f.RouteSplit); v != "" {
  		fmt.Fprintf(&b, "split = %s\n", q(v))
@@ -76,9 +67,9 @@ diff -ruN a/fields.go b/fields.go
  	if v := strings.TrimSpace(f.AppsSmartDNS); v != "" {
  		fmt.Fprintf(&b, "\n[apps]\nsmart-dns = %s\n", q(v))
 diff -ruN a/lanes.go b/lanes.go
---- a/lanes.go	2026-12-31 00:35:55
-+++ b/lanes.go	2026-12-31 19:30:57
-@@ -68,6 +68,56 @@
+--- a/lanes.go	2026-12-31 23:20:10
++++ b/lanes.go	2027-01-01 09:25:10
+@@ -87,6 +87,56 @@
  // laneNames lists the lanes, in order.
  func laneNames(lanes map[string]laneExits) []string { return slices.Sorted(maps.Keys(lanes)) }
  
@@ -135,7 +126,7 @@ diff -ruN a/lanes.go b/lanes.go
  // validateLanes checks [lanes] as far as a config alone can say: the names,
  // and that the mode is one lanes work in. A lane set to a node the config
  // does not have is not refused here: a subscription may drop a node, and the
-@@ -77,9 +127,7 @@
+@@ -96,9 +146,7 @@
  	if err != nil || len(lanes) == 0 {
  		return err
  	}
@@ -146,13 +137,16 @@ diff -ruN a/lanes.go b/lanes.go
  	if len(d.Strs("nodes")) == 0 {
  		return fmt.Errorf("[lanes] sets each lane to a node: list the exits in nodes, as tsubasa:// links")
  	}
-@@ -112,11 +160,13 @@
- 	own   map[string]bool // the lanes that are an exit's, which a rule names itself
+@@ -135,6 +183,8 @@
+ 	rest  string          // the lane of what no rule sends by one; "": the default's
  	// weighs is whether a line of Lua goes by how far the exits are, which apps is told then.
  	weighs bool
 +	// fallback is route.default-lane (TsuXray local patch): lane of everything no rule names.
 +	fallback string
  }
+ 
+ // rests is w, by the lane that has what no rule sends by one.
+@@ -147,7 +197,7 @@
  
  func (r *laneRouting) ofPacket(pkt []byte) string {
  	if f, _, ok := approute.FlowOf(pkt); ok && !(f.UDP && f.Dst.Port() == 53) {
@@ -161,7 +155,7 @@ diff -ruN a/lanes.go b/lanes.go
  	}
  	if r.desk != nil {
  		if lane := r.desk.Lane(pkt); lane != "" {
-@@ -129,7 +179,25 @@
+@@ -160,7 +210,25 @@
  	return ""
  }
  
@@ -190,7 +184,7 @@ diff -ruN a/lanes.go b/lanes.go
  // was sent. The zero one is this program's own.
 diff -ruN a/lanes_control_test.go b/lanes_control_test.go
 --- a/lanes_control_test.go	1970-01-01 08:00:00
-+++ b/lanes_control_test.go	2026-12-31 19:30:57
++++ b/lanes_control_test.go	2027-01-01 09:24:44
 @@ -0,0 +1,56 @@
 +package yamabiko
 +
@@ -249,19 +243,19 @@ diff -ruN a/lanes_control_test.go b/lanes_control_test.go
 +	}
 +}
 diff -ruN a/liveclient.go b/liveclient.go
---- a/liveclient.go	2026-12-31 00:35:55
-+++ b/liveclient.go	2026-12-31 19:30:57
-@@ -425,6 +425,9 @@
+--- a/liveclient.go	2026-12-31 23:20:10
++++ b/liveclient.go	2027-01-01 09:25:10
+@@ -485,6 +485,9 @@
  	lanes := map[string]string{} // with those that hold the spares
- 	l.among = map[string][]string{}
+ 	l.set, l.among, l.by, l.last = map[string]laneExits{}, map[string][]string{}, map[string]string{}, map[string]bool{}
  	for lane, exits := range set {
 +		if len(exits) == 1 && isControlLane(exits[0]) {
 +			continue // TsuXray local patch: direct/block/proxy are rules, not clients
 +		}
- 		if lanes[lane] = exits[0]; len(exits) == 1 {
- 			continue
- 		}
-@@ -926,12 +929,22 @@
+ 		l.set[lane], l.by[lane], l.last[lane] = exits.words()
+ 		l.amongLocked(lane, lanes)
+ 	}
+@@ -1001,12 +1004,22 @@
  	return w
  }
  
@@ -274,9 +268,9 @@ diff -ruN a/liveclient.go b/liveclient.go
 +	return laneOfWay(w)
 +}
  
- // wayTo is where k goes now.
+ // wayTo is where k goes, which begins now.
  func (l *liveClient) wayTo(k flowKey) flows.Way {
- 	w := l.saidOf(k, k.Dst.Addr())
+ 	w := l.dealt(l.saidOf(k, k.Dst.Addr()), k, "")
 -	return l.shown(w, l.exitOf(laneOfWay(w)))
 +	lane := laneOfWay(w)
 +	if routing := l.routing.Load(); routing != nil {
@@ -285,15 +279,15 @@ diff -ruN a/liveclient.go b/liveclient.go
 +	return l.shown(w, l.exitOf(lane))
  }
  
- // exitOf is the exit that has a lane's new connections, or that it waits for.
-@@ -948,8 +961,11 @@
+ // dealt is w, by which k goes, which is for name if that is known, by the exit that it is dealt to.
+@@ -1032,8 +1045,11 @@
  // shown is w, by exit, as somebody is to see it: the lane that is an exit's own is not one that anybody named.
  func (l *liveClient) shown(w approute.Way, exit string) flows.Way {
- 	lane := laneOfWay(w)
+ 	lane, _, _ := strings.Cut(laneOfWay(w), spareOf)
 -	if routing := l.routing.Load(); routing != nil && routing.own[lane] {
 -		lane = defaultLane
 +	if routing := l.routing.Load(); routing != nil {
-+		lane = routing.laneOfWay(w)
++		lane, _, _ = strings.Cut(routing.laneOfWay(w), spareOf)
 +		if routing.own[lane] {
 +			lane = defaultLane
 +		}
@@ -301,8 +295,8 @@ diff -ruN a/liveclient.go b/liveclient.go
  	return flows.Way{Exit: exit, Lane: lane, By: w.By, Line: w.Line}
  }
 diff -ruN a/main.go b/main.go
---- a/main.go	2026-12-31 00:35:55
-+++ b/main.go	2026-12-31 19:31:23
+--- a/main.go	2026-12-31 23:20:10
++++ b/main.go	2027-01-01 09:25:10
 @@ -29,12 +29,14 @@
  	"net"
  	"net/netip"
@@ -350,16 +344,7 @@ diff -ruN a/main.go b/main.go
  // knownKeys is every config key yamabiko reads. Unknown keys are rejected so a
  // typo cannot silently disable a security or routing setting.
  var knownKeys = map[string]bool{
-@@ -62,7 +89,7 @@
- 	"cc.compete":   true, // read and not used: the panel wrote it into every file, until the rate control that had it was replaced
- 	"obfs.enabled": true, "obfs.prefix": true,
- 	"look": true, "look-name": true, "server-ports": true,
--	"route.china-direct": true, "route.domestic": true, "route.direct": true, "route.rules": true, "route.refresh": true, "route.geosite": true, "route.ipv6": true, "route.split": true,
-+	"route.china-direct": true, "route.domestic": true, "route.direct": true, "route.rules": true, "route.refresh": true, "route.geosite": true, "route.ipv6": true, "route.split": true, "route.default-lane": true, // TsuXray local patch: MATCH fallback lane
- 	"dns":          true,
- 	"apps.enabled": true, "apps.smart-dns": true,
- 	"apps.direct": true, "apps.smart": true, "apps.proxy": true,
-@@ -789,6 +816,7 @@
+@@ -829,6 +856,7 @@
  	defer func() {
  		if undoDNS != nil {
  			undoDNS()
@@ -367,18 +352,18 @@ diff -ruN a/main.go b/main.go
  		}
  	}()
  	begin(func(d *conf.Doc) error {
-@@ -801,6 +829,7 @@
- 			}
+@@ -842,6 +870,7 @@
  			undoDNS = undo
+ 			asksOnlyHere()
  			log.Printf("yamabiko: DNS via the tunnel: %v (dns = [] leaves the system's resolvers alone)", to)
 +			flushDNSCache()
  			return nil
  		}
  		if desk != nil {
 diff -ruN a/rules.go b/rules.go
---- a/rules.go	2026-12-31 00:35:55
-+++ b/rules.go	2026-12-31 19:30:57
-@@ -31,6 +31,9 @@
+--- a/rules.go	2026-12-31 23:20:10
++++ b/rules.go	2027-01-01 09:25:10
+@@ -33,6 +33,9 @@
  	each  bool                 // it is for each connection to say where it goes, and not for its name or address alone
  	out   bool                 // and one may go direct then
  	led   []netip.Prefix       // the devices that a line may refuse something, or ask about it: all that they send comes in for that
@@ -388,16 +373,16 @@ diff -ruN a/rules.go b/rules.go
  }
  
  // ways are where a rule may send what it is about without a lane or an exit.
-@@ -61,7 +64,7 @@
+@@ -64,7 +67,7 @@
  
  // routing is which lane a connection goes by by rs.
  func (rs ruleSet) routing(apps *appsRouter, desk *names.Desk) *laneRouting {
--	return &laneRouting{apps: apps, desk: desk, alone: rs.where, own: rs.own, weighs: rs.who.Reads["rtt"]}
-+	return &laneRouting{apps: apps, desk: desk, alone: rs.where, own: rs.own, weighs: rs.who.Reads["rtt"], fallback: rs.fallback}
+-	return &laneRouting{apps: apps, desk: desk, alone: rs.where, own: rs.own, rest: rs.rest, weighs: rs.who.Reads["rtt"]}
++	return &laneRouting{apps: apps, desk: desk, alone: rs.where, own: rs.own, rest: rs.rest, fallback: rs.fallback, weighs: rs.who.Reads["rtt"]}
  }
  
  // ruleLines are the rules of a configuration as they are written now. One of up to 313.43 has the
-@@ -100,6 +103,13 @@
+@@ -103,6 +106,13 @@
  	if rs.lanes, err = lanesFromDoc(d); err != nil {
  		return rs, err
  	}
@@ -411,7 +396,7 @@ diff -ruN a/rules.go b/rules.go
  	rs.own = map[string]bool{}
  	exits := map[string]string{}
  	for _, name := range exitsNamed(d) {
-@@ -140,6 +150,15 @@
+@@ -147,6 +157,15 @@
  		return strings.TrimPrefix(perhaps(name, there), "; ")
  	}
  	lines := slices.DeleteFunc(ruleLines(d), func(line string) bool { return line == "" || line[0] == '#' })
@@ -428,8 +413,8 @@ diff -ruN a/rules.go b/rules.go
  	for i, line := range lines {
  		kind, what, field, ok := rs.who.Fields(line)
 diff -ruN a/socksmode.go b/socksmode.go
---- a/socksmode.go	2026-12-31 00:35:55
-+++ b/socksmode.go	2026-12-31 19:30:57
+--- a/socksmode.go	2026-12-31 23:20:10
++++ b/socksmode.go	2027-01-01 09:24:44
 @@ -105,14 +105,30 @@
  // It runs until parent is done or the inbound fails. ready, when not nil, is
  // called once the inbound is listening, with the address it listens on.
@@ -490,7 +475,7 @@ diff -ruN a/socksmode.go b/socksmode.go
  		return err
 diff -ruN a/socksnodes.go b/socksnodes.go
 --- a/socksnodes.go	1970-01-01 08:00:00
-+++ b/socksnodes.go	2026-12-31 19:30:57
++++ b/socksnodes.go	2027-01-01 09:24:44
 @@ -0,0 +1,408 @@
 +// TsuXray local patch: multi-node and per-lane routing for the SOCKS/HTTP
 +// local-proxy mode. Each node used by the active lane or a policy lane gets
@@ -902,7 +887,7 @@ diff -ruN a/socksnodes.go b/socksnodes.go
 +}
 diff -ruN a/socksnodes_test.go b/socksnodes_test.go
 --- a/socksnodes_test.go	1970-01-01 08:00:00
-+++ b/socksnodes_test.go	2026-12-31 19:30:57
++++ b/socksnodes_test.go	2027-01-01 09:24:44
 @@ -0,0 +1,144 @@
 +package yamabiko
 +
@@ -1050,7 +1035,7 @@ diff -ruN a/socksnodes_test.go b/socksnodes_test.go
 +}
 diff -ruN a/socksroute.go b/socksroute.go
 --- a/socksroute.go	1970-01-01 08:00:00
-+++ b/socksroute.go	2026-12-31 19:30:57
++++ b/socksroute.go	2027-01-01 09:24:44
 @@ -0,0 +1,175 @@
 +// TsuXray local patch: split routing and per-lane node selection for the
 +// SOCKS/HTTP local-proxy mode (upstream 313.33-313.71 ignores route rules,
@@ -1229,7 +1214,7 @@ diff -ruN a/socksroute.go b/socksroute.go
 +}
 diff -ruN a/socksroute_test.go b/socksroute_test.go
 --- a/socksroute_test.go	1970-01-01 08:00:00
-+++ b/socksroute_test.go	2026-12-31 19:30:57
++++ b/socksroute_test.go	2027-01-01 09:24:44
 @@ -0,0 +1,61 @@
 +package yamabiko
 +
