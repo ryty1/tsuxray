@@ -1,4 +1,4 @@
-TsuBasa 314.72-split1（build 43）— macOS（Apple Silicon / M 系列芯片）
+TsuBasa 314.72-split1（build 44）— macOS（Apple Silicon / M 系列芯片）
 非官方构建（Unofficial build，core changed）：不是 AFK-in-RL 官方发布，yamabiko 核心含本地补丁；
 上游 LICENSE（PolyForm Noncommercial 1.0.0）与 NOTICE 随 DMG 根目录和 app 内 Resources 一并提供。
 ================================================================
@@ -30,7 +30,10 @@ TsuBasa 314.72-split1（build 43）— macOS（Apple Silicon / M 系列芯片）
    • look=quic 且没有 sni：客户端按密码+服务器自动从 29 个 Akamai HTTP/3 站点选站，
      域名被切断时自动换站/换端口（需 nftables 防火墙开着且云安全组放行备用 UDP 端口）。
    • 面板「设置」里可下拉选择伪装域名（默认自动=29 个 Akamai 站点，内置 29 个站点，保留自定义值），也可在链接里加 &sni=你的域名（勿用 google/youtube/facebook）。
-   • 服务端 314.72 自动监听 443、8443 与原端口，客户端自动写 server-ports = [443, 8443] 在 443/8443 间选择，节点链接不体现。
+   • 443/8443 是 SNI/look（QUIC/TLS 伪装站点）用的端口，不是节点原端口：
+     节点链接仍写原端口；仅当节点/配置开启 look 或填写 sni 时，客户端才自动写
+     server-ports = [443, 8443] 在 443/8443 间选择（关闭 look/SNI 时不写），节点链接不体现。
+     服务端 314.72 对默认 look=quic 链接自动监听 443、8443 与原端口；云安全组/本机防火墙需放行 443/8443。
    • 隧道网段固定默认 10.9.0.0/24（客户端 tun-addr 10.9.0.2/24，与服务端 -tun-addr 10.9.0.1/24 对应），
      节点链接不写 ip=；自定义网段仍可写 ip=。
    • let-in 默认 false（普通客户端不需要改）。

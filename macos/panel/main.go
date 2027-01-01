@@ -1,4 +1,4 @@
-// Command yamabiko-panel is the local dashboard for the yamabiko 313.71 core.
+// Command yamabiko-panel is the local dashboard for the yamabiko 314.72 core.
 //
 // It serves the single-page UI on 127.0.0.1:9377 and talks to yamabiko over
 // its unix control socket (the full API in 313.71+; the TCP control address is
@@ -331,6 +331,7 @@ func (p *panel) loadRaw() (rawFields, bool, error) {
 func (p *panel) saveRaw(raw rawFields, wasOnline bool) (offline bool, msg string, err error) {
 	raw.NodeSpecs = nil
 	raw.LookCut = nil
+	normalizeServerPorts(&raw)
 	if wasOnline {
 		body, _ := json.Marshal(raw)
 		res, cerr := p.call(http.MethodPost, "/config/fields", body, "application/json", 15*time.Second)
@@ -1173,6 +1174,7 @@ func (p *panel) routes() http.Handler {
 			if merged.Nodes == nil {
 				merged.Nodes = []string{}
 			}
+			normalizeServerPorts(&merged)
 			for _, l := range merged.Nodes {
 				if _, ok := parseTsubasaLink(l); !ok {
 					writeJSON(w, http.StatusBadRequest, actionResult{OK: false, Message: "节点链接格式不对：" + l})
@@ -1621,7 +1623,7 @@ func main() {
 	flag.Parse()
 
 	if *showVersion {
-		fmt.Printf("yamabiko-panel %s (macOS launcher companion, yamabiko 313.71)\n", panelVersion)
+		fmt.Printf("yamabiko-panel %s (macOS launcher companion, yamabiko 314.72)\n", panelVersion)
 		return
 	}
 	p := newPanel(*control, *cfg)

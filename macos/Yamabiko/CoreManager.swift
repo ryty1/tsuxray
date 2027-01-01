@@ -203,6 +203,35 @@ struct CoreStatus: Decodable {
     var stats: CoreStatusStats?
 }
 
+/// 314.72: 443/8443 是 SNI/look 伪装端口，只在配置里开启 look（QUIC/TLS）
+/// 或节点链接带着 look / sni 时才使用。
+private func configUsesLookOrSNI(_ text: String) -> Bool {
+    let lines = text.components(separatedBy: "\n")
+    for line in lines {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("#") { continue }
+        if t.hasPrefix("[") { break }
+        guard let eq = t.firstIndex(of: "=") else { continue }
+        let k = t[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
+        if k == "look" {
+            let v = t[t.index(after: eq)...]
+                .trimmingCharacters(in: CharacterSet(charactersIn: " \"'\t"))
+                .lowercased()
+            if v == "quic" || v == "tls" { return true }
+        }
+    }
+    for line in lines {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("#") { continue }
+        let low = t.lowercased()
+        guard low.contains("tsubasa://") else { continue }
+        if low.contains("look=quic") || low.contains("look=tls") || low.contains("sni=") || low.contains("sni%3d") {
+            return true
+        }
+    }
+    return false
+}
+
 private func socksConfigText(_ text: String) -> String {
     let lines = text.components(separatedBy: "\n")
     let originalControl = topLevelString(lines, key: "control") ?? ""
@@ -383,9 +412,11 @@ final class CoreManager: ObservableObject {
             try? fm.copyItem(at: example, to: configPath)
             message = "首次使用：已创建配置文件，请先在「设置」里打开配置，填写 password 和服务器地址（exits 或 nodes），保存后再启动。"
         }
-        // 314.72: 服务端同时监听 443/8443；客户端自动在这些端口间选择，节点链接里不体现。
+        // 314.72: 443/8443 是 SNI/look 伪装端口；仅在开启 look/SNI 时写入并生效，
+        // 关闭 look/SNI 时移除，节点链接里不体现。
         // server-ports 必须是顶层 TOML 数组（[443, 8443]）；放在 [lanes] 等节内会被当成 lane。
         if let text = try? String(contentsOf: configPath, encoding: .utf8) {
+            let lookActive = configUsesLookOrSNI(text)
             var lines = text.components(separatedBy: "\n")
             var inSection = false
             var hasTop = false
@@ -395,6 +426,7 @@ final class CoreManager: ObservableObject {
                 if t.hasPrefix("[") { inSection = true }
                 if t.hasPrefix("server-ports") && t.contains("=") {
                     if inSection { continue }
+                    if !lookActive { continue }
                     hasTop = true
                     if t.contains("[") {
                         out.append(line)
@@ -408,7 +440,7 @@ final class CoreManager: ObservableObject {
                 }
                 out.append(line)
             }
-            if !hasTop {
+            if lookActive && !hasTop {
                 let at = out.firstIndex { $0.trimmingCharacters(in: .whitespaces).hasPrefix("[") } ?? out.count
                 out.insert("server-ports = [443, 8443]", at: at)
             }
