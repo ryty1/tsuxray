@@ -271,20 +271,27 @@ struct HomeView: View {
         let share = min(1, (row.sent + row.received) / pathTotal)
         let hasStats = row.active || row.sent + row.received > 0 || row.loss != nil
         let loss = (row.loss ?? 0) * 100
-        return HStack {
+        return HStack(spacing: 8) {
             Text("\(row.id + 1)")
+                .frame(width: 12, alignment: .trailing)
             Circle().fill(color).frame(width: 8, height: 8)
             Text(label)
                 .foregroundColor(row.active ? .primary : .secondary)
+                .frame(width: 30, alignment: .leading)
             ProgressView(value: share)
                 .tint(color)
                 .frame(maxWidth: .infinity)
+            // 延迟与占比/丢包固定占位，避免数值/占位符长短变化时整行抖动
             Text(row.rttMs.map { "\($0) ms" } ?? "— ms")
+                .font(.system(.footnote, design: .monospaced))
                 .foregroundColor(row.active ? .primary : .secondary)
-            Spacer()
+                .lineLimit(1)
+                .frame(width: 56, alignment: .trailing)
             Text(hasStats ? String(format: "%.0f|%.0f", share * 100, loss) : "—|—")
                 .font(.system(.caption, design: .monospaced))
                 .foregroundColor(.secondary)
+                .lineLimit(1)
+                .frame(width: 42, alignment: .trailing)
         }
     }
 

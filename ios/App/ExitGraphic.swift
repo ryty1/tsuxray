@@ -133,7 +133,7 @@ struct NodeExitGraphic: View {
                         .font(.system(size: 17, weight: .semibold))
                 }
                 Spacer()
-                endpoint("节点出口", tint: phase.endpointTint) {
+                endpoint("出口", tint: phase.endpointTint) {
                     if let flag {
                         Text(flag).font(.system(size: 21))
                     } else {
@@ -314,7 +314,7 @@ struct NodeExitCard: View {
 
             if let w = activeWhere {
                 HStack(spacing: 6) {
-                    Text("节点出口")
+                    Text("出口")
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Text(exitTitle)
@@ -338,7 +338,7 @@ struct NodeExitCard: View {
                 }
             } else {
                 HStack(spacing: 6) {
-                    Text("节点出口")
+                    Text("出口")
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Text(phase == .connecting ? "连接中…" : "—")
