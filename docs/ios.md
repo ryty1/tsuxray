@@ -3,11 +3,17 @@
 TsuBasa 的 iOS 客户端：仅 tsubasa 隧道（已移除 Xray 核心），iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build93.ipa`（SHA-256 `50a714a5e25f985b0a6a0b8d5c55f2aadc7e714dcef29c44b2d9f197fdbd3271`）。
+下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build94.ipa`（SHA-256 `8bc5169b21b36db6150deaaa931127ba13fb48c0652fc6d282cd677d5e646896`）。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `LICENSE`、`NOTICE` 分发。应用显示名为 **TsuBasa**（内部 target/bundle 文件名仍保留 `TsuXray` 以兼容升级）。
 
-当前版本 **0.4.7 / build 93**，隧道核心跟上上游 **yamabiko/tsubasa 314.67**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**，图标改为土拨鼠新 logo（原图 `1.png` 中心裁切铺满）。
+当前版本 **0.4.7 / build 94**，隧道核心跟上上游 **yamabiko/tsubasa 314.72**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**，图标改为土拨鼠新 logo（原图 `1.png` 中心裁切铺满）。
+
+## 0.4.7 / build 94（核心 314.72 + 443/8443 自动端口）
+
+- 核心 vendored 同步上游 **tsubasa / yamabiko 314.72**；保留 paths 上限、`route.default-lane`、懒加载 lane、wake 统计、`hello=browser` 探测一致、省电等本地补丁。
+- 客户端配置自动写入 `server-ports = [443, 8443]`，在服务端 443/8443 间自动选择；节点链接不体现（不写 `ports=`）。
+- 服务端脚本同步 314.72，自动监听 443、8443 与原端口；VPS 云安全组/本机防火墙需放行 443/8443。
 
 ## 0.4.7 / build 93（多路径只显示配置条数）
 

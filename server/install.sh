@@ -3,25 +3,25 @@
 # 菜单形式参考 bigcow666/tsuxray 的服务端一键脚本；核心二进制来自官方
 # AFK-in-RL/tsubasa release，下载后做 sha256 校验。
 #
-# 314.67 专用脚本（适配 314.67，兼容 310/312/313 服务端与客户端）：
-#   - 固定核心 314.67（安全修复：持有密码者可结束服务端/耗尽内存、流编号/网络地址会话攻击修复）。
-#   - 服务参数：-mode server -listen <端口> -tun-addr 10.9.0.1/24,fd09::1/64
+# 314.72 专用脚本（适配 314.72，兼容 310/312/313 服务端与客户端）：
+#   - 固定核心 314.72（安全修复：持有密码者可结束服务端/耗尽内存、流编号/网络地址会话攻击修复）。
+#   - 服务参数：-mode server -listen <443,8443,端口> -tun-addr 10.9.0.1/24,fd09::1/64
 #     -gateway -fec [-streams] -multi -transport auto；启用 Mesh 时追加
 #     -mesh <DIR> 和可选 -out。
-#   - 节点链接只输出 314.67 核心实际解析的字段：
+#   - 节点链接只输出 314.72 核心实际解析的字段：
 #     transport=faketcp-auto、look=quic、可选 sni=、hello=browser、#节点名。
 #     不再输出 fec/cc/streams/hop/max-rate/obfs 等应用侧或旧版字段；
 #     默认隧道网段 10.9.0.0/24，不写 ip=，多设备各自使用唯一隧道 IP。
-#   - look-name 默认留空：314.67 客户端按密码+服务器地址从 29 个 Akamai
+#   - look-name 默认留空：314.72 客户端按密码+服务器地址从 29 个 Akamai
 #     HTTP/3 站点自动选站（每条路径各选一个），被切断时换站/换端口恢复；
 #     自定义域名请勿填 google/youtube/facebook，脚本直接拒绝。
-#   - -firewall 不显式传，沿 314.67 默认 true（nftables 规则/备用端口）；
+#   - -firewall 不显式传，沿 314.72 默认 true（nftables 规则/备用端口）；
 #     云安全组需放行服务端自动挑选的备用 UDP 端口。
 #   - -update（核心自更新）不默认启用；更新走菜单 2 / update（备份+回滚）。
 #   - paths 由客户端全局设置控制，不进节点链接、服务端不需要。
 #   - -client-to-client 不启用；如手动启用，被访问的 yamabiko 需 let-in = true。
 set -u
-VERSION="314.67"
+VERSION="314.72"
 BIN="${TSUBASA_BIN:-/usr/local/bin/tsubasa-tun}"
 DIR="${TSUBASA_DIR:-/etc/tsubasa-onekey}"
 CONF="$DIR/config.env"
@@ -49,7 +49,7 @@ service_file(){
   else echo /etc/init.d/tsubasa-onekey; fi
 }
 
-# look-name 校验：314.67 只允许留空（自动选 29 个 Akamai 站点）或非黑名单自定义域名。
+# look-name 校验：314.72 只允许留空（自动选 29 个 Akamai 站点）或非黑名单自定义域名。
 valid_look_name(){
   case "$(printf '%s' "${1:-}" | tr 'A-Z' 'a-z')" in
     ""|www.google.com|google.com|www.youtube.com|youtube.com|www.facebook.com|facebook.com)
@@ -85,12 +85,26 @@ MESH_NAME='$MESH_NAME'
 EOF
   chmod 600 "$CONF" 2>/dev/null || true
 }
-listen_addr(){ if [ -n "${PORT_END:-}" ]; then echo ":$PORT-$PORT_END"; else echo ":$PORT"; fi; }
+listen_ports(){
+  local list="" p1="${PORT:-0}" p2="${PORT_END:-}"
+  if [ -n "$p2" ]; then
+    [ 443 -lt "$p1" ] || [ 443 -gt "$p2" ] && list="443"
+    if [ 8443 -lt "$p1" ] || [ 8443 -gt "$p2" ]; then
+      [ -n "$list" ] && list="$list,8443" || list="8443"
+    fi
+    [ -n "$list" ] && list="$list,$p1-$p2" || list="$p1-$p2"
+  else
+    list="443,8443"
+    [ "$p1" != 443 ] && [ "$p1" != 8443 ] && list="$list,$p1"
+  fi
+  echo "$list"
+}
+listen_addr(){ echo ":$(listen_ports)"; }
 mesh_dir(){ printf '%s' "${MESH_DIR:-$DIR/mesh}"; }
 mesh_enabled(){ [ -n "${MESH_DIR:-}" ]; }
 
 flags(){
-  # 314.67 服务端参数：伪装形态由客户端决定，服务端自动识别，不传 -obfs/-look。
+  # 314.72 服务端参数：伪装形态由客户端决定，服务端自动识别，不传 -obfs/-look。
   # Mesh 启用后带 -mesh <DIR>（隐含 -multi），可选 -out 指定客户端出口。
   local f="-mode server -listen $(listen_addr) -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec"
   [ "${STREAMS:-1}" != 0 ] && f="$f -streams"
@@ -246,13 +260,13 @@ rollback_and_fail(){
 public_ip(){ curl -fsS4 --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}'; }
 show_link(){
   load_conf; local ip link; ip=$(public_ip)
-  # 314.67 链接只包含核心实际解析的字段：transport/look/sni/hello/#名字。
+  # 314.72 链接只包含核心实际解析的字段：transport/look/sni/hello/#名字。
   # 不写 ip=：默认隧道网段 10.9.0.0/24，多设备各自使用唯一隧道 IP。
   link="tsubasa://$PASSWORD@$ip:$PORT?transport=faketcp-auto&look=quic"
   [ -n "$LOOK_NAME" ] && link="$link&sni=$LOOK_NAME"
   link="$link&hello=browser#$NAME"
   echo "节点链接: $link"
-  echo "注: transport=faketcp-auto = UDP 优先/faketcp 回退；look=quic 且无 sni 时客户端自动从 29 个 Akamai HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需 Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 为 314.67 浏览器式握手；paths/streams/fec 等参数由客户端配置控制，不进链接；隧道网段固定 10.9.0.0/24，链接不写 ip=。"
+  echo "注: transport=faketcp-auto = UDP 优先/faketcp 回退；look=quic 且无 sni 时客户端自动从 29 个 Akamai HTTP/3 站点选站，并在域名被切断时换站/换端口恢复（需 Linux nftables 防火墙开着且云安全组放行备用 UDP 端口）；hello=browser 为 314.72 浏览器式握手；paths/streams/fec 等参数由客户端配置控制，不进链接；隧道网段固定 10.9.0.0/24，链接不写 ip=。"
 }
 ask(){ local prompt=$1 def=$2 ans; if [ -n "$def" ]; then read -r -p "$prompt [$def]: " ans; else read -r -p "$prompt (留空=自动): " ans; fi; echo "${ans:-$def}"; }
 # look-name/sni：留空 = 客户端自动选 29 个 Akamai 站点；自定义域名必须合法且不能是 google/youtube/facebook。
@@ -296,7 +310,7 @@ do_install(){
   if ! restart_and_verify; then rollback_and_fail "安装后验证失败"; return 1; fi
   cleanup_stage
   do_status; show_link
-  echo "防火墙请放行 UDP/TCP $PORT${PORT_END:+-$PORT_END} (云安全组+本机)；-transport auto 要求该端口 TCP 也归本服务独占。"
+  echo "防火墙/云安全组请放行 UDP/TCP 443、8443 及 $PORT${PORT_END:+-$PORT_END}；-transport auto 要求该端口 TCP 也归本服务独占。"
   echo "QUIC look 换端口容错还需云安全组放行服务端 nftables 自动挑选的备用 UDP 端口（只放单端口时备用端口被云侧拦下，只能等约三分钟恢复）；-firewall 沿核心默认（关：服务参数加 -firewall=false，但会失去备用端口）。"
   echo "多 VPS Mesh 未默认启用，可用菜单 11 创建/加入网络（服务自动加 -mesh，详见菜单 11 -> 9）；未启用 -client-to-client（手动开启时被连入的 yamabiko 需 let-in = true）。"
 }
@@ -313,7 +327,7 @@ do_update(){
   download_stage || { cleanup_stage; echo "错误: 下载/校验失败，旧版未动" >&2; return 1; }
   backup_binary || { cleanup_stage; return 1; }
   install_staged || { rollback_and_fail "新二进制安装失败"; return 1; }
-  # 重写为干净的 314.67 配置（去掉旧 LOOK/CC/PATHS 等字段）
+  # 重写为干净的 314.72 配置（去掉旧 LOOK/CC/PATHS 等字段）
   save_conf
   write_service
   if ! restart_and_verify; then rollback_and_fail "更新后验证失败，已回滚旧版"; return 1; fi
@@ -346,7 +360,7 @@ do_config(){
   save_conf; write_service
   restart_and_verify || return 1
   do_status; show_link
-  echo "防火墙请放行 UDP/TCP $PORT${PORT_END:+-$PORT_END}。"
+  echo "防火墙/云安全组请放行 UDP/TCP 443、8443 及 $PORT${PORT_END:+-$PORT_END}。"
 }
 # ---------- Mesh（多 VPS 组网） ----------
 
@@ -360,7 +374,7 @@ mesh_public_at_default(){
 do_mesh_help(){
   cat <<'EOF'
 ========== Mesh 多 VPS 组网使用说明 ==========
-前置：每台 VPS 先运行本脚本安装核心 314.67（全部统一 314.67）。
+前置：每台 VPS 先运行本脚本安装核心 314.72（全部统一 314.72）。
       每台机器的主监听端口（默认 15300 起的端口段）同时用于 Mesh 节点间通信，云安全组/
       本机防火墙需放行对应 UDP/TCP 端口。
 
@@ -398,7 +412,7 @@ do_mesh_help(){
      或填 中转>出口（如 jp>hk）强制经中转（中转看不到内容）。
      出口机器默认 server 权限就带 exit；本机需有 leave 权限。
      -out 只影响本机客户端；别的成员经本机出去仍走本机线路。
-   • 用 yamabiko（macOS/iPhone，314.67）访问其他成员：
+   • 用 yamabiko（macOS/iPhone，314.72）访问其他成员：
      - 把首台/成员生成的邀请码粘贴到 yamabiko 的 Machines(/mesh/join)，电脑/手机也成为
        Mesh 一员，可用 机器名.internal 访问其他成员（如 ssh nas.internal）。
      - 或让成员生成分享码（菜单 11 -> 5 / ./install.sh mesh share 机器名:端口），

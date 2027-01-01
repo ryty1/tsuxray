@@ -6,7 +6,7 @@ require (
 	// vendored 313.90 (see docs/ios.md)
 	// yamabiko vendored at
 	// v313.90. See replace below.
-	github.com/AFK-in-RL/tsubasa v1.314.67
+	github.com/AFK-in-RL/tsubasa v1.314.72
 	github.com/yuin/gopher-lua v1.1.2
 	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0

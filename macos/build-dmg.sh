@@ -13,9 +13,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="TsuBasa"
 SCHEME="Yamabiko"
-CORE_VERSION="314.67"
-APP_VERSION="314.67-split1"
-BUILD_NUMBER="42"
+CORE_VERSION="314.72"
+APP_VERSION="314.72-split1"
+BUILD_NUMBER="43"
 OUT="${1:-$HOME/Desktop/TsuBasa-${CORE_VERSION}-macOS-arm64-unofficial-changed-core.dmg}"
 BACKUP_DIR="$ROOT/backup"
 

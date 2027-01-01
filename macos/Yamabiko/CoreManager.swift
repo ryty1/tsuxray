@@ -383,6 +383,40 @@ final class CoreManager: ObservableObject {
             try? fm.copyItem(at: example, to: configPath)
             message = "首次使用：已创建配置文件，请先在「设置」里打开配置，填写 password 和服务器地址（exits 或 nodes），保存后再启动。"
         }
+        // 314.72: 服务端同时监听 443/8443；客户端自动在这些端口间选择，节点链接里不体现。
+        // server-ports 必须是顶层 TOML 数组（[443, 8443]）；放在 [lanes] 等节内会被当成 lane。
+        if let text = try? String(contentsOf: configPath, encoding: .utf8) {
+            var lines = text.components(separatedBy: "\n")
+            var inSection = false
+            var hasTop = false
+            var out: [String] = []
+            for line in lines {
+                let t = line.trimmingCharacters(in: .whitespaces)
+                if t.hasPrefix("[") { inSection = true }
+                if t.hasPrefix("server-ports") && t.contains("=") {
+                    if inSection { continue }
+                    hasTop = true
+                    if t.contains("[") {
+                        out.append(line)
+                    } else if let eq = line.firstIndex(of: "=") {
+                        let val = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+                        out.append("server-ports = [\(val)]")
+                    } else {
+                        out.append("server-ports = [443, 8443]")
+                    }
+                    continue
+                }
+                out.append(line)
+            }
+            if !hasTop {
+                let at = out.firstIndex { $0.trimmingCharacters(in: .whitespaces).hasPrefix("[") } ?? out.count
+                out.insert("server-ports = [443, 8443]", at: at)
+            }
+            let updated = out.joined(separator: "\n")
+            if updated != text {
+                try? updated.write(to: configPath, atomically: true, encoding: .utf8)
+            }
+        }
     }
 
     private func configIsPlaceholder() -> Bool {

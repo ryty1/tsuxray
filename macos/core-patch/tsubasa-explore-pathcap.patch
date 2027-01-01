@@ -1,7 +1,7 @@
 diff -ruN a/explore.go b/explore.go
---- a/explore.go	2026-12-31 23:11:09
-+++ b/explore.go	2027-01-01 09:23:16
-@@ -63,6 +63,13 @@
+--- a/explore.go	2027-01-01 16:23:44
++++ b/explore.go	2027-01-01 18:47:37
+@@ -65,6 +65,13 @@
  	asked  uint8     // the path that is to go straight to a node, and is not answered yet; 0: none (goStraight)
  	asking *asks     // since when that has been tried
  	askAt  time.Time // and when it is next
@@ -15,7 +15,7 @@ diff -ruN a/explore.go b/explore.go
  }
  
  // wait is how long after one trial the next begins.
-@@ -121,8 +128,12 @@
+@@ -123,8 +130,12 @@
  			} else {
  				c.askPorts(l, tun)
  			}
@@ -30,7 +30,7 @@ diff -ruN a/explore.go b/explore.go
  			}
  		}
  		if ok && c.cfg().straight != nil {
-@@ -207,8 +218,40 @@
+@@ -209,8 +220,40 @@
  	if len(said.ports) < 2 {
  		c.tellCarry(l, mw, link.CarryFew, true)
  	}
@@ -72,7 +72,7 @@ diff -ruN a/explore.go b/explore.go
  		return // nothing crossing: nothing is measured
  	}
  	if gap := now.Sub(e.seen); !e.seen.IsZero() && gap > 3*e.every {
-@@ -254,6 +297,40 @@
+@@ -256,6 +299,40 @@
  		c.dialOn(server, moved)
  	}
  	e.markDead(stats, used, began)
@@ -112,30 +112,30 @@ diff -ruN a/explore.go b/explore.go
 +	}
  
  	if e.trial != 0 {
- 		var st link.PathStat
-@@ -316,7 +393,11 @@
- 		// As many flows as may carry traffic each way -- the two ends need
- 		// not use the same -- and the session's first, which is kept whether
- 		// it carries or not, and the one on trial.
--		if len(stats) >= min(2*c.cfg().paths()+2+len(e.kept), crypto.MaxPaths) {
-+		limit := min(2*c.cfg().paths()+2+len(e.kept), crypto.MaxPaths)
-+		if c.cfg().paths() > 1 {
-+			limit = c.cfg().paths() // TsuXray: hard cap = user paths setting
-+		}
-+		if len(stats) >= limit {
- 			return // every flow is in use, and there are as many as there may be
- 		}
- 		if path, found = l.SparePath(); !found {
-@@ -343,6 +424,8 @@
+ 		if e.tail {
+@@ -308,7 +385,11 @@
+ 	// As many flows as may carry traffic each way -- the two ends need
+ 	// not use the same -- and the session's first, which is kept whether
+ 	// it carries or not, and the one on trial.
+-	full := len(stats) >= min(2*c.cfg().paths()+2+len(e.kept), crypto.MaxPaths)
++	limit := min(2*c.cfg().paths()+2+len(e.kept), crypto.MaxPaths)
++	if c.cfg().paths() > 1 {
++		limit = c.cfg().paths() // TsuXray: hard cap = user paths setting
++	}
++	full := len(stats) >= limit
+ 	was, found := e.again(stats, full, func(path uint8) bool { return mw.stateOf(path).tended() })
+ 	path := was.ID
+ 	if found {
+@@ -370,6 +451,8 @@
  	e.places, e.dead, e.kept = make(map[uint8]netip.AddrPort), make(map[netip.AddrPort]bool), make(map[uint8]bool)
- 	e.next, e.seen = now.Add(e.wait()), time.Time{}
+ 	e.next, e.seen, e.wear = now.Add(e.wait()), time.Time{}, wear{}
  	e.asked, e.asking = 0, nil
 +	e.relaySent, e.relayRecv, e.relayAt = nil, nil, nil // local patch
 +	e.idleAt, e.collapsed = time.Time{}, false          // local patch
  }
  
  // goStraight has a session between nodes that goes by way of others alone have a flow to
-@@ -461,6 +544,9 @@
+@@ -488,6 +571,9 @@
  		}) {
  			continue
  		}

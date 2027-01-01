@@ -93,6 +93,9 @@ type rawFields struct {
 	AskWhere   *bool `json:"ask_where,omitempty"`
 	Knock      *bool `json:"knock,omitempty"`
 	RouteAuto  *bool `json:"route_auto,omitempty"`
+	AdsLevel   string `json:"ads_level,omitempty"`
+	AdsLists   []string `json:"ads_lists,omitempty"`
+	AdsAllow   []string `json:"ads_allow,omitempty"`
 	StreamsTCP *bool `json:"streams_tcp,omitempty"`
 	StreamsUDP *bool `json:"streams_udp,omitempty"`
 	StreamsH3  *bool `json:"streams_http3,omitempty"`
@@ -400,13 +403,41 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	f.Look = look
 	if look != "" {
 		f.LookName = strings.TrimSpace(strAt(m, "look-name"))
-		if sp := strAt(m, "server-ports"); sp != "" {
-			for _, part := range strings.FieldsFunc(sp, func(r rune) bool { return r == ',' || r == ' ' }) {
-				if n, err := strconv.Atoi(strings.TrimSpace(part)); err == nil && n > 0 && n < 65536 {
-					f.ServerPorts = append(f.ServerPorts, uint16(n))
-				}
+	}
+	// server-ports is a TOML array of integers, e.g. [443, 8443].
+	switch sp := m["server-ports"].(type) {
+	case []interface{}:
+		for _, e := range sp {
+			var n int
+			switch v := e.(type) {
+			case int64:
+				n = int(v)
+			case int:
+				n = v
+			case float64:
+				n = int(v)
+			case string:
+				n, _ = strconv.Atoi(strings.TrimSpace(v))
+			}
+			if n > 0 && n < 65536 && len(f.ServerPorts) < 8 {
+				f.ServerPorts = append(f.ServerPorts, uint16(n))
 			}
 		}
+	case []string:
+		for _, part := range sp {
+			if n, err := strconv.Atoi(strings.TrimSpace(part)); err == nil && n > 0 && n < 65536 && len(f.ServerPorts) < 8 {
+				f.ServerPorts = append(f.ServerPorts, uint16(n))
+			}
+		}
+	case string:
+		for _, part := range strings.FieldsFunc(sp, func(r rune) bool { return r == ',' || r == ' ' }) {
+			if n, err := strconv.Atoi(strings.TrimSpace(part)); err == nil && n > 0 && n < 65536 && len(f.ServerPorts) < 8 {
+				f.ServerPorts = append(f.ServerPorts, uint16(n))
+			}
+		}
+	}
+	if len(f.ServerPorts) == 0 {
+		f.ServerPorts = []uint16{443, 8443}
 	}
 
 	fec := mapOf(m, "fec")
@@ -477,6 +508,10 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 	f.AskWhere = boolPtrAt(m, "ask-where")
 	f.Knock = boolPtrAt(m, "knock")
 	f.RouteAuto = boolPtrAt(m, "route.auto")
+	ads := mapOf(m, "ads")
+	f.AdsLevel = strings.TrimSpace(strAt(ads, "level"))
+	f.AdsLists, _ = strsAt(ads, "lists")
+	f.AdsAllow, _ = strsAt(ads, "allow")
 	streams := mapOf(m, "streams")
 	f.StreamsTCP = boolPtrAt(streams, "tcp")
 	f.StreamsUDP = boolPtrAt(streams, "udp")
@@ -565,7 +600,7 @@ func composeTOML(f rawFields, password string) string {
 		for _, p := range f.ServerPorts {
 			parts = append(parts, strconv.Itoa(int(p)))
 		}
-		fmt.Fprintf(&b, "server-ports = %s\n", strings.Join(parts, ", "))
+		fmt.Fprintf(&b, "server-ports = [%s]\n", strings.Join(parts, ", "))
 	}
 	if f.Mode != "" {
 		fmt.Fprintf(&b, "mode = %s\n", q(f.Mode))
@@ -706,6 +741,12 @@ func composeTOML(f rawFields, password string) string {
 		if f.GatewayLAN != nil {
 			fmt.Fprintf(&b, "lan = %s\n", arr(f.GatewayLAN))
 		}
+	}
+	if f.AdsLevel != "" || len(f.AdsLists) > 0 || len(f.AdsAllow) > 0 {
+		b.WriteString("\n[ads]\n")
+		if f.AdsLevel != "" { fmt.Fprintf(&b, "level = %s\n", q(f.AdsLevel)) }
+		if len(f.AdsLists) > 0 { fmt.Fprintf(&b, "lists = %s\n", arr(f.AdsLists)) }
+		if len(f.AdsAllow) > 0 { fmt.Fprintf(&b, "allow = %s\n", arr(f.AdsAllow)) }
 	}
 	if f.MeshDir != "" || f.MeshFind != nil {
 		b.WriteString("\n[mesh]\n")

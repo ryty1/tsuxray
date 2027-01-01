@@ -254,6 +254,8 @@ enum ConfigBuilder {
         let memGiB = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
         let connWindow = memGiB >= 3.5 ? "3M" : "1M"
         out += "paths = \(max(1, min(4, settings.paths)))\n"
+        // 314.72: 服务端同时监听 443/8443，客户端自动在这些端口间选择；不写进节点链接。
+        out += "server-ports = [443, 8443]\n"
         // keepalive 60s（build25）：路径探活已保 NAT 并测活，每客户端
         // 再每 15s 发 keepalive 纯属多唤醒射频。312 的 rest/KeepOpen
         // 按这个间隔走。
