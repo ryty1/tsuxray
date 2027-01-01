@@ -113,6 +113,8 @@ struct NodeExitGraphic: View {
     let load: Double
     let flag: String?
     let hasExit: Bool
+    let rttMs: Double
+    let lossPct: Double
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -144,6 +146,12 @@ struct NodeExitGraphic: View {
             }
             .padding(.horizontal, 6)
             .padding(.top, 16)
+            VStack {
+                Spacer(minLength: 0)
+                tunnelBadge
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, 6)
         }
         .frame(height: 96)
         .background(
@@ -166,12 +174,67 @@ struct NodeExitGraphic: View {
         phase == .disconnected ? 0.02 : 0.07
     }
 
-    private var accessibilityText: String {
+    private var tunnelStatusText: String {
         switch phase {
-        case .connected: return hasExit ? "本机通过隧道连接到节点出口" : "本机已连接，正在探测节点出口"
-        case .connecting: return "本机正在连接节点出口"
-        case .stale: return "隧道无响应"
-        case .disconnected: return "本机未连接"
+        case .connected: return "已连接"
+        case .connecting: return "连接中"
+        case .stale: return "无响应"
+        case .disconnected: return "未连接"
+        }
+    }
+
+    private var tunnelDetailText: String {
+        let count = max(1, paths)
+        switch phase {
+        case .connected:
+            let rtt = rttMs > 0 ? String(format: "%.0f ms", rttMs) : "— ms"
+            return "\(count) 路 · \(rtt) · 丢包 \(String(format: "%.1f%%", lossPct))"
+        case .connecting: return "\(count) 路 · 正在建立隧道"
+        case .stale: return "\(count) 路 · 状态无响应"
+        case .disconnected: return "\(count) 路 · 未连接"
+        }
+    }
+
+    /// 动态连接图中央的隧道状态：连接状态 + 路径数/延迟/丢包。
+    private var tunnelBadge: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: "lock.shield.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundColor(phase == .disconnected ? .secondary : phase.endpointTint)
+                Text("隧道")
+                    .font(.caption2.weight(.semibold))
+                Text(tunnelStatusText)
+                    .font(.caption2.weight(.medium))
+                    .foregroundColor(phase.endpointTint)
+            }
+            Text(tunnelDetailText)
+                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .frame(width: 168)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color(.systemBackground).opacity(0.94))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(phase.endpointTint.opacity(0.22), lineWidth: 0.8)
+        )
+    }
+
+    private var accessibilityText: String {
+        let tunnel = "隧道\(tunnelStatusText)，\(tunnelDetailText)"
+        switch phase {
+        case .connected: return hasExit ? "本机通过隧道连接到出口，\(tunnel)"
+            : "本机已连接，正在探测出口，\(tunnel)"
+        case .connecting: return "本机正在连接出口，\(tunnel)"
+        case .stale: return "本机未连接，\(tunnel)"
+        case .disconnected: return "本机未连接，\(tunnel)"
         }
     }
 
@@ -310,7 +373,8 @@ struct NodeExitCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             NodeExitGraphic(phase: phase, paths: paths, load: load,
-                            flag: activeWhere?.flag, hasExit: activeWhere != nil)
+                            flag: activeWhere?.flag, hasExit: activeWhere != nil,
+                            rttMs: tunnel.rttMs, lossPct: tunnel.lossPct)
 
             if let w = activeWhere {
                 HStack(spacing: 6) {
