@@ -1,4 +1,4 @@
-TsuBasa 314.72-split1（build 46）— macOS（Apple Silicon / M 系列芯片）
+TsuBasa 314.72-split1（build 47）— macOS（Apple Silicon / M 系列芯片）
 非官方构建（Unofficial build，core changed）：不是 AFK-in-RL 官方发布，yamabiko 核心含本地补丁；
 上游 LICENSE（PolyForm Noncommercial 1.0.0）与 NOTICE 随 DMG 根目录和 app 内 Resources 一并提供。
 ================================================================
@@ -30,11 +30,12 @@ TsuBasa 314.72-split1（build 46）— macOS（Apple Silicon / M 系列芯片）
    • look=quic 且没有 sni：客户端按密码+服务器自动从 29 个 Akamai HTTP/3 站点选站，
      域名被切断时自动换站/换端口（需 nftables 防火墙开着且云安全组放行备用 UDP 端口）。
    • 节点卡片「编辑」里可下拉选择伪装 look 与伪装域名（默认自动=29 个 Akamai 站点，内置 29 个站点，保留自定义值），也可在链接里加 &sni=你的域名（勿用 google/youtube/facebook）；设置页不再重复提供。
-   • 443/8443 是 SNI/look（QUIC/TLS 伪装站点）握手端口，不是节点原端口：
-     节点链接仍写原端口；仅当节点/配置开启 look 或填写 sni 时，客户端才自动写
-     server-ports = [443, 8443]：默认使用 443，443 连接失败时自动切换 8443
-     （一次只使用一个端口，不再同时使用两个端口；关闭 look/SNI 时不写），节点链接不体现。
-     服务端 314.72 对默认 look=quic 链接自动监听 443、8443 与原端口；云安全组/本机防火墙需放行 443/8443。
+   • 443/8443 只是常用 UDP 端口，不是 SNI/look 专用端口：
+     上游 server-ports（或节点链接 ports=）是独立的客户端 UDP 端口限制，与 look/SNI 无关。
+     配置后客户端使用列出的全部端口；未配置时使用节点原端口/服务端通告端口；
+     faketcp 下使用节点原端口。节点链接不写 ports=。面板「设置」页可填写可选的
+     server-ports（逗号分隔，如 443, 8443），留空表示不限制；已有配置会原样保留。
+     服务端脚本显式同时监听 443、8443 与原端口；云安全组/本机防火墙需放行它们（TCP/UDP）。
    • 隧道网段固定默认 10.9.0.0/24（客户端 tun-addr 10.9.0.2/24，与服务端 -tun-addr 10.9.0.1/24 对应），
      节点链接不写 ip=；自定义网段仍可写 ip=。
    • let-in 默认 false（普通客户端不需要改）。
@@ -85,7 +86,7 @@ TsuBasa 314.72-split1（build 46）— macOS（Apple Silicon / M 系列芯片）
      由本机 Xcode 编译；
    • yamabiko 核心 314.72（darwin/arm64，官方
      github.com/AFK-in-RL/yamabiko v314.72 + 本地 socks 分流/多节点 lanes 补丁；
-     tsubasa 核心含本地 443 默认/失败自动切 8443 等 relay 补丁，源码见 core-patch/）；
+     tsubasa 核心含本地稳定性 relay 补丁，server-ports 语义与上游一致，源码见 core-patch/）；
    • 本地面板 yamabiko-panel 314.72-split1（Go 源码在 panel/，
      内嵌 dashboard 页面与 v13 分组规则回退，适配 unix 控制接口）。
 

@@ -89,16 +89,16 @@ type rawFields struct {
 	NamesSubnet   string   `json:"names_subnet,omitempty"`
 	NamesStale    string   `json:"names_serve_stale,omitempty"`
 
-	RenewFlows *bool `json:"renew_flows,omitempty"`
-	AskWhere   *bool `json:"ask_where,omitempty"`
-	Knock      *bool `json:"knock,omitempty"`
-	RouteAuto  *bool `json:"route_auto,omitempty"`
-	AdsLevel   string `json:"ads_level,omitempty"`
+	RenewFlows *bool    `json:"renew_flows,omitempty"`
+	AskWhere   *bool    `json:"ask_where,omitempty"`
+	Knock      *bool    `json:"knock,omitempty"`
+	RouteAuto  *bool    `json:"route_auto,omitempty"`
+	AdsLevel   string   `json:"ads_level,omitempty"`
 	AdsLists   []string `json:"ads_lists,omitempty"`
 	AdsAllow   []string `json:"ads_allow,omitempty"`
-	StreamsTCP *bool `json:"streams_tcp,omitempty"`
-	StreamsUDP *bool `json:"streams_udp,omitempty"`
-	StreamsH3  *bool `json:"streams_http3,omitempty"`
+	StreamsTCP *bool    `json:"streams_tcp,omitempty"`
+	StreamsUDP *bool    `json:"streams_udp,omitempty"`
+	StreamsH3  *bool    `json:"streams_http3,omitempty"`
 
 	SocksAllow []string          `json:"socks_allow,omitempty"`
 	SocksNoKey []string          `json:"socks_no_key,omitempty"`
@@ -306,35 +306,6 @@ func strMapAt(m map[string]interface{}, key string) map[string]string {
 	return out
 }
 
-// lookSNIActive reports whether a look (QUIC/TLS disguise) or an SNI name is
-// configured, at top level or in any node link. 443/8443 are the SNI/look
-// ports and are only used then.
-func lookSNIActive(f rawFields) bool {
-	look := strings.ToLower(strings.TrimSpace(f.Look))
-	if look == "quic" || look == "tls" {
-		return true
-	}
-	for _, n := range f.Nodes {
-		low := strings.ToLower(n)
-		if strings.Contains(low, "look=quic") || strings.Contains(low, "look=tls") || strings.Contains(low, "sni=") {
-			return true
-		}
-	}
-	return false
-}
-
-// normalizeServerPorts clears server-ports when look/SNI is off and fills in
-// the SNI ports when look/SNI is on.
-func normalizeServerPorts(f *rawFields) {
-	if !lookSNIActive(*f) {
-		f.ServerPorts = nil
-		return
-	}
-	if len(f.ServerPorts) == 0 {
-		f.ServerPorts = []uint16{443, 8443}
-	}
-}
-
 func fieldsFromTOML(data []byte) (rawFields, error) {
 	var m map[string]interface{}
 	if err := toml.Unmarshal(data, &m); err != nil {
@@ -465,10 +436,6 @@ func fieldsFromTOML(data []byte) (rawFields, error) {
 			}
 		}
 	}
-	if len(f.ServerPorts) == 0 && lookSNIActive(f) {
-		f.ServerPorts = []uint16{443, 8443}
-	}
-
 	fec := mapOf(m, "fec")
 	f.FECEnabled, _ = boolAt(fec, "enabled")
 	if v, ok := intAt(fec, "gen"); ok {
@@ -624,7 +591,7 @@ func composeTOML(f rawFields, password string) string {
 	if name := strings.TrimSpace(f.LookName); name != "" {
 		fmt.Fprintf(&b, "look-name = %s\n", q(name))
 	}
-	if lookSNIActive(f) && len(f.ServerPorts) > 0 {
+	if len(f.ServerPorts) > 0 {
 		parts := make([]string, 0, len(f.ServerPorts))
 		for _, p := range f.ServerPorts {
 			parts = append(parts, strconv.Itoa(int(p)))
@@ -773,9 +740,15 @@ func composeTOML(f rawFields, password string) string {
 	}
 	if f.AdsLevel != "" || len(f.AdsLists) > 0 || len(f.AdsAllow) > 0 {
 		b.WriteString("\n[ads]\n")
-		if f.AdsLevel != "" { fmt.Fprintf(&b, "level = %s\n", q(f.AdsLevel)) }
-		if len(f.AdsLists) > 0 { fmt.Fprintf(&b, "lists = %s\n", arr(f.AdsLists)) }
-		if len(f.AdsAllow) > 0 { fmt.Fprintf(&b, "allow = %s\n", arr(f.AdsAllow)) }
+		if f.AdsLevel != "" {
+			fmt.Fprintf(&b, "level = %s\n", q(f.AdsLevel))
+		}
+		if len(f.AdsLists) > 0 {
+			fmt.Fprintf(&b, "lists = %s\n", arr(f.AdsLists))
+		}
+		if len(f.AdsAllow) > 0 {
+			fmt.Fprintf(&b, "allow = %s\n", arr(f.AdsAllow))
+		}
 	}
 	if f.MeshDir != "" || f.MeshFind != nil {
 		b.WriteString("\n[mesh]\n")

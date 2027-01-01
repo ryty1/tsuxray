@@ -41,23 +41,6 @@ func (c *Client) dialAddr(server *net.UDPAddr) *net.UDPAddr {
 	return server
 }
 
-// activePortPlace is the configured server-ports place currently in use: the
-// first port (443) by default, or the next one (8443) after a failed handshake
-// rotated the dial plan. Local TsuXray patch: server-ports are ordered
-// fallbacks, used one at a time, instead of trying all configured ports at once.
-func (c *Client) activePortPlace(server *net.UDPAddr) (netip.AddrPort, bool) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.cfg().ports() == nil {
-		return netip.AddrPort{}, false
-	}
-	p := c.planOfLocked(server)
-	if p == nil || !p.at.IsValid() {
-		return netip.AddrPort{}, false
-	}
-	return p.at, true
-}
-
 // beside is another place of server's that is asked at the same time as at, in the name of
 // another site, under a look: where a session is that answers nothing (doubting), the next of
 // those there are each time; and as a client begins, the port it was given, where one that was
@@ -67,12 +50,6 @@ func (c *Client) beside(server *net.UDPAddr, at netip.AddrPort) netip.AddrPort {
 	defer c.mu.Unlock()
 	p := c.planOfLocked(server)
 	if p == nil || !c.cfg().lookQUIC() || c.overTCP.Load() {
-		return netip.AddrPort{}
-	}
-	// Local TsuXray patch: with server-ports configured, never ask a second
-	// port in parallel. The first port (443) is used by default and dialFailed
-	// moves to the next (8443) only after it fails.
-	if len(c.cfg().ports()) > 0 {
 		return netip.AddrPort{}
 	}
 	if own := placeAt(server); c.link == nil && at != own && slices.Contains(p.places, own) {

@@ -3525,9 +3525,6 @@ func (c *Client) dialServer(s *settings, idx int, ask *ask) dialed {
 	other := c.beside(server, placeAt(at))
 	if !other.IsValid() {
 		cfg := s.Config
-		if cfg.ports() != nil { // local patch: ask the active fallback port only, not all configured ports
-			cfg.Ports = nil
-		}
 		cfg.server = placeAt(server)
 		ats := cfg.goesTo(at)
 		n := c.atOnce(s, server, at, nth, len(ats))
@@ -3607,9 +3604,6 @@ func (c *Client) dialPlace(s *settings, idx int, ask *ask, to *net.UDPAddr, unan
 	d.underTCP = cfg.Transport == "faketcp"
 	if d.addr = to; d.underTCP {
 		d.addr = under
-	}
-	if cfg.ports() != nil { // local patch: a session's flows stay on the one selected fallback port
-		cfg.Ports = nil
 	}
 	cfg.server, cfg.nth = placeAt(server), nth
 	_, way := wayOf(d.addr)

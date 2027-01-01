@@ -3,26 +3,34 @@
 TsuBasa 的 iOS 客户端：仅 tsubasa 隧道（已移除 Xray 核心），iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build96.ipa`（SHA-256 `d36864649f67456dcfd23ac537011bc3927fb16cfdb58477385543b25f78f7e2`）。
+下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build97.ipa`（SHA-256 `ac42517e8e8a0cc1568a27e277371baa3cf641f820c964562e9e1d2587237ac9`）。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `LICENSE`、`NOTICE` 分发。应用显示名为 **TsuBasa**（内部 target/bundle 文件名仍保留 `TsuXray` 以兼容升级）。
 
-当前版本 **0.4.7 / build 96**，隧道核心跟上上游 **yamabiko/tsubasa 314.72**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**，图标改为土拨鼠新 logo（原图 `1.png` 中心裁切铺满）。
+当前版本 **0.4.7 / build 97**，隧道核心跟上上游 **yamabiko/tsubasa 314.72**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**，图标改为土拨鼠新 logo（原图 `1.png` 中心裁切铺满）。
 
-## 0.4.7 / build 96（443 默认，失败自动 8443）
+## 0.4.7 / build 97（修正 443/8443 语义）
+
+- **更正 443/8443 与 `server-ports` 的语义**：443/8443 只是常用 UDP 端口，不是 SNI/look 伪装握手专用端口；上游 `server-ports`（节点链接中的覆盖项为 `ports=`）是独立的客户端 UDP 端口限制，与 look/SNI 无关。
+- 客户端配置不再按 look/SNI 自动写入或删除 `server-ports`；iOS 配置生成器已移除自动注入逻辑，节点链接仍使用节点原端口。
+- 若服务端链接/配置显式指定端口限制，核心按上游行为使用列出的全部 UDP 端口；未指定时按节点原端口/服务端通告端口使用；faketcp 下使用节点原端口。
+- 撤销 build 94–96 的本地核心“仅 443→8443 顺序切换”补丁，恢复上游 314.72 relay 行为（同时使用配置中所有端口）。
+- 服务端脚本仍显式监听 443、8443 与原端口，便于只放行常用端口的网络。
+
+## 0.4.7 / build 96（历史记录：其中 443/8443 语义已由 build 97 修正）
 
 - 443/8443 仍是 SNI/look（QUIC/TLS 伪装）握手端口，不是节点原端口；节点链接仍写原端口。
 - 本地核心补丁（`ios/core/tsubasa/relay/dialports.go` 等）：将 `server-ports = [443, 8443]` 作为有序候选列表，**默认只使用 443**；443 握手失败后自动切换到 8443，一次只使用一个端口，不再并发探测或同时为两个端口建立路径；关闭 look/SNI 时不写 `server-ports`，直接使用节点原端口。
 - 服务端脚本输出默认 `look=quic` 链接，因此仍监听 443、8443 与原端口；VPS 云安全组/本机防火墙放行 443/8443。
 - 新增 Go 测试覆盖：默认 443、失败切 8443、工作正常时不向 8443 发包、无 `server-ports` 保持原端口。
 
-## 0.4.7 / build 95（443/8443 仅 look/SNI 启用）
+## 0.4.7 / build 95（历史记录：其中 443/8443 语义已由 build 97 修正）
 
 - 443/8443 是 SNI/look（QUIC/TLS 伪装）端口，不是节点原端口；节点链接仍写原端口。
 - 客户端配置仅在节点/配置开启 look（QUIC/TLS）或填写 sni 时写入 `server-ports = [443, 8443]`；关闭 look/SNI 时不写，不会强制走 443/8443。
 - 服务端脚本输出默认 `look=quic` 链接，因此服务端同时监听 443、8443 与原端口；VPS 云安全组/本机防火墙需放行 443/8443。
 
-## 0.4.7 / build 94（核心 314.72 + 443/8443 自动端口）
+## 0.4.7 / build 94（历史记录：其中 443/8443 语义已由 build 97 修正）
 
 - 核心 vendored 同步上游 **tsubasa / yamabiko 314.72**；保留 paths 上限、`route.default-lane`、懒加载 lane、wake 统计、`hello=browser` 探测一致、省电等本地补丁。
 - 客户端配置自动写入 `server-ports = [443, 8443]`，在服务端 443/8443 间自动选择；节点链接不体现（不写 `ports=`）。

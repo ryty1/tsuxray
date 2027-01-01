@@ -331,7 +331,6 @@ func (p *panel) loadRaw() (rawFields, bool, error) {
 func (p *panel) saveRaw(raw rawFields, wasOnline bool) (offline bool, msg string, err error) {
 	raw.NodeSpecs = nil
 	raw.LookCut = nil
-	normalizeServerPorts(&raw)
 	if wasOnline {
 		body, _ := json.Marshal(raw)
 		res, cerr := p.call(http.MethodPost, "/config/fields", body, "application/json", 15*time.Second)
@@ -1174,7 +1173,6 @@ func (p *panel) routes() http.Handler {
 			if merged.Nodes == nil {
 				merged.Nodes = []string{}
 			}
-			normalizeServerPorts(&merged)
 			for _, l := range merged.Nodes {
 				if _, ok := parseTsubasaLink(l); !ok {
 					writeJSON(w, http.StatusBadRequest, actionResult{OK: false, Message: "节点链接格式不对：" + l})

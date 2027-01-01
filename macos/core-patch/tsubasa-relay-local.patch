@@ -1,6 +1,5 @@
-diff -ruN a/link/paths.go b/link/paths.go
---- a/link/paths.go	2027-01-01 19:24:27
-+++ b/link/paths.go	2027-01-01 19:24:27
+--- a/link/paths.go
++++ b/link/paths.go
 @@ -93,7 +93,13 @@
  	// sooner or later than that by up to a half, for each path by itself: flows that
  	// tick together are nobody else's.
@@ -47,62 +46,8 @@ diff -ruN a/link/paths.go b/link/paths.go
  }
  
  // PathMoved says that a path's flow has been exchanged for another -- other
-diff -ruN a/relay/askports.go b/relay/askports.go
---- a/relay/askports.go	2027-01-01 19:24:27
-+++ b/relay/askports.go	2027-01-01 19:24:27
-@@ -272,6 +272,9 @@
- 	places := []netip.AddrPort{placeAt(at)}
- 	if p := c.planOfLocked(server); p != nil {
- 		places = p.places
-+		if c.cfg().ports() != nil { // local patch: server-ports are ordered fallbacks; ask only the active one
-+			places = []netip.AddrPort{placeAt(at)}
-+		}
- 	}
- 	hosts := map[netip.Addr]bool{}
- 	for _, p := range places {
-diff -ruN a/relay/dialports.go b/relay/dialports.go
---- a/relay/dialports.go	2027-01-01 19:24:27
-+++ b/relay/dialports.go	2027-01-01 19:24:27
-@@ -41,6 +41,23 @@
- 	return server
- }
- 
-+// activePortPlace is the configured server-ports place currently in use: the
-+// first port (443) by default, or the next one (8443) after a failed handshake
-+// rotated the dial plan. Local TsuXray patch: server-ports are ordered
-+// fallbacks, used one at a time, instead of trying all configured ports at once.
-+func (c *Client) activePortPlace(server *net.UDPAddr) (netip.AddrPort, bool) {
-+	c.mu.Lock()
-+	defer c.mu.Unlock()
-+	if c.cfg().ports() == nil {
-+		return netip.AddrPort{}, false
-+	}
-+	p := c.planOfLocked(server)
-+	if p == nil || !p.at.IsValid() {
-+		return netip.AddrPort{}, false
-+	}
-+	return p.at, true
-+}
-+
- // beside is another place of server's that is asked at the same time as at, in the name of
- // another site, under a look: where a session is that answers nothing (doubting), the next of
- // those there are each time; and as a client begins, the port it was given, where one that was
-@@ -50,6 +67,12 @@
- 	defer c.mu.Unlock()
- 	p := c.planOfLocked(server)
- 	if p == nil || !c.cfg().lookQUIC() || c.overTCP.Load() {
-+		return netip.AddrPort{}
-+	}
-+	// Local TsuXray patch: with server-ports configured, never ask a second
-+	// port in parallel. The first port (443) is used by default and dialFailed
-+	// moves to the next (8443) only after it fails.
-+	if len(c.cfg().ports()) > 0 {
- 		return netip.AddrPort{}
- 	}
- 	if own := placeAt(server); c.link == nil && at != own && slices.Contains(p.places, own) {
-diff -ruN a/relay/explore.go b/relay/explore.go
---- a/relay/explore.go	2027-01-01 19:24:27
-+++ b/relay/explore.go	2027-01-01 19:24:27
+--- a/relay/explore.go
++++ b/relay/explore.go
 @@ -65,6 +65,13 @@
  	asked  uint8     // the path that is to go straight to a node, and is not answered yet; 0: none (goStraight)
  	asking *asks     // since when that has been tried
@@ -132,23 +77,11 @@ diff -ruN a/relay/explore.go b/relay/explore.go
  			}
  		}
  		if ok && c.cfg().straight != nil {
-@@ -195,7 +206,11 @@
+@@ -208,9 +219,41 @@
  	}
- 	server := c.currentServer()
- 	places := c.cfg().places(server, said.ports)
--	if len(places) < 2 && c.cfg().further == nil {
-+	fallingBack := false
-+	if at, ok := c.activePortPlace(server); ok { // local patch: server-ports default/fallback, one place at a time
-+		places, fallingBack = []netip.AddrPort{at}, true
-+	}
-+	if len(places) < 2 && c.cfg().further == nil && !fallingBack {
- 		if c.cfg().Transport == "faketcp" && !l.Silent() {
- 			for _, st := range l.Paths() {
- 				if st.Dead && mw.stateOf(st.ID) == nil { // the server, or a translator, forgot its flow in a rest, and takes no more of it without a SYN
-@@ -209,8 +224,40 @@
  	if len(said.ports) < 2 {
  		c.tellCarry(l, mw, link.CarryFew, true)
- 	}
++	}
 +	if c.cfg().paths() > 1 && !l.Busy() {
 +		// Local patch: idle collapse to 1 keeper, recycle extra sockets after 60s.
 +		// Only with several paths: a single-path config (and mesh, whose paths
@@ -180,14 +113,14 @@ diff -ruN a/relay/explore.go b/relay/explore.go
 +		c.mu.Unlock()
 +		go c.openFurther(l, mw, &net.UDPAddr{IP: began.Addr().AsSlice(), Port: int(began.Port())}, false)
 +		c.cfg().logf("paths: traffic again, reopening to %d", c.cfg().paths())
-+	}
+ 	}
  	l.Carry(c.cfg().paths())
 -	if !l.Busy() || l.Silent() {
 +	if l.Silent() {
  		return // nothing crossing: nothing is measured
  	}
  	if gap := now.Sub(e.seen); !e.seen.IsZero() && gap > 3*e.every {
-@@ -256,6 +303,40 @@
+@@ -256,6 +299,40 @@
  		c.dialOn(server, moved)
  	}
  	e.markDead(stats, used, began)
@@ -228,7 +161,7 @@ diff -ruN a/relay/explore.go b/relay/explore.go
  
  	if e.trial != 0 {
  		if e.tail {
-@@ -308,7 +389,11 @@
+@@ -308,7 +385,11 @@
  	// As many flows as may carry traffic each way -- the two ends need
  	// not use the same -- and the session's first, which is kept whether
  	// it carries or not, and the one on trial.
@@ -241,7 +174,7 @@ diff -ruN a/relay/explore.go b/relay/explore.go
  	was, found := e.again(stats, full, func(path uint8) bool { return mw.stateOf(path).tended() })
  	path := was.ID
  	if found {
-@@ -370,6 +455,8 @@
+@@ -370,6 +451,8 @@
  	e.places, e.dead, e.kept = make(map[uint8]netip.AddrPort), make(map[netip.AddrPort]bool), make(map[uint8]bool)
  	e.next, e.seen, e.wear = now.Add(e.wait()), time.Time{}, wear{}
  	e.asked, e.asking = 0, nil
@@ -250,20 +183,7 @@ diff -ruN a/relay/explore.go b/relay/explore.go
  }
  
  // goStraight has a session between nodes that goes by way of others alone have a flow to
-@@ -477,7 +564,11 @@
- 	c.mu.Unlock()
- 	server := c.currentServer()
- 	own := placeAt(server).Addr()
--	also := slices.DeleteFunc(c.cfg().holds(server), func(a netip.AddrPort) bool { return a == began })
-+	holds := c.cfg().holds(server)
-+	if at, ok := c.activePortPlace(server); ok { // local patch: only the active fallback port
-+		holds = []netip.AddrPort{at}
-+	}
-+	also := slices.DeleteFunc(holds, func(a netip.AddrPort) bool { return a == began })
- 	maps.DeleteFunc(e.kept, func(p uint8, one bool) bool { return one && !slices.Contains(also, e.places[p]) })
- 	for _, a := range also {
- 		at := slices.DeleteFunc(slices.Clone(places), func(p netip.AddrPort) bool {
-@@ -488,6 +579,9 @@
+@@ -488,6 +571,9 @@
  		}) {
  			continue
  		}
@@ -273,17 +193,8 @@ diff -ruN a/relay/explore.go b/relay/explore.go
  		path, ok := l.SparePath()
  		if !ok {
  			if path, ok = e.lost(l); !ok {
-@@ -610,6 +704,7 @@
- 	c.mu.Lock()
- 	cfg.server, cfg.nth, cfg.from = placeAt(c.servers[c.serverIdx]), c.nth, c.wayOut
- 	c.mu.Unlock()
-+	cfg.Ports = nil // local patch: this flow goes to its explicit place, not to every configured port
- 	cfg.kind, cfg.other = cfg.kindTo(to.Addr(), cfg.from), true
- 	w, err := cfg.openFlow(net.UDPAddrFromAddrPort(to), l, path, c.cfg().obf)
- 	if err != nil {
-diff -ruN a/relay/multiwire.go b/relay/multiwire.go
---- a/relay/multiwire.go	2027-01-01 19:24:27
-+++ b/relay/multiwire.go	2027-01-01 19:24:28
+--- a/relay/multiwire.go
++++ b/relay/multiwire.go
 @@ -200,6 +200,17 @@
  	return ok && f.over()
  }
@@ -302,278 +213,9 @@ diff -ruN a/relay/multiwire.go b/relay/multiwire.go
  // drop closes one wire and forgets it.
  func (m *multiWire) drop(pw *pathWire) {
  	pw.gone.Store(true)
-diff -ruN a/relay/ports_fallback_integration_test.go b/relay/ports_fallback_integration_test.go
---- a/relay/ports_fallback_integration_test.go	1970-01-01 08:00:00
-+++ b/relay/ports_fallback_integration_test.go	2027-01-01 19:24:28
-@@ -0,0 +1,164 @@
-+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-+
-+package relay
-+
-+import (
-+	"bytes"
-+	"context"
-+	"net"
-+	"sync/atomic"
-+	"testing"
-+	"time"
-+
-+	"github.com/AFK-in-RL/tsubasa/crypto"
-+	"github.com/AFK-in-RL/tsubasa/sizing"
-+)
-+
-+// TestServerPortsFallsBackToSecondPort checks that an ordered server-ports list
-+// uses the first port by default and automatically falls back to the next port
-+// (8443 in the real config) when the first one does not answer.
-+func TestServerPortsFallsBackToSecondPort(t *testing.T) {
-+	ctx, cancel := context.WithCancel(context.Background())
-+	defer cancel()
-+
-+	closed, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	firstPort := uint16(closed.LocalAddr().(*net.UDPAddr).Port)
-+	_ = closed.Close() // first port: nobody answers, as if 443 were blocked
-+
-+	cfg := Config{
-+		PSK:     crypto.DerivePSK("integration test pre-shared key, long"),
-+		Win:     sizing.Window{Lo: 312, Hi: 532},
-+		MaxWire: 1452,
-+		Policy:  sizing.Auto,
-+		Idle:    30 * time.Second,
-+	}
-+	upstream := startEcho(ctx, t)
-+	srvConn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	defer srvConn.Close()
-+	go NewServer(srvConn, upstream, cfg).Run(ctx)
-+	secondPort := uint16(srvConn.LocalAddr().(*net.UDPAddr).Port)
-+
-+	cfg.Ports = []uint16{firstPort, secondPort}
-+	server := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: int(firstPort)}
-+	localConn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	defer localConn.Close()
-+	cli := NewClient(localConn, server, cfg, 0)
-+	started := make(chan error, 1)
-+	go func() { started <- cli.Start(ctx) }()
-+	select {
-+	case err := <-started:
-+		if err != nil {
-+			t.Fatalf("client start: %v", err)
-+		}
-+	case <-time.After(12 * time.Second):
-+		t.Fatal("client did not fall back to the second server port")
-+	}
-+
-+	app, err := net.DialUDP("udp", nil, localConn.LocalAddr().(*net.UDPAddr))
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	defer app.Close()
-+	msg := []byte("fallback to the next server port works")
-+	if _, err := app.Write(msg); err != nil {
-+		t.Fatal(err)
-+	}
-+	_ = app.SetReadDeadline(time.Now().Add(3 * time.Second))
-+	got := make([]byte, 1024)
-+	n, err := app.Read(got)
-+	if err != nil {
-+		t.Fatalf("read after fallback: %v", err)
-+	}
-+	if !bytes.Equal(got[:n], msg) {
-+		t.Fatalf("echo mismatch: got %q, want %q", got[:n], msg)
-+	}
-+
-+	// The dial plan must now remember the port that answered.
-+	if got := cli.dialAddr(server); int(got.Port) != int(secondPort) {
-+		t.Fatalf("active port after fallback = %d, want %d", got.Port, secondPort)
-+	}
-+}
-+
-+// TestServerPortsUsesOnlyFirstWhileItWorks checks that the second configured
-+// port is not used in parallel with the first while the first is answering.
-+func TestServerPortsUsesOnlyFirstWhileItWorks(t *testing.T) {
-+	ctx, cancel := context.WithCancel(context.Background())
-+	defer cancel()
-+
-+	cfg := Config{
-+		PSK:     crypto.DerivePSK("integration test pre-shared key, long"),
-+		Win:     sizing.Window{Lo: 312, Hi: 532},
-+		MaxWire: 1452,
-+		Policy:  sizing.Auto,
-+		Idle:    30 * time.Second,
-+	}
-+	upstream := startEcho(ctx, t)
-+	srvConn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	defer srvConn.Close()
-+	go NewServer(srvConn, upstream, cfg).Run(ctx)
-+	firstPort := uint16(srvConn.LocalAddr().(*net.UDPAddr).Port)
-+
-+	second, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	defer second.Close()
-+	secondPort := uint16(second.LocalAddr().(*net.UDPAddr).Port)
-+	var secondSeen atomic.Int64
-+	go func() {
-+		buf := make([]byte, 2048)
-+		for {
-+			_ = second.SetReadDeadline(time.Now().Add(200 * time.Millisecond))
-+			if _, _, err := second.ReadFromUDP(buf); err != nil {
-+				if ctx.Err() != nil {
-+					return
-+				}
-+				continue
-+			}
-+			secondSeen.Add(1)
-+		}
-+	}()
-+
-+	cfg.Ports = []uint16{firstPort, secondPort}
-+	server := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: int(firstPort)}
-+	localConn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	defer localConn.Close()
-+	cli := NewClient(localConn, server, cfg, 0)
-+	if err := cli.Start(ctx); err != nil {
-+		t.Fatalf("client start: %v", err)
-+	}
-+	app, err := net.DialUDP("udp", nil, localConn.LocalAddr().(*net.UDPAddr))
-+	if err != nil {
-+		t.Fatal(err)
-+	}
-+	defer app.Close()
-+	if _, err := app.Write([]byte("first port only")); err != nil {
-+		t.Fatal(err)
-+	}
-+	_ = app.SetReadDeadline(time.Now().Add(3 * time.Second))
-+	if _, err := app.Read(make([]byte, 1024)); err != nil {
-+		t.Fatalf("echo via first port: %v", err)
-+	}
-+	time.Sleep(400 * time.Millisecond)
-+	if n := secondSeen.Load(); n != 0 {
-+		t.Fatalf("second port received %d packets while the first port was working; want 0", n)
-+	}
-+	if got := cli.dialAddr(server); int(got.Port) != int(firstPort) {
-+		t.Fatalf("active port = %d, want first port %d", got.Port, firstPort)
-+	}
-+}
-diff -ruN a/relay/ports_fallback_test.go b/relay/ports_fallback_test.go
---- a/relay/ports_fallback_test.go	1970-01-01 08:00:00
-+++ b/relay/ports_fallback_test.go	2027-01-01 19:24:28
-@@ -0,0 +1,76 @@
-+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-+
-+package relay
-+
-+import (
-+	"net"
-+	"net/netip"
-+	"testing"
-+
-+	"github.com/AFK-in-RL/tsubasa/crypto"
-+)
-+
-+func TestServerPortsFallbackOrder(t *testing.T) {
-+	server := &net.UDPAddr{IP: net.IPv4(192, 0, 2, 10), Port: 15300}
-+	cfg := Config{
-+		PSK:   crypto.DerivePSK("test key for ordered server-ports"),
-+		Look:  "quic",
-+		Ports: []uint16{443, 8443},
-+	}
-+	c := newClient(nil, []*net.UDPAddr{server}, cfg, 0)
-+
-+	// Default: port 443, one port at a time.
-+	if got := c.dialAddr(server); got.Port != 443 {
-+		t.Fatalf("default dial port = %d, want 443", got.Port)
-+	}
-+	if p, ok := c.activePortPlace(server); !ok || p != netip.MustParseAddrPort("192.0.2.10:443") {
-+		t.Fatalf("activePortPlace = %v, %v; want 192.0.2.10:443, true", p, ok)
-+	}
-+	if other := c.beside(server, netip.MustParseAddrPort("192.0.2.10:443")); other.IsValid() {
-+		t.Fatalf("beside returned %v; server-ports must not be probed in parallel", other)
-+	}
-+	c.doubting.Store(server)
-+	if other := c.beside(server, netip.MustParseAddrPort("192.0.2.10:443")); other.IsValid() {
-+		t.Fatalf("beside during doubt returned %v; server-ports must not be probed in parallel", other)
-+	}
-+	c.doubting.Store(nil)
-+
-+	// 443 failed: next handshake falls back to 8443.
-+	first := &net.UDPAddr{IP: server.IP, Port: 443}
-+	if next := c.dialFailed(server, first); next != netip.MustParseAddrPort("192.0.2.10:8443") {
-+		t.Fatalf("dialFailed after 443 = %v, want 192.0.2.10:8443", next)
-+	}
-+	if got := c.dialAddr(server); got.Port != 8443 {
-+		t.Fatalf("dial port after 443 failure = %d, want 8443", got.Port)
-+	}
-+	if p, ok := c.activePortPlace(server); !ok || p.Port() != 8443 {
-+		t.Fatalf("activePortPlace after 443 failure = %v, %v; want port 8443", p, ok)
-+	}
-+
-+	// A successful session on 8443 keeps the active port there.
-+	c.dialOn(server, netip.MustParseAddrPort("192.0.2.10:8443"))
-+	if got := c.dialAddr(server); got.Port != 8443 {
-+		t.Fatalf("dial port after success on 8443 = %d, want 8443", got.Port)
-+	}
-+
-+	// A failed handshake on 8443 wraps back to 443.
-+	second := &net.UDPAddr{IP: server.IP, Port: 8443}
-+	if next := c.dialFailed(server, second); next != netip.MustParseAddrPort("192.0.2.10:443") {
-+		t.Fatalf("dialFailed after 8443 = %v, want 192.0.2.10:443", next)
-+	}
-+}
-+
-+func TestNoServerPortsKeepsNodePort(t *testing.T) {
-+	server := &net.UDPAddr{IP: net.IPv4(192, 0, 2, 11), Port: 15300}
-+	cfg := Config{
-+		PSK:  crypto.DerivePSK("test key for default port"),
-+		Look: "quic",
-+	}
-+	c := newClient(nil, []*net.UDPAddr{server}, cfg, 0)
-+	if got := c.dialAddr(server); got.Port != 15300 {
-+		t.Fatalf("dial port without server-ports = %d, want node port 15300", got.Port)
-+	}
-+	if p, ok := c.activePortPlace(server); ok {
-+		t.Fatalf("activePortPlace = %v, true without server-ports; want false", p)
-+	}
-+}
-diff -ruN a/relay/relay.go b/relay/relay.go
---- a/relay/relay.go	2027-01-01 19:24:28
-+++ b/relay/relay.go	2027-01-01 19:24:28
-@@ -3525,6 +3525,9 @@
- 	other := c.beside(server, placeAt(at))
- 	if !other.IsValid() {
- 		cfg := s.Config
-+		if cfg.ports() != nil { // local patch: ask the active fallback port only, not all configured ports
-+			cfg.Ports = nil
-+		}
- 		cfg.server = placeAt(server)
- 		ats := cfg.goesTo(at)
- 		n := c.atOnce(s, server, at, nth, len(ats))
-@@ -3605,6 +3608,9 @@
- 	if d.addr = to; d.underTCP {
- 		d.addr = under
- 	}
-+	if cfg.ports() != nil { // local patch: a session's flows stay on the one selected fallback port
-+		cfg.Ports = nil
-+	}
- 	cfg.server, cfg.nth = placeAt(server), nth
- 	_, way := wayOf(d.addr)
- 	cfg.door = c.door.Load() && !way && !d.underTCP
-@@ -3975,8 +3981,12 @@
+--- a/relay/relay.go
++++ b/relay/relay.go
+@@ -3975,8 +3975,12 @@
  	c.mu.Lock()
  	p := c.dial[c.sessionOf]
  	c.mu.Unlock()
@@ -588,9 +230,8 @@ diff -ruN a/relay/relay.go b/relay/relay.go
  }
  
  // answerSilence asks the server of a session found silent for a new one,
-diff -ruN a/relay/tend.go b/relay/tend.go
---- a/relay/tend.go	2027-01-01 19:24:28
-+++ b/relay/tend.go	2027-01-01 19:24:28
+--- a/relay/tend.go
++++ b/relay/tend.go
 @@ -123,15 +123,21 @@
  		var due <-chan time.Time
  		var paths <-chan struct{}
@@ -614,9 +255,8 @@ diff -ruN a/relay/tend.go b/relay/tend.go
  			if of, longest := l.Vanished(), l.Reached(); of > 0 || longest > 0 {
  				if longest > 0 {
  					c.cfg().logf("nothing longer than %d bytes arrives at the server", longest)
-diff -ruN a/relay/wakestats.go b/relay/wakestats.go
---- a/relay/wakestats.go	1970-01-01 08:00:00
-+++ b/relay/wakestats.go	2027-01-01 19:24:28
+--- /dev/null
++++ b/relay/wakestats.go
 @@ -0,0 +1,37 @@
 +// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 +

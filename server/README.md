@@ -26,7 +26,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
   `/etc/tsubasa-onekey/config.env` 的 `STREAMS=1`，可在菜单 9 修改配置里设为 `1开/0关`，
   菜单 3/9 会显示 `streams=开/关`；关闭后启动参数不带 `-streams`，314.72 的首次访问
   提前建连/流尾速等依赖 streams 的特性会失效
-- 多端口：监听 `FIRST-LAST` 端口段（最多 64 个，核心原生支持）；**443/8443 是 SNI/look 伪装端口**，脚本输出默认 `look=quic` 链接，因此同时监听 **443、8443** 与原端口（`-listen :443,8443,端口[-端口]`）；客户端仅在开启 look/SNI 时自动写 `server-ports = [443, 8443]`，默认使用 443，443 失败时自动切换 8443（一次只使用一个端口，不再同时使用两个端口），节点链接不体现。需云安全组/本机防火墙放行 443、8443（TCP/UDP）。`-transport auto`
+- 多端口：监听 `FIRST-LAST` 端口段（最多 64 个，核心原生支持）；脚本固定同时监听 **443、8443** 与原端口（`-listen :443,8443,端口[-端口]`），以兼容只放行这些常用端口的网络。**443/8443 只是普通 UDP 端口，不是 SNI/look 专用端口**；上游 `server-ports`（或节点链接 `ports=`）是独立的客户端 UDP 端口限制，与 look/SNI 无关：配置后客户端会使用列出的全部端口，未配置时按节点/服务端通告端口使用（faketcp 使用节点原端口）。节点链接不写 `ports=`。需云安全组/本机防火墙放行 443、8443 及原端口（TCP/UDP）。`-transport auto`
   要求这些端口的 TCP 也归本服务独占
 - 固定使用 `look=quic`（不再提供 obfs=tls 旧模式）。look-name/sni **可留空**：
   客户端按密码 + 服务器地址从 29 个 Akamai HTTP/3 站点里自动选（每条路径各选一个），

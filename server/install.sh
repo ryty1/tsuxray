@@ -8,8 +8,9 @@
 #   - 服务参数：-mode server -listen <443,8443,端口> -tun-addr 10.9.0.1/24,fd09::1/64
 #     -gateway -fec [-streams] -multi -transport auto；启用 Mesh 时追加
 #     -mesh <DIR> 和可选 -out。
-#     443/8443 是 SNI/look（QUIC/TLS 伪装）端口：脚本输出的链接默认 look=quic，
-#     因此同时监听 443、8443 与原端口；客户端仅开启 look/SNI 时才写 server-ports。
+#     443/8443 是常用 UDP 端口（不是 SNI/look 专用端口）；脚本始终同时监听
+#     443、8443 与原端口，以兼容只放行这些端口的网络。客户端是否限制 UDP 端口
+#     由上游通用选项 server-ports / 节点 ports= 决定，与 look/SNI 无关。
 #   - 节点链接只输出 314.72 核心实际解析的字段：
 #     transport=faketcp-auto、look=quic、可选 sni=、hello=browser、#节点名。
 #     不再输出 fec/cc/streams/hop/max-rate/obfs 等应用侧或旧版字段；

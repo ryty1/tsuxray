@@ -34,18 +34,15 @@ It also lets `/nodes` probe `transport=faketcp-auto&look=quic` nodes over UDP
 
 `tsubasa-relay-local.patch` applies to a clean `github.com/AFK-in-RL/tsubasa`
 v314.72 checkout (`patch -p1` from its root). It carries the vendored relay/link
-local changes used by both iOS and macOS, including:
+local stability changes used by both iOS and macOS:
 
-- 314.72 `server-ports = [443, 8443]` semantics changed to an ordered fallback
-  list: the client uses only the first port (443) by default; if its handshake
-  fails, `dialFailed` advances to the next port (8443). Do not probe or open
-  flows on both ports at the same time (`beside`, `asksAt`, `holds`, `places`,
-  `standBy`/`goesTo` are gated to one active place while `server-ports` is set).
-- Existing local stability patches: idle collapse / per-path relay replacement
-  / path hard cap (explore.go), wake stats (tend.go/wakestats.go), silent
-  threshold 1.5s (relay.go), dropPath (multiwire.go), probeIdle/ClosePath
-  recycle (link/paths.go).
-- Tests: `relay/ports_fallback_test.go` and
-  `relay/ports_fallback_integration_test.go` cover default 443, failover to
-  8443, no parallel second-port traffic, and unchanged node port when
-  `server-ports` is absent.
+- idle collapse / per-path relay replacement / path hard cap (explore.go)
+- wake stats (tend.go/wakestats.go)
+- silent threshold 1.5s (relay.go)
+- dropPath (multiwire.go)
+- probeIdle/ClosePath recycle (link/paths.go)
+
+`server-ports` is left with upstream 314.72 semantics: it is an independent UDP
+port restriction (all listed ports are used; unrelated to look/SNI); faketcp uses
+the node's original port. Build 47/build 97 removed the earlier local ordered
+fallback experiment and tests.

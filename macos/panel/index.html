@@ -231,6 +231,7 @@
             <div class="field full"><label class="fld" for="setDns">DNS 解析器（dns，逗号分隔）</label><input id="setDns" type="text" placeholder="1.1.1.1, 8.8.8.8"></div>
             <div class="field"><label class="fld" for="setControl">控制接口（control）</label><input id="setControl" type="text" placeholder="127.0.0.1:9301"></div>
             <div class="field"><label class="fld" for="setSocks">本地代理监听（socks-listen，留空为 TUN 模式）</label><input id="setSocks" type="text" placeholder="127.0.0.1:1080"></div>
+            <div class="field"><label class="fld" for="setServerPorts">服务端端口（server-ports，可选，逗号分隔 UDP 端口）</label><input id="setServerPorts" type="text" placeholder="例如 443, 8443；留空=使用节点原端口"></div>
             <div class="field full">
               <div class="form-grid" style="gap:10px">
                 <div class="switch-row"><div><span>国内地址直连</span><small>route.china-direct</small></div><label class="switch"><input type="checkbox" id="setChinaDirect"><i></i></label></div>
@@ -1352,6 +1353,7 @@ function fillSettings(f) {
   $('setRouteIPv6').value = f.route_ipv6 || 'block'; setModeUI(f.route_mode || 'rule');
   $('setControl').value = f.control || '';
   $('setSocks').value = f.socks_listen || '';
+  $('setServerPorts').value = Array.isArray(f.server_ports) ? f.server_ports.join(', ') : '';
   $('setChinaDirect').checked = f.domestic ? f.domestic !== 'none' : !!f.china_direct;
   $('setFec').checked = !!f.fec_enabled;
   $('setReorder').checked = !!f.reorder;
@@ -1400,6 +1402,18 @@ async function saveSettings() {
     }
     f.control = $('setControl').value.trim();
     f.socks_listen = $('setSocks').value.trim();
+    const serverPortsRaw = $('setServerPorts').value.trim();
+    if (serverPortsRaw) {
+      const ports = serverPortsRaw.split(/[\s,]+/).filter(Boolean).map((x) => parseInt(x, 10));
+      if (!ports.length || ports.some((n) => !Number.isInteger(n) || n < 1 || n > 65535)) {
+        showMsg('setMsg', false, 'server-ports 必须是 1-65535 的端口号，用逗号分隔');
+        btn.disabled = false;
+        return;
+      }
+      f.server_ports = ports;
+    } else {
+      delete f.server_ports;
+    }
     f.domestic = $('setChinaDirect').checked ? 'cn' : 'none'; delete f.china_direct;
     f.fec_enabled = $('setFec').checked;
     f.reorder = $('setReorder').checked;

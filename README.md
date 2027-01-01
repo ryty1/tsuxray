@@ -13,8 +13,8 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 96` | `TsuBasa-0.4.7-build96.ipa` |
-| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 46` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 97` | `TsuBasa-0.4.7-build97.ipa` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 47` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.72 专用） | 核心 `314.72` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -42,17 +42,17 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build96.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 96`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`d36864649f67456dcfd23ac537011bc3927fb16cfdb58477385543b25f78f7e2`
+- 文件：`TsuBasa-0.4.7-build97.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 97`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`ac42517e8e8a0cc1568a27e277371baa3cf641f820c964562e9e1d2587237ac9`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
 
 - 文件：`TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`314.72-split1 / build 46`，核心 `yamabiko 314.72`，arm64，面板内嵌 v13 规则
-- SHA-256：`8b1948fd2615700b6a7d1f0f814907ab9392eee8b06fd13ef6edab5b8e0c5d6f`
+- 应用版本：`314.72-split1 / build 47`，核心 `yamabiko 314.72`，arm64，面板内嵌 v13 规则
+- SHA-256：`966e72b3dfc24d822a1dca1bc271d513bf5c714c6b0a8e8fd30cdc66da79c162`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -84,7 +84,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - **规则引擎扩展**：`route.rules` 支持 `port/tcp/udp/device/country/geosite/lua`、`ask` 询问、`tree`、脚本、多出口 lane（最近者）等；名称/网络规则仍按最接近匹配；我们的 iOS/macOS 面板继续使用原有域名/CIDR/lane 配置并保持兼容。
 - **传输与性能**：QUIC look 数据报不超过浏览器长度（1250），默认站点换为 29 个 Akamai 站点；Mac 支持 `transport=faketcp`/`faketcp-auto`（BPF，无需驱动）；`via=`/`-streams` 上传下载提速、低丢包握手更快、`-streams` 尾包问题修复。
 - **修复**：UDP 被限速时 `faketcp-auto` 数秒内切换；丢包后乱序队列不再翻倍占内存；规则关于程序/网络的首个连接正确生效；服务重启后旧连接立即重置；Mac/Windows/Linux 多项稳定性修复。
-- **兼容性与 443/8443**：新增特性需两端 314.72+（部分 313.70+）；443/8443 是 SNI/look（QUIC/TLS 伪装）端口，仅开启 look/SNI 时客户端才写 `server-ports = [443, 8443]`，默认使用 443，443 失败时自动切换 8443（一次只用一个端口）；Mesh 需 313.34+ 全成员，建议全部统一到 314.72。
+- **兼容性与 server-ports（443/8443）**：新增特性需两端 314.72+（部分 313.70+）；443/8443 只是常用 UDP 端口，**不是 SNI/look 专用端口**。上游 `server-ports` / 节点 `ports=` 是独立的客户端 UDP 端口限制（与 look/SNI 无关）：配置后使用列出的全部端口，未配置时使用节点/服务端通告端口；faketcp 下使用节点原端口。Mesh 需 313.34+ 全成员，建议全部统一到 314.72。
 
 ---
 
@@ -95,7 +95,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 ### 功能
 
 - 仅 **tsubasa 隧道**（yamabiko 核心直接驱动系统适配器）；build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`
-- **443/8443 自动端口（仅 look/SNI）**：443/8443 是 SNI/look 伪装握手端口，不是节点原端口；仅当节点/配置开启 look（QUIC/TLS）或填写 sni 时，客户端才自动写 `server-ports = [443, 8443]`：默认用 443，443 连接失败时自动切换 8443（一次只用一个端口，不同时占用两个端口），关闭 look/SNI 时不写；服务端对默认 `look=quic` 链接自动监听 `443,8443` + 原端口；节点链接不体现（不写 `ports=`）
+- **server-ports 与 443/8443（上游语义）**：443/8443 是常用 UDP 端口，不是 SNI/look 专用端口；客户端不再按 look/SNI 自动写入或删除 `server-ports`。配置文件中的 `server-ports` 原样保留并在面板「设置」页可选编辑；配置后客户端使用其中全部 UDP 端口，未配置时使用节点/服务端通告端口；节点链接不写 `ports=`；服务端脚本显式监听 443、8443 与原端口
 - **Mesh 组网（0.4.7 新增）**：在「组网」页粘贴服务端 `./install.sh mesh invite` 的邀请码或 `mesh share` 分享码即可加入自有机器/多 VPS 网络；可查看成员、把带 exit 权限的机器设为当前出口，成员名（如 `nas.internal`）由核心自动分流；需 TUN 模式且隧道运行中
 - 应用显示名统一 **TsuBasa**，使用土拨鼠新图标；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
 - 在线分组分流：连接/更新时拉取远程分组规则并缓存，失败使用上次缓存；当前规则 v13（2026-12-29 去重）；分组页可为每组单独选择节点或直连
@@ -130,7 +130,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 面板字段模型保留 `names.at-once` 与 `route.default-lane`
 - **Mesh 组网（314.67-split1 新增）**：面板新增「组网」页，可创建网络、粘贴邀请码/分享码加入、离开网络、查看成员与公网地址，并把带 exit 权限的成员设为当前出口；需 TUN 全局模式（本地代理 SOCKS 不支持 Mesh）
 - 面板/窗口/菜单统一显示 **TsuBasa**，面板侧边栏使用土拨鼠应用图标 logo；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
-- **443/8443 自动端口（仅 look/SNI）**：443/8443 是 SNI/look 伪装握手端口；客户端仅在开启 look/SNI 时自动写 `server-ports = [443, 8443]`，默认 443、失败自动切 8443（一次只用一个端口），关闭时不写；服务端脚本对默认 look=quic 链接自动监听 443/8443 与原端口；节点链接不体现；需两端升级并放行 443/8443
+- **server-ports 与 443/8443（上游语义）**：443/8443 是常用 UDP 端口而非 SNI/look 专用端口；`server-ports` 与 look/SNI 无关，配置后使用列出的全部 UDP 端口，未配置时使用节点原端口/服务端通告端口；面板「设置」页可选编辑 `server-ports`，不再按 look/SNI 自动增删；服务端脚本显式监听 443、8443 与原端口；节点链接不写 `ports=`
 - 面板保留 314.72 新字段 `renew-flows`（同会话续流）、`route.default-lane`、`server-ports` 等；伪装 look / sni 仅在节点编辑中配置（设置页不重复），节点编辑 sni 下拉默认「自动」
 - 非官方 DMG 文件名含 `unofficial-changed-core`；应用与 DMG 内含上游 `LICENSE` / `NOTICE`
 
@@ -159,7 +159,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 更新核心保留端口/密码/look-name/节点名/streams/Mesh 配置并自动校验、失败回滚；自动把 `config.env` 重写为干净的 314.72 配置
 - 默认服务端参数：
   `-mode server -listen :443,8443,端口[-端口] -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec -streams -multi -transport auto`
-- 443/8443 是 SNI/look 伪装握手端口：仅开启 look/SNI 时客户端才自动写 `server-ports = [443, 8443]`，默认 443，443 失败自动切 8443（一次只用一个端口），关闭时不写；节点链接不写 `ports=`；服务端同时保留原端口
+- 443/8443 是脚本显式监听的常用 UDP 端口，不是 SNI/look 专用端口；客户端 `server-ports` 是独立于 look/SNI 的上游 UDP 端口限制（配置后使用全部列出端口，未配置时走节点/服务端通告端口）；节点链接不写 `ports=`；服务端同时保留原端口
 - `config.env` 中 `STREAMS=1/0` 可开关流模式（默认开）；菜单 9 提示 `streams 流模式 (1开/0关)`；菜单 3 显示 `streams=开/关`；关闭后启动参数不带 `-streams`（`streams` 是服务端参数，不进链接）
 - `look-name/sni`：固定 `look=quic`，sni 默认留空（自动 29 个 Akamai HTTP/3 站点）；菜单 9 已有值回车保留，输入 `-` 清除为自动选站；自定义域名直接校验，google/youtube/facebook 会被拒绝并改为自动选站
   - 网络对自动站点不稳定时建议设固定 `www.fastly.com`
@@ -283,7 +283,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build96.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build97.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -308,11 +308,11 @@ bash -n server/install.sh
 ## 314.72 客户端 + 服务端说明
 
 - 客户端（IPA/DMG）核心已更新到 **314.72**，并加入本地修复：把多路径上限限制为 `paths+1`（避免上游 314.72 的 `2*paths+2` 额外 16 条备用/试探通道导致 UDP 被切断/断网）。
-- 服务端脚本同步 **314.72**（安全修复、fake-TCP/多端口改进）；对默认 look=quic 链接自动监听 443/8443 + 原端口；客户端仅在开启 look/SNI 时自动写 `server-ports = [443, 8443]`，默认 443、失败自动切换 8443（一次只用一个端口，不再同时使用两个端口），关闭时不写，节点链接不体现。
+- 服务端脚本同步 **314.72**（安全修复、fake-TCP/多端口改进）；显式监听 443、8443 与原端口。客户端恢复上游 `server-ports` 语义：独立于 look/SNI，配置后使用全部列出端口，未配置时不强制；节点链接不体现。
 - 保留 Mesh UI、新面板 UI、TsuBasa 命名/图标。
 
 ### 314.72 更新
-- 服务端和客户端支持 443/8443 自动端口选择（443/8443 是 SNI/look 伪装握手端口）：服务端 `-listen` 自动加入 443、8443，客户端仅在开启 look/SNI 时自动写 `server-ports = [443, 8443]`，默认 443、失败自动切 8443（关闭时移除，不写进节点链接）。
+- 服务端脚本 `-listen` 显式加入 443、8443 与原端口；客户端 `server-ports` 是上游通用 UDP 端口限制（与 look/SNI 无关），面板可在设置页配置并保留已有值，不再自动增删。
 - 单端口客户端会话静默不再自行结束；会话在被限速后自动更换新连接；多客户端公平分享 CPU；面板控制 socket 回退修复。
 - 被网络在几包后切断的连接由服务端发起（314.67 引入，314.72 保持；需两端 314.67+ 与 `look=quic`），受限网络下下载/首屏明显改善。
 - 会话按上次测得的线路速度起步；低带宽下页面+下载并发更顺畅；同隧道地址多设备在 `-multi` 下不再互抢 UDP 回包；Mesh 空闲网络不再空转。
@@ -331,9 +331,10 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **0.4.7 / build 96** | 核心 443/8443 顺序故障切换：SNI/look 握手默认 443，443 失败才自动切换 8443，一次只使用一个端口（不再同时使用两个端口）；保留全部本地补丁 |
-| **0.4.7 / build 95** | 443/8443 仅在 look/SNI 开启时启用：客户端仅此时写 `server-ports = [443, 8443]`，关闭 look/SNI 时移除；节点链接不变 |
-| **0.4.7 / build 94** | 核心同步 tsubasa/yamabiko 314.72；服务端+客户端 443/8443 自动端口选择（`server-ports`，不写进节点链接）；保留多路径显示上限、Mesh UI 与本地补丁 |
+| **0.4.7 / build 97** | 修正 443/8443 语义误解：恢复上游 `server-ports` 行为（独立于 look/SNI，配置后使用全部列出 UDP 端口；未配置时使用节点原端口/服务端通告端口）；撤销按 look/SNI 自动写入/删除 `server-ports` 及本地“仅 443→8443 顺序切换”补丁；节点链接仍不写 `ports=` |
+| **0.4.7 / build 96** | 核心 443/8443 顺序故障切换：SNI/look 握手默认 443，443 失败才自动切换 8443，一次只使用一个端口（不再同时使用两个端口）；保留全部本地补丁（历史记录：其中 443/8443 语义已由 build 97 修正） |
+| **0.4.7 / build 95** | 443/8443 仅在 look/SNI 开启时启用：客户端仅此时写 `server-ports = [443, 8443]`，关闭 look/SNI 时移除；节点链接不变（历史记录：其中 443/8443 语义已由 build 97 修正） |
+| **0.4.7 / build 94** | 核心同步 tsubasa/yamabiko 314.72；服务端+客户端 443/8443 自动端口选择（`server-ports`，不写进节点链接）；保留多路径显示上限、Mesh UI 与本地补丁（历史记录：其中 443/8443 语义已由 build 97 修正） |
 | **0.4.7 / build 93** | 多路径 UI 只显示配置的 paths 条（活跃优先），隐藏 314.67 核心额外备用/试探通道 |
 | **0.4.7 / build 89** | 核心同步 tsubasa/yamabiko **314.67**；新增「组网」Mesh 页面：加入/创建/离开网络、查看成员与出口、切换 Mesh 出口（TUN 模式）；修复 314.67 服务端安全与 fake-TCP 性能问题 |
 | **0.4.6 / build 87** | sni 下拉默认项文案简化为「自动」（去掉括号说明）；macOS 面板同步 |
@@ -357,9 +358,10 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **314.72-split1 / build 46** | 面板「设置」页移除与节点编辑重复的伪装 look / 伪装域名下拉，伪装统一在节点「编辑节点」中配置；保留核心 443 默认/失败切 8443 顺序故障切换及全部本地补丁 |
-| **314.72-split1 / build 45** | 核心 443/8443 顺序故障切换：SNI/look 握手默认 443，443 失败才自动切换 8443，一次只使用一个端口；保留 SOCKS 多节点/TUN 策略组/Mesh/浅色面板等全部本地补丁 |
-| **314.72-split1 / build 44** | 443/8443 仅在 look/SNI 开启时启用：面板/启动注入仅在 look/SNI 时写 `server-ports = [443, 8443]`，关闭时移除；节点链接不变 |
+| **314.72-split1 / build 47** | 修正 443/8443 语义误解：面板/启动不再按 look/SNI 增删 `server-ports`，已有配置原样保留；设置页新增可选 `server-ports` 输入；核心恢复上游 `server-ports` 多端口行为（撤销本地顺序 fallback 补丁）；文档/安装说明同步更正 |
+| **314.72-split1 / build 46** | 面板「设置」页移除与节点编辑重复的伪装 look / 伪装域名下拉，伪装统一在节点「编辑节点」中配置；保留核心 443 默认/失败切 8443 顺序故障切换及全部本地补丁（历史记录：其中 443/8443 语义已由 build 97 修正） |
+| **314.72-split1 / build 45** | 核心 443/8443 顺序故障切换：SNI/look 握手默认 443，443 失败才自动切换 8443，一次只使用一个端口；保留 SOCKS 多节点/TUN 策略组/Mesh/浅色面板等全部本地补丁（历史记录：其中 443/8443 语义已由 build 97 修正） |
+| **314.72-split1 / build 44** | 443/8443 仅在 look/SNI 开启时启用：面板/启动注入仅在 look/SNI 时写 `server-ports = [443, 8443]`，关闭时移除；节点链接不变（历史记录：其中 443/8443 语义已由 build 97 修正） |
 | **314.72-split1 / build 43** | 核心同步 yamabiko 314.72；客户端自动写 `server-ports = [443, 8443]` 在 443/8443 间选择；保留 SOCKS 多节点/TUN 策略组/Mesh/浅色面板等本地补丁 |
 | **314.67-split1 / build 42** | 稳定性：面板进程异常退出时自动重启；新增 `~/Library/Logs/Yamabiko/app.log` 记录启动/退出/面板事件；菜单栏「停止核心（断开代理）」移至「重启核心」下方并明确文案，减少误触 |
 | **314.67-split5 / build 36** | 文档全面更新：README / iOS / macOS 说明 / 安装说明统一 TsuBasa 命名，补充 314.67、移除 Xray、新图标、面板更新说明 |
@@ -378,7 +380,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
-| **314.72（专用）** | 固定核心 314.72；对默认 look=quic 链接自动监听 443、8443（SNI/look 端口）+ 原端口；客户端仅开启 look/SNI 时写 `server-ports = [443, 8443]`，默认 443、失败自动切 8443（一次只用一个端口），节点链接不体现；安全修复与 fake-TCP/多端口改进；保留 Mesh 等全部功能 |
+| **314.72（专用）** | 固定核心 314.72；显式监听 443、8443 + 原端口；`server-ports` 为上游通用 UDP 端口限制（与 look/SNI 无关，配置后使用全部列出端口），节点链接不体现；安全修复与 fake-TCP/多端口改进；保留 Mesh 等全部功能 |
 | **314.67（专用）** | 固定核心 314.67（安全修复 313.44+：旧服务端可被单数据报/伪造报告停止；内存优化、新规则引擎、Mac fake-TCP 等）；节点链接只保留 `transport=faketcp-auto&look=quic[&sni=]&hello=browser#名字`，去掉 `fec/cc/streams/hop/obfs` 等旧干扰参数；固定 look=quic；`STREAMS=1/0` 可调；look-name 校验拒绝 google/youtube/facebook；`config.env` 去掉 `LOOK/CC/PATHS` 旧字段；多 VPS Mesh（菜单 11 / `mesh` 子命令） |
 | 313.43 | 默认核心 313.43；nftables `-gateway` 修复、防火墙重载恢复、首访提前建连 |
 | 313.34 | 核心 313.34；恢复路由修复；Mesh 首次加入；默认隧道网段 `10.9.0.0/24`、链接不写默认 `ip=` |

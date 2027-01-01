@@ -206,11 +206,7 @@ func (c *Client) explore(l *link.Link, mw *multiWire) {
 	}
 	server := c.currentServer()
 	places := c.cfg().places(server, said.ports)
-	fallingBack := false
-	if at, ok := c.activePortPlace(server); ok { // local patch: server-ports default/fallback, one place at a time
-		places, fallingBack = []netip.AddrPort{at}, true
-	}
-	if len(places) < 2 && c.cfg().further == nil && !fallingBack {
+	if len(places) < 2 && c.cfg().further == nil {
 		if c.cfg().Transport == "faketcp" && !l.Silent() {
 			for _, st := range l.Paths() {
 				if st.Dead && mw.stateOf(st.ID) == nil { // the server, or a translator, forgot its flow in a rest, and takes no more of it without a SYN
@@ -564,11 +560,7 @@ func (c *Client) holdEach(l *link.Link, mw *multiWire, places []netip.AddrPort) 
 	c.mu.Unlock()
 	server := c.currentServer()
 	own := placeAt(server).Addr()
-	holds := c.cfg().holds(server)
-	if at, ok := c.activePortPlace(server); ok { // local patch: only the active fallback port
-		holds = []netip.AddrPort{at}
-	}
-	also := slices.DeleteFunc(holds, func(a netip.AddrPort) bool { return a == began })
+	also := slices.DeleteFunc(c.cfg().holds(server), func(a netip.AddrPort) bool { return a == began })
 	maps.DeleteFunc(e.kept, func(p uint8, one bool) bool { return one && !slices.Contains(also, e.places[p]) })
 	for _, a := range also {
 		at := slices.DeleteFunc(slices.Clone(places), func(p netip.AddrPort) bool {
@@ -704,7 +696,6 @@ func (c *Client) drawFlow(l *link.Link, mw *multiWire, path uint8, to netip.Addr
 	c.mu.Lock()
 	cfg.server, cfg.nth, cfg.from = placeAt(c.servers[c.serverIdx]), c.nth, c.wayOut
 	c.mu.Unlock()
-	cfg.Ports = nil // local patch: this flow goes to its explicit place, not to every configured port
 	cfg.kind, cfg.other = cfg.kindTo(to.Addr(), cfg.from), true
 	w, err := cfg.openFlow(net.UDPAddrFromAddrPort(to), l, path, c.cfg().obf)
 	if err != nil {
