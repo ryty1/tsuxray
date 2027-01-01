@@ -309,30 +309,6 @@ struct NodeExitCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(node.title)
-                    .font(.headline)
-                    .lineLimit(1)
-                if tunnel.connected, !tunnel.liveActive.isEmpty,
-                   tunnel.liveActive != tunnel.coreName(of: node) {
-                    // 无感切换还没落地 / 失败：显示核心实际在用的节点
-                    Text("实际：\(tunnel.liveActive)")
-                        .font(.caption).foregroundColor(.orange)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 4)
-                if let badge = phase.badgeText {
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(phase.endpointTint)
-                            .frame(width: 6, height: 6)
-                        Text(badge)
-                            .font(.caption2.weight(.medium))
-                            .foregroundColor(phase.endpointTint)
-                    }
-                }
-            }
-
             NodeExitGraphic(phase: phase, paths: paths, load: load,
                             flag: activeWhere?.flag, hasExit: activeWhere != nil)
 

@@ -13,7 +13,7 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 98` | `TsuBasa-0.4.7-build98.ipa` |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 99` | `TsuBasa-0.4.7-build99.ipa` |
 | **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 47` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.72 专用） | 核心 `314.72` | [`server/install.sh`](server/install.sh) |
 
@@ -42,9 +42,9 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build98.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 98`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`94434352e4a8560f0f1cfeff583114f5b02afa40b589fd697c310bddbbbd5cb2`
+- 文件：`TsuBasa-0.4.7-build99.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 99`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`cf0399d46266063db076ccb1eafba28958c00651a7f3ee42c7ad8c29152698f1`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
@@ -283,7 +283,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build98.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build99.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -331,6 +331,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.7 / build 99** | 首页布局整理：顶部出口卡片移除重复的节点名与状态（节点名与状态保留在下方「切换节点 / 状态」卡片中）；原下方面板中的流量、速率、延迟、估计带宽、丢包拆分为独立「实时信息」容器；保留节点出口动态连接图与全部功能 |
 | **0.4.7 / build 98** | 首页顶部节点卡片改版：显示实际节点出口（地区/城市/出口 IP，数据来自核心 `/status` 的 `where`），并以动态网络连接图展示「本机 → 多路径隧道 → 节点出口」实时脉冲；保留节点名与实际在用节点提示 |
 | **0.4.7 / build 97** | 修正 443/8443 语义误解：恢复上游 `server-ports` 行为（独立于 look/SNI，配置后使用全部列出 UDP 端口；未配置时使用节点原端口/服务端通告端口）；撤销按 look/SNI 自动写入/删除 `server-ports` 及本地“仅 443→8443 顺序切换”补丁；节点链接仍不写 `ports=` |
 | **0.4.7 / build 96** | 核心 443/8443 顺序故障切换：SNI/look 握手默认 443，443 失败才自动切换 8443，一次只使用一个端口（不再同时使用两个端口）；保留全部本地补丁（历史记录：其中 443/8443 语义已由 build 97 修正） |

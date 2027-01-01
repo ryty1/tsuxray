@@ -99,14 +99,6 @@ struct HomeView: View {
                             .foregroundColor(tunnel.connected && tunnel.tunnelStale ? .red
                                              : (tunnel.connected ? .green : .secondary))
                     }
-                    // 固定显示：不随采样值/连接状态增删行，没数据时显示占位，
-                    // 避免连接成功后流量、延迟、带宽、丢包等项一闪一闪。
-                    statRow("流量", sessionActive ? "↑ \(bytes(tunnel.bytesUp))  ↓ \(bytes(tunnel.bytesDown))" : "—")
-                    statRow("速率", sessionActive ? "↑ \(rate(tunnel.speedUp))/s  ↓ \(rate(tunnel.speedDown))/s" : "—")
-                    statRow("延迟", latencyText)
-                    statRow("估计带宽", sessionActive && tunnel.btlbwMbps > 0
-                            ? String(format: "%.1f Mbps", tunnel.btlbwMbps) : "—")
-                    statRow("丢包", sessionActive ? String(format: "%.1f%%", tunnel.lossPct) : "—")
                     Button(speedTesting ? "测速中…" : "测速（下载 10 MB）") { runSpeedTest() }
                         .disabled(speedTesting || !tunnel.connected)
                     if !speedResult.isEmpty {
@@ -139,6 +131,17 @@ struct HomeView: View {
                         Text(tunnel.warnings.joined(separator: "\n"))
                             .font(.caption).foregroundColor(.orange)
                     }
+                }
+
+                Section("实时信息") {
+                    // 固定显示：不随采样值/连接状态增删行，没数据时显示占位，
+                    // 避免连接成功后流量、延迟、带宽、丢包等项一闪一闪。
+                    statRow("流量", sessionActive ? "↑ \(bytes(tunnel.bytesUp))  ↓ \(bytes(tunnel.bytesDown))" : "—")
+                    statRow("速率", sessionActive ? "↑ \(rate(tunnel.speedUp))/s  ↓ \(rate(tunnel.speedDown))/s" : "—")
+                    statRow("延迟", latencyText)
+                    statRow("估计带宽", sessionActive && tunnel.btlbwMbps > 0
+                            ? String(format: "%.1f Mbps", tunnel.btlbwMbps) : "—")
+                    statRow("丢包", sessionActive ? String(format: "%.1f%%", tunnel.lossPct) : "—")
                 }
 
                 Section("多路径") {
