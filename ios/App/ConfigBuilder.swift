@@ -254,7 +254,8 @@ enum ConfigBuilder {
         let memGiB = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824
         let connWindow = memGiB >= 3.5 ? "3M" : "1M"
         out += "paths = \(max(1, min(4, settings.paths)))\n"
-        // 314.72: 443/8443 是 SNI/look 伪装端口，仅在节点开启 look/SNI 时启用；
+        // 314.72: 443/8443 是 SNI/look 伪装握手端口，仅在节点开启 look/SNI 时启用；
+        // 核心按顺序默认 443，443 失败时自动切换 8443（一次只用一个端口）。
         // 节点链接本身不写这些端口。
         let lookPortsActive = ordered.contains { item in
             let l = item.look.trimmingCharacters(in: .whitespaces).lowercased()

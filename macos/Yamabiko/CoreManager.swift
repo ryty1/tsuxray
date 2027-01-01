@@ -412,7 +412,8 @@ final class CoreManager: ObservableObject {
             try? fm.copyItem(at: example, to: configPath)
             message = "首次使用：已创建配置文件，请先在「设置」里打开配置，填写 password 和服务器地址（exits 或 nodes），保存后再启动。"
         }
-        // 314.72: 443/8443 是 SNI/look 伪装端口；仅在开启 look/SNI 时写入并生效，
+        // 314.72: 443/8443 是 SNI/look 伪装握手端口；核心默认 443、失败自动切 8443；
+        // 仅在开启 look/SNI 时写入并生效，
         // 关闭 look/SNI 时移除，节点链接里不体现。
         // server-ports 必须是顶层 TOML 数组（[443, 8443]）；放在 [lanes] 等节内会被当成 lane。
         if let text = try? String(contentsOf: configPath, encoding: .utf8) {

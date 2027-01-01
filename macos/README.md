@@ -1,4 +1,4 @@
-# TsuBasa macOS（314.72-split1 / build 44，非官方构建）
+# TsuBasa macOS（314.72-split1 / build 46，非官方构建）
 
 > **Unofficial build — changed core**：本目录与发布包不是 AFK-in-RL 官方 Yamabiko 构建，核心经过本地修改（`core-patch/`）。
 > 上游 yamabiko 按 PolyForm Noncommercial 1.0.0 许可发布：`LICENSE` 与 `NOTICE` 位于本目录，也会随 DMG 根目录及 `TsuBasa.app/Contents/Resources/` 一并分发。
@@ -12,28 +12,35 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 | --- | --- |
 | `Yamabiko/` | SwiftUI 源码（窗口、核心进程管理、设置、内嵌 WebView 面板） |
 | `Yamabiko/Resources/yamabiko` | yamabiko 314.72 核心（darwin/arm64，官方 v314.72 + `core-patch/` 本地补丁） |
-| `core-patch/` | 核心补丁源码（`core.patch` + `socksroute.go`/`socksnodes.go` 及测试）：本地代理模式按 `route.rules` / `route.direct` / `route.domestic` 分流，支持多节点 + `[lanes]`，并让 `/status` 返回多路径 `paths` |
+| `core-patch/` | 核心补丁源码（`core.patch` + `socksroute.go`/`socksnodes.go` 及测试；`tsubasa-relay-local.patch` 为 vendored tsubasa relay/link 本地补丁，含 443 默认/失败切 8443）：本地代理模式按 `route.rules` / `route.direct` / `route.domestic` 分流，支持多节点 + `[lanes]`，并让 `/status` 返回多路径 `paths` |
 | `Yamabiko/Resources/yamabiko-helper`、`run-core.sh`、`yamabiko.example.toml`、`安装说明.txt`、`AppIcon.icns` | 运行时辅助脚本、示例配置、说明、图标 |
 | `panel/` | `yamabiko-panel` Go 源码 + `index.html` + `rules/groups/*.txt`（v13 规则回退，含王者荣耀国际服） |
 | `tools/trim_dwarf.py` | 移除 Go 二进制里 `strip(1)` 去不掉的压缩 `__DWARF` 段 |
 | `LICENSE`、`NOTICE` | 上游 yamabiko 的许可证（PolyForm Noncommercial 1.0.0）与版权声明；同时复制进 app 包和 DMG 根目录 |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
 
-## 443/8443 仅 look/SNI 启用（314.72-split1 / build 44）
+## 设置页移除重复伪装设置（314.72-split1 / build 46）
 
-- 443/8443 是 SNI/look（QUIC/TLS 伪装）端口，不是节点原端口；节点链接仍写原端口。
+- 面板「设置」页删除「伪装 look（look）」与「伪装域名（look-name / sni）」两个下拉，避免与节点编辑重复。
+- 伪装 look / 伪装域名统一在「代理」页节点卡片的「编辑节点」中配置，保存后写入节点链接；设置页保存时保留配置文件里已有的顶层 `look` / `look-name` / `server-ports` 不被覆盖。
+- 节点编辑的伪装域名下拉直接内置 29 个 Akamai 站点（默认「自动」+ 自定义…）。
+
+## 443/8443 默认 443、失败自动 8443（314.72-split1 / build 46）
+
+- 443/8443 是 SNI/look（QUIC/TLS 伪装）握手端口，不是节点原端口；节点链接仍写原端口。
+- 核心本地补丁：`server-ports = [443, 8443]` 作为有序候选，默认只用 443；443 握手失败自动切换 8443，一次只使用一个端口，不再同时探测/使用两个端口。
 - 面板/配置仅在开启 look（QUIC/TLS）或节点链接带 look/sni 时写入 `server-ports = [443, 8443]`；关闭 look/SNI 时保存/启动会移除，不会强制走 443/8443。
 - macOS 核心 314.72 启动时仅在检测到 look/SNI 且缺少 `server-ports` 时补默认值 `[443, 8443]`；本地代理 SOCKS 配置继承主配置的顶层 `server-ports`。
 - 服务端脚本输出默认 `look=quic` 链接，因此服务端同时监听 443、8443 与原端口。
 
-## 314.72 核心与 Mesh 组网（314.72-split1 / build 44）
+## 314.72 核心与 Mesh 组网（314.72-split1 / build 46）
 
 - 核心同步上游 **yamabiko 314.72**（tsubasa v1.314.72）：安全修复（持有密码者可结束服务端/耗尽内存、流编号/网络地址会话攻击）、Mac fake-TCP 与其他 VPN 共存、fake-TCP 上传性能大幅提升、控制面 socket 回退修复、新配置字段 `server-ports`（面板已保留读写，仅在 look/SNI 开启时写入 `[443, 8443]`）。
 - `core-patch/core.patch` 基于 314.72 重做，SOCKS 本地代理多节点/策略组/TUN 策略组/DNS 刷新/`route.default-lane` 等本地补丁全部保留；`go test ./internal/yamabiko/` 通过。
 - 面板新增「组网」页（Mesh）：调用核心控制面 `GET /mesh`、`POST /mesh/new|join|leave`，支持创建网络、粘贴服务端邀请码/分享码加入、离开网络、查看成员/权限/公网地址，并把带 `exit` 权限的成员设为当前出口（`NAME.internal`）。
 - Mesh 仅在 **TUN 全局模式** 下生效（上游限制：Mesh 节点需要适配器）；本地代理 SOCKS 模式不支持，面板会提示。加入后的成员信息保存在配置目录旁 `mesh/`，重启核心仍保持。
 
-## 界面命名与面板更新（314.72-split1 / build 44）
+## 界面命名与面板更新（314.72-split1 / build 46）
 
 - 应用显示名/窗口标题/菜单栏/面板/提示文案统一为 **TsuBasa**（内部配置目录 `~/Library/Application Support/Yamabiko`、日志目录、helper 名与 `X-Yamabiko-Panel` 请求头保留兼容，不迁移用户配置）。
 - 面板侧边栏品牌 logo 改用应用图标上的土拨鼠（128×128 PNG 内嵌进 `panel/index.html`，离线可用）。
@@ -41,36 +48,36 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 - 应用图标由原图 `1.png` 中心裁切铺满 1024×1024（无补边），生成 `AppIcon.icns` / iOS AppIcon。
 - 安装说明同步版本号、配置路径与界面说明。
 
-## sni 默认项文案（314.72-split1 / build 44）
+## sni 默认项文案（314.72-split1 / build 46）
 
-- 设置页与节点编辑弹窗的 sni 下拉默认项改为「自动」（去掉括号说明）。
+- 节点编辑弹窗的 sni 下拉默认项为「自动」（去掉括号说明）。
 
-## 面板节点编辑（314.72-split1 / build 44）
+## 面板节点编辑（314.72-split1 / build 46）
 
 - 节点卡片新增「编辑」按钮：可修改节点名、服务器、端口、密码、传输（faketcp-auto/udp/faketcp）、伪装 look（quic/tls/关）、伪装域名 sni（自动 / 29 个 Akamai 站点 / 自定义…）。
 - 保存时生成干净的 314.72 链接（`transport/look/sni/hello/via/ip/also`），保留原链接的 `via`/`ip`/`also`；改名时同步更新 `active` 与 `[lanes]` 引用；保存后重启核心生效。
 
-## 面板精简（314.72-split1 / build 44）
+## 面板精简（314.72-split1 / build 46）
 
 - 面板设置删除 Copa CC（`cc.mode` / `cc.enabled`）控件，保存时不再写 `[cc]`（314.72 默认关闭）；示例配置同步移除 `[cc]`。
-- 保留「伪装 look（look）」与「伪装域名（look-name / sni）」下拉（默认自动，内置 29 个 Akamai 站点，保留当前自定义值）。
+- 伪装 look / 伪装域名不再在「设置」页重复出现，统一只保留在节点编辑弹窗；设置页仍保留传输、MTU、路径、DNS、路由、FEC、Streams 等通用项。
 
-## 伪装 sni 可选下拉（314.72-split1 / build 44）
+## 伪装 sni 可选下拉（314.72-split1 / build 46）
 
-- 面板设置新增「伪装 look（look）」下拉（`quic` / `tls` / 关闭）和「伪装域名（look-name / sni）」下拉：
-  - 默认「自动（默认，29 个 Akamai 站点）」= `look-name` 留空，客户端自动选站；
-  - 内置 29 个 Akamai HTTP/3 站点；配置里已有的自定义 `look-name` 会作为当前自定义项保留；
-  - 保存时写回 `look` / `look-name`，核心重启后生效。
+- 「编辑节点」弹窗提供「伪装 look」（`quic` / `tls` / 关闭）与「伪装域名（sni）」下拉：
+  - 默认「自动」= 不写 `sni`，客户端按密码+服务器自动从 29 个 Akamai HTTP/3 站点选站；
+  - 内置 29 个 Akamai HTTP/3 站点，配置里已有的自定义 sni 会作为「自定义…」保留；
+  - 保存时写入节点链接的 `look` / `sni`，核心重启后生效；设置页不再重复提供。
 
-## 314.72 专用参数清理（314.72-split1 / build 44）
+## 314.72 专用参数清理（314.72-split1 / build 46）
 
 - 严格只接受 314.72 canonical 链接字段 `transport/look/sni/hello/via/ip/also`；旧 `x-transport`、`transport=tcp/auto`、`look=tls(udp)`、`obfs` 等别名直接拒绝。
 - 面板移除 `obfs` 开关与 `obfs_prefix` 字段；传输选项只保留 `faketcp-auto` / `udp` / `faketcp`；`cc.mode` 标签去掉旧“节点链接 cc= 优先”。
 - 删除旧 `macfix` 预处理：314.72 已原生支持 macOS `route.rules` 的 `cidr` 规则，不再删除地址规则，也不再改写已废弃的 `apps.enabled`；`yamabiko-helper` 不再调用 `fix-macos`。
 - 移除状态接口旧扁平字段回退（只读 `stats`）；示例配置/安装说明链接改为 `?transport=faketcp-auto&look=quic&hello=browser#名字`，去掉 `fec/cc/streams/hop` 与 `[obfs]` 示例。
-- 核心/面板版本 `314.72-split1 / build 44`。
+- 核心/面板版本 `314.72-split1 / build 46`。
 
-## 314.72 适配（314.72-split1 / build 44）
+## 314.72 适配（314.72-split1 / build 46）
 
 - 核心同步上游 **yamabiko 314.72**（313.70/314.72）：修复旧服务端/客户端可被伪造报告或单个数据报停止的安全问题；内存占用大幅降低；规则引擎支持 port/tcp/udp/device/country/geosite/lua/ask/tree 与多出口 lane；Mac 原生支持 `transport=faketcp`/`faketcp-auto`（BPF，无需驱动/防火墙规则）；QUIC look 数据报不超过 1250 字节、自动站点改为 29 个 Akamai 站点。
 - `core-patch/core.patch` 基于 v314.72 重做：本地代理 `socks-listen` 模式仍支持 `nodes` + `[lanes]` + `route.rules`/`route.direct`/`route.domestic` 分流与多节点；TUN 策略组 `direct`/`block`/`proxy` 改写为规则生效；启动/退出 TUN 刷新 macOS DNS 缓存；`/nodes` 允许 `faketcp-auto + look=quic` 走 UDP 探测；`paths` 面板显示 `selected` 字段。
@@ -149,6 +156,6 @@ xattr -cr /Applications/TsuBasa.app
 
 ## 版本
 
-- 应用版本：`314.72-split1`，build `44`
+- 应用版本：`314.72-split1`，build `45`
 - 核心：`yamabiko 314.72 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.70/314.72：修复服务端被单数据报/伪造报告停止、内存大幅优化、规则引擎扩展与 macOS fake-TCP 等）
 - 面板：`yamabiko-panel 314.72-split1`

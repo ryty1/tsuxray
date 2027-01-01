@@ -223,45 +223,6 @@
                 <option value="udp">udp</option>
                 <option value="faketcp">faketcp</option>
               </select></div>
-            <div class="field"><label class="fld" for="setLook">伪装 look（look）</label>
-              <select id="setLook">
-                <option value="quic">quic（推荐）</option>
-                <option value="tls">tls（fakeTCP）</option>
-                <option value="">关闭</option>
-              </select></div>
-            <div class="field"><label class="fld" for="setLookName">伪装域名（look-name / sni）</label>
-              <select id="setLookName">
-                <option value="">自动</option>
-                <option value="www.balenciaga.com">www.balenciaga.com</option>
-                <option value="www.beneteau.com">www.beneteau.com</option>
-                <option value="www.bottegaveneta.com">www.bottegaveneta.com</option>
-                <option value="www.choicehotels.com">www.choicehotels.com</option>
-                <option value="www.concur.com">www.concur.com</option>
-                <option value="www.dell.com">www.dell.com</option>
-                <option value="www.etam.com">www.etam.com</option>
-                <option value="www.frenchbee.com">www.frenchbee.com</option>
-                <option value="www.fullertonhotels.com">www.fullertonhotels.com</option>
-                <option value="www.hansgrohe.com">www.hansgrohe.com</option>
-                <option value="www.hitachi-hightech.com">www.hitachi-hightech.com</option>
-                <option value="www.intervalworld.com">www.intervalworld.com</option>
-                <option value="www.keurigdrpepper.com">www.keurigdrpepper.com</option>
-                <option value="www.lacoste.com">www.lacoste.com</option>
-                <option value="www.loewe.com">www.loewe.com</option>
-                <option value="www.maersk.com">www.maersk.com</option>
-                <option value="www.maxongroup.com">www.maxongroup.com</option>
-                <option value="www.moet.com">www.moet.com</option>
-                <option value="www.parkhotelgroup.com">www.parkhotelgroup.com</option>
-                <option value="www.repsol.com">www.repsol.com</option>
-                <option value="www.scalemates.com">www.scalemates.com</option>
-                <option value="www.sephora.fr">www.sephora.fr</option>
-                <option value="www.siriusxm.com">www.siriusxm.com</option>
-                <option value="www.statsperform.com">www.statsperform.com</option>
-                <option value="www.swarovski.com">www.swarovski.com</option>
-                <option value="www.trivago.com">www.trivago.com</option>
-                <option value="www.trivago.hk">www.trivago.hk</option>
-                <option value="www.trivago.jp">www.trivago.jp</option>
-                <option value="www.weatherford.com">www.weatherford.com</option>
-              </select></div>
             <div class="field"><label class="fld" for="setMtu">接口 MTU（mtu）</label><input id="setMtu" type="number" min="576" max="65535"></div>
             <div class="field"><label class="fld" for="setTunMtu">TUN MTU（tun-mtu）</label><input id="setTunMtu" type="number" min="576" max="65535"></div>
             <div class="field"><label class="fld" for="setPaths">并发路径数（paths）</label><input id="setPaths" type="number" min="1" max="8"></div>
@@ -333,7 +294,38 @@
           <option value="">关闭</option>
         </select></div>
       <div class="field full"><label class="fld" for="editSNI">伪装域名（sni）</label>
-        <select id="editSNI"><option value="">自动</option></select></div>
+        <select id="editSNI">
+          <option value="">自动</option>
+          <option value="www.balenciaga.com">www.balenciaga.com</option>
+          <option value="www.beneteau.com">www.beneteau.com</option>
+          <option value="www.bottegaveneta.com">www.bottegaveneta.com</option>
+          <option value="www.choicehotels.com">www.choicehotels.com</option>
+          <option value="www.concur.com">www.concur.com</option>
+          <option value="www.dell.com">www.dell.com</option>
+          <option value="www.etam.com">www.etam.com</option>
+          <option value="www.frenchbee.com">www.frenchbee.com</option>
+          <option value="www.fullertonhotels.com">www.fullertonhotels.com</option>
+          <option value="www.hansgrohe.com">www.hansgrohe.com</option>
+          <option value="www.hitachi-hightech.com">www.hitachi-hightech.com</option>
+          <option value="www.intervalworld.com">www.intervalworld.com</option>
+          <option value="www.keurigdrpepper.com">www.keurigdrpepper.com</option>
+          <option value="www.lacoste.com">www.lacoste.com</option>
+          <option value="www.loewe.com">www.loewe.com</option>
+          <option value="www.maersk.com">www.maersk.com</option>
+          <option value="www.maxongroup.com">www.maxongroup.com</option>
+          <option value="www.moet.com">www.moet.com</option>
+          <option value="www.parkhotelgroup.com">www.parkhotelgroup.com</option>
+          <option value="www.repsol.com">www.repsol.com</option>
+          <option value="www.scalemates.com">www.scalemates.com</option>
+          <option value="www.sephora.fr">www.sephora.fr</option>
+          <option value="www.siriusxm.com">www.siriusxm.com</option>
+          <option value="www.statsperform.com">www.statsperform.com</option>
+          <option value="www.swarovski.com">www.swarovski.com</option>
+          <option value="www.trivago.com">www.trivago.com</option>
+          <option value="www.trivago.hk">www.trivago.hk</option>
+          <option value="www.trivago.jp">www.trivago.jp</option>
+          <option value="www.weatherford.com">www.weatherford.com</option>
+              </select></div>
       <div class="field full" id="editSNICustomRow" style="display:none"><label class="fld" for="editSNICustom">自定义 sni 域名（勿用 google/youtube/facebook）</label><input id="editSNICustom" type="text" autocapitalize="none" spellcheck="false"></div>
     </div>
     <div id="editMsg" class="result hidden"></div>
@@ -1353,15 +1345,6 @@ function fillSettings(f) {
     const o = document.createElement('option'); o.value = tv; o.textContent = tv; transport.appendChild(o);
   }
   transport.value = tv;
-  const look = $('setLook');
-  const lv = ['quic', 'tls'].includes(String(f.look || '').toLowerCase()) ? String(f.look).toLowerCase() : '';
-  look.value = lv;
-  const lookName = $('setLookName');
-  const nv = String(f.look_name || '').trim();
-  if (nv && ![...lookName.options].some((o) => o.value === nv)) {
-    const o = document.createElement('option'); o.value = nv; o.textContent = nv + '（当前自定义）'; lookName.appendChild(o);
-  }
-  lookName.value = nv;
   $('setMtu').value = f.mtu || 1452;
   $('setTunMtu').value = f.tun_mtu || 1380;
   $('setPaths').value = Math.min(8, f.paths || 1);
@@ -1405,8 +1388,6 @@ async function saveSettings() {
   try {
     const f = JSON.parse(JSON.stringify(state.fields));
     f.transport = $('setTransport').value;
-    f.look = $('setLook').value;
-    f.look_name = $('setLookName').value.trim();
     f.mtu = parseInt($('setMtu').value, 10) || f.mtu;
     f.tun_mtu = parseInt($('setTunMtu').value, 10) || f.tun_mtu;
     f.paths = Math.min(8, Math.max(1, parseInt($('setPaths').value, 10) || 1)); // Mac paths cap 8
@@ -1594,11 +1575,6 @@ $('btnCloseAdd').addEventListener('click', closeAddModal);
 $('btnCancelAdd').addEventListener('click', closeAddModal);
 $('btnConfirmAdd').addEventListener('click', confirmAddNode);
 $('addModal').addEventListener('click', (e) => { if (e.target === $('addModal')) closeAddModal(); });
-[...$('setLookName').options].forEach((o) => {
-  if (!o.value) return;
-  const c = document.createElement('option'); c.value = o.value; c.textContent = o.textContent;
-  $('editSNI').appendChild(c);
-});
 const editSNICustomOpt = document.createElement('option'); editSNICustomOpt.value = '__custom__'; editSNICustomOpt.textContent = '自定义…';
 $('editSNI').appendChild(editSNICustomOpt);
 $('editSNI').addEventListener('change', () => {

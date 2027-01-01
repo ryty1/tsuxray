@@ -272,6 +272,9 @@ func (c *Client) asksAt(server, at *net.UDPAddr) []*net.UDPAddr {
 	places := []netip.AddrPort{placeAt(at)}
 	if p := c.planOfLocked(server); p != nil {
 		places = p.places
+		if c.cfg().ports() != nil { // local patch: server-ports are ordered fallbacks; ask only the active one
+			places = []netip.AddrPort{placeAt(at)}
+		}
 	}
 	hosts := map[netip.Addr]bool{}
 	for _, p := range places {
