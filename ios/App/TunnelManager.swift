@@ -39,6 +39,8 @@ final class TunnelManager: ObservableObject {
     /// 隧道此刻真正在用的节点 / 各分组用的节点（来自 /status，无感切换后跟着变）
     @Published private(set) var liveActive: String = ""
     @Published private(set) var liveExits: [String] = []
+    /// /status 的 where：节点/出口名 → 实际落地国家、城市、出口 IP（ask-where）
+    @Published private(set) var exitWhere: [String: ExitWhere] = [:]
     /// 本次连接生成配置时的核心节点名（id → 名字），发切换指令要用
     private var coreNodeNames: [UUID: String] = [:]
     private var coreNodeList: [Node] = []
@@ -222,6 +224,7 @@ final class TunnelManager: ObservableObject {
     private func clearLiveState() {
         liveActive = ""
         liveExits = []
+        exitWhere = [:]
         paths = []
         bytesUp = 0
         bytesDown = 0
@@ -344,6 +347,7 @@ final class TunnelManager: ObservableObject {
         // 名字映射清了就再也切不动它；成功路径里它们会被新值覆盖。
         liveActive = ""
         liveExits = []
+        exitWhere = [:]
         paths = []
         tunnelStale = false
         lastStatusAt = nil
@@ -675,6 +679,7 @@ final class TunnelManager: ObservableObject {
         tunnelStale = true
         liveActive = ""
         liveExits = []
+        exitWhere = [:]
         paths = []
         speedUp = 0
         speedDown = 0
@@ -793,6 +798,19 @@ final class TunnelManager: ObservableObject {
         else { return }
         liveActive = (json["active"] as? String) ?? ""
         liveExits = (json["exits"] as? [String]) ?? []
+        var wheres: [String: ExitWhere] = [:]
+        if let rawWhere = json["where"] as? [String: Any] {
+            for (name, value) in rawWhere {
+                guard let d = value as? [String: Any] else { continue }
+                wheres[name] = ExitWhere(
+                    inCode: (d["in"] as? String) ?? "",
+                    outCode: (d["out"] as? String) ?? "",
+                    city: (d["city"] as? String) ?? "",
+                    address: (d["address"] as? String) ?? "",
+                    behindMs: (d["behind_ms"] as? NSNumber)?.intValue ?? 0)
+            }
+        }
+        exitWhere = wheres
         let stats = json["stats"] as? [String: Any] ?? [:]
         bytesUp = (stats["bytes_up"] as? NSNumber)?.int64Value ?? 0
         bytesDown = (stats["bytes_down"] as? NSNumber)?.int64Value ?? 0

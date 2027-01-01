@@ -58,24 +58,7 @@ struct HomeView: View {
             List {
                 Section {
                     if let node = state.activeNode {
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(spacing: 6) {
-                                Text(node.title).font(.headline)
-                                if tunnel.connected, !tunnel.liveActive.isEmpty,
-                                   tunnel.liveActive != tunnel.coreName(of: node) {
-                                    // 无感切换还没落地 / 失败：显示核心实际在用的
-                                    Text("实际：\(tunnel.liveActive)")
-                                        .font(.caption).foregroundColor(.orange)
-                                }
-                            }
-                            Text("\(node.typeLabel) · \(node.endpoint)")
-                                .font(.subheadline).foregroundColor(.secondary)
-                            if node.isTsubasa {
-                                Text(node.coreSummary + " · FEC \(node.fec ? "开" : "关") · paths \(state.settings.paths)")
-                                    .font(.caption).foregroundColor(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 4)
+                        NodeExitCard(node: node, paths: state.settings.paths)
                     } else {
                         Text("还没有节点，去「节点」页粘贴 tsubasa:// 链接")
                             .foregroundColor(.secondary)
