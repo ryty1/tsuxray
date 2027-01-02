@@ -3,16 +3,21 @@
 TsuBasa 的 iOS 客户端：仅 tsubasa 隧道（已移除 Xray 核心），iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build102.ipa`（SHA-256 `b4c91471d1997ba9f6f6538946d597048d1d471eb977e0e56feae2dd09704a15`）。
+下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build104.ipa`（SHA-256 `1688e500b2aeb42d11b6f3bbd4e0ef260e18dc01f0d8e086b4e92c2dbf23c930`）。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `LICENSE`、`NOTICE` 分发。应用显示名为 **TsuBasa**（内部 target/bundle 文件名仍保留 `TsuXray` 以兼容升级）。
 
-当前版本 **0.4.7 / build 102**，隧道核心跟上上游 **yamabiko/tsubasa 314.72**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**；build 102 起 AppIcon 改为新蓝橙羽翼 logo（iOS 扁平白底风格，`AppIcon-1024.png`）。
+当前版本 **0.4.7 / build 104**，隧道核心跟上上游 **yamabiko/tsubasa 314.72**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**；build 102 起 AppIcon 改为新蓝橙羽翼 logo（iOS 扁平白底风格，`AppIcon-1024.png`）。
+
+## 0.4.7 / build 104（启动过渡动画 + 关于页核心版本格式）
+
+- 新增应用启动过渡动画：`SplashAnimation.swift` / `RootView` 包裹主界面；启动时显示白蓝渐变启动页与新 logo（`LaunchLogo` 透明 PNG），按「丝带自左下向右上编织显现 → 高光扫过 + 橙色翼尖辉光 → 轻微呼吸 → 放大淡出」播放，主界面同步淡入上移，总时长约 1.5 秒，不阻塞主界面加载；开启系统「减弱动态效果」时改为短暂停留后直接淡出。
+- 设置页「关于」的核心版本显示格式改为 `yamabiko V314.72`。
 
 ## 0.4.7 / build 102（新图标 / 关于页 / 更新提示 / Mesh 设备连接图）
 
 - **新应用图标**：使用新蓝橙羽翼 logo，iOS 采用扁平风格（纯白底、无阴影/圆角烘焙、1024×1024 不透明 PNG，由系统裁切圆角）。
-- **设置 → 关于**：显示「软件版本」（`CFBundleShortVersionString` + build）与「核心版本」（`yamabiko 314.72`）。
+- **设置 → 关于**：显示「软件版本」（`CFBundleShortVersionString` + build）与「核心版本」（`yamabiko V314.72`）。
 - **更新提示**：启动、回前台及手动点击「检查更新」时查询 GitHub Releases；解析最新 `TsuBasa-*-buildN.ipa`，发现更高 build 时弹窗提示并可前往 GitHub Release（同一版本自动提示一次；非 APNs 后台推送，避免频繁请求，自动检查间隔 6 小时）。
 - **组网设备连接动态图**：加入 Mesh 后「组网」页显示本机与成员设备连接图，带动态脉冲与「出口」标记，成员更新时随 `/mesh` 刷新。
 

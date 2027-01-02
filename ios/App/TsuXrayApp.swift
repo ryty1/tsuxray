@@ -9,7 +9,7 @@ struct TsuXrayApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
                 .environmentObject(state)
                 .environmentObject(tunnel)
                 .environmentObject(updates)

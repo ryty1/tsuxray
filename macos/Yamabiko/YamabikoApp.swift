@@ -75,7 +75,9 @@ struct YamabikoApp: App {
 
     var body: some Scene {
         Window("TsuBasa", id: "main") {
-            ContentView(manager: manager)
+            LaunchRootView {
+                ContentView(manager: manager)
+            }
         }
         .defaultSize(width: 1180, height: 800)
         .commands {

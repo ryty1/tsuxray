@@ -18,6 +18,8 @@
 		A10000000000000000000015 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* AppIcon.icns */; };
 		A10000000000000000000016 /* 安装说明.txt in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A /* 安装说明.txt */; };
 		A10000000000000000000031 /* yamabiko-helper in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000030 /* yamabiko-helper */; };
+		A10000000000000000000032 /* SplashAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000033 /* SplashAnimation.swift */; };
+		A10000000000000000000034 /* LaunchLogo.png in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000035 /* LaunchLogo.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +27,8 @@
 		A10000000000000000000002 /* CoreManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreManager.swift; sourceTree = "<group>"; };
 		A10000000000000000000003 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A10000000000000000000004 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A10000000000000000000033 /* SplashAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashAnimation.swift; sourceTree = "<group>"; };
+		A10000000000000000000035 /* LaunchLogo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = LaunchLogo.png; sourceTree = "<group>"; };
 		A1000000000000000000000B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A10000000000000000000005 /* yamabiko */ = {isa = PBXFileReference; lastKnownFileType = file; path = yamabiko; sourceTree = "<group>"; };
 		A10000000000000000000006 /* yamabiko-panel */ = {isa = PBXFileReference; lastKnownFileType = file; path = yamabiko-panel; sourceTree = "<group>"; };
@@ -62,6 +66,7 @@
 				A10000000000000000000002 /* CoreManager.swift */,
 				A10000000000000000000003 /* ContentView.swift */,
 				A10000000000000000000004 /* SettingsView.swift */,
+				A10000000000000000000033 /* SplashAnimation.swift */,
 				A1000000000000000000000B /* Info.plist */,
 				A10000000000000000000019 /* Resources */,
 			);
@@ -77,6 +82,7 @@
 				A10000000000000000000030 /* yamabiko-helper */,
 				A10000000000000000000008 /* yamabiko.example.toml */,
 				A10000000000000000000009 /* AppIcon.icns */,
+				A10000000000000000000035 /* LaunchLogo.png */,
 				A1000000000000000000000A /* 安装说明.txt */,
 			);
 			path = Resources;
@@ -155,6 +161,7 @@
 				A10000000000000000000015 /* AppIcon.icns in Resources */,
 				A10000000000000000000016 /* 安装说明.txt in Resources */,
 				A10000000000000000000031 /* yamabiko-helper in Resources */,
+				A10000000000000000000034 /* LaunchLogo.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -169,6 +176,7 @@
 				A1000000000000000000000E /* CoreManager.swift in Sources */,
 				A1000000000000000000000F /* ContentView.swift in Sources */,
 				A10000000000000000000010 /* SettingsView.swift in Sources */,
+				A10000000000000000000032 /* SplashAnimation.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -238,7 +238,7 @@ struct SettingsView: View {
                     HStack {
                         Text("核心版本")
                         Spacer()
-                        Text("yamabiko \(TsuxrayTsubasaVersion())").foregroundColor(.secondary)
+                        Text("yamabiko V\(TsuxrayTsubasaVersion())").foregroundColor(.secondary)
                     }
                     Button {
                         Task { await updates.check(manual: true) }
