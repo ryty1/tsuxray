@@ -1,4 +1,4 @@
-# TsuBasa macOS（314.72-split1 / build 47，非官方构建）
+# TsuBasa macOS（314.72-split1 / build 48，非官方构建）
 
 > **Unofficial build — changed core**：本目录与发布包不是 AFK-in-RL 官方 Yamabiko 构建，核心经过本地修改（`core-patch/`）。
 > 上游 yamabiko 按 PolyForm Noncommercial 1.0.0 许可发布：`LICENSE` 与 `NOTICE` 位于本目录，也会随 DMG 根目录及 `TsuBasa.app/Contents/Resources/` 一并分发。
@@ -18,6 +18,12 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 | `tools/trim_dwarf.py` | 移除 Go 二进制里 `strip(1)` 去不掉的压缩 `__DWARF` 段 |
 | `LICENSE`、`NOTICE` | 上游 yamabiko 的许可证（PolyForm Noncommercial 1.0.0）与版权声明；同时复制进 app 包和 DMG 根目录 |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
+
+## 新图标与动态网络图（314.72-split1 / build 48）
+
+- **新应用图标**：蓝橙羽翼 logo，生成 macOS 圆角图标 `AppIcon.icns`（透明画布 + 圆角白底 + 轻阴影），面板侧边栏品牌 logo 同步更新。
+- **首页动态联网图**：面板首页顶部新增「本机 → 多路径隧道 → 出口」动态图；显示隧道连接状态、路径数、实时延迟与丢包，以及出口地区/城市/IP（来自 `/status` 的 `where`）；按实时流量速率驱动上下行脉冲，遵循系统「减少动态效果」。
+- **组网设备连接动态图**：加入 Mesh 后「组网」页显示本机与成员设备连接图，带动态脉冲、设备数量与「出口」标记；成员信息随每 5 秒自动刷新更新。
 
 ## 设置页移除重复伪装设置（314.72-split1 / build 47）
 
@@ -44,9 +50,9 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 ## 界面命名与面板更新（314.72-split1 / build 47）
 
 - 应用显示名/窗口标题/菜单栏/面板/提示文案统一为 **TsuBasa**（内部配置目录 `~/Library/Application Support/Yamabiko`、日志目录、helper 名与 `X-Yamabiko-Panel` 请求头保留兼容，不迁移用户配置）。
-- 面板侧边栏品牌 logo 改用应用图标上的土拨鼠（128×128 PNG 内嵌进 `panel/index.html`，离线可用）。
+- 面板侧边栏品牌 logo 使用应用图标（128×128 PNG 内嵌进 `panel/index.html`，离线可用；build 48 起为新蓝橙羽翼图标）。
 - 「代理」页节点卡片不再显示延迟；顶栏 RTT 仅在首页显示；首页保留延迟统计卡、路径 RTT 与节点延迟。
-- 应用图标由原图 `1.png` 中心裁切铺满 1024×1024（无补边），生成 `AppIcon.icns` / iOS AppIcon。
+- 应用图标：build 48 起为蓝橙羽翼新 logo（macOS 圆角风格）；历史版本曾使用 `1.png` 土拨鼠图标。
 - 安装说明同步版本号、配置路径与界面说明。
 
 ## sni 默认项文案（314.72-split1 / build 47）
@@ -76,7 +82,7 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 - 面板移除 `obfs` 开关与 `obfs_prefix` 字段；传输选项只保留 `faketcp-auto` / `udp` / `faketcp`；`cc.mode` 标签去掉旧“节点链接 cc= 优先”。
 - 删除旧 `macfix` 预处理：314.72 已原生支持 macOS `route.rules` 的 `cidr` 规则，不再删除地址规则，也不再改写已废弃的 `apps.enabled`；`yamabiko-helper` 不再调用 `fix-macos`。
 - 移除状态接口旧扁平字段回退（只读 `stats`）；示例配置/安装说明链接改为 `?transport=faketcp-auto&look=quic&hello=browser#名字`，去掉 `fec/cc/streams/hop` 与 `[obfs]` 示例。
-- 核心/面板版本 `314.72-split1 / build 47`。
+- 核心/面板版本 `314.72-split1 / build 48`。
 
 ## 314.72 适配（314.72-split1 / build 47）
 
@@ -157,6 +163,6 @@ xattr -cr /Applications/TsuBasa.app
 
 ## 版本
 
-- 应用版本：`314.72-split1`，build `45`
+- 应用版本：`314.72-split1`，build `48`
 - 核心：`yamabiko 314.72 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.70/314.72：修复服务端被单数据报/伪造报告停止、内存大幅优化、规则引擎扩展与 macOS fake-TCP 等）
 - 面板：`yamabiko-panel 314.72-split1`

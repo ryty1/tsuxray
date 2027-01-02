@@ -4,6 +4,7 @@ import UIKit
 struct ContentView: View {
     @EnvironmentObject var state: AppState
     @EnvironmentObject var tunnel: TunnelManager
+    @EnvironmentObject var updates: UpdateChecker
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -37,8 +38,19 @@ struct ContentView: View {
                     tunnel.rebuildNames(nodes: state.nodes, groups: state.groups,
                                         settings: state.settings, active: state.activeNode)
                     await tunnel.refresh()
+                    await updates.autoCheck()
                 }
             }
+        }
+        .alert(item: $updates.available) { release in
+            Alert(
+                title: Text("发现新版本"),
+                message: Text("GitHub 已发布 TsuBasa \(release.displayText)。\n当前版本：\(AppInfo.versionText)。"),
+                primaryButton: .default(Text("前往 GitHub")) {
+                    UIApplication.shared.open(release.url)
+                },
+                secondaryButton: .cancel(Text("稍后"))
+            )
         }
     }
 }

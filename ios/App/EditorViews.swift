@@ -124,6 +124,7 @@ struct NodeEditorView: View {
 struct SettingsView: View {
     @EnvironmentObject var state: AppState
     @EnvironmentObject var tunnel: TunnelManager
+    @EnvironmentObject var updates: UpdateChecker
 
     var body: some View {
         NavigationView {
@@ -229,7 +230,46 @@ struct SettingsView: View {
                 }
 
                 Section(header: Text("关于")) {
-                    HStack { Text("隧道核心"); Spacer(); Text("yamabiko \(TsuxrayTsubasaVersion())") }
+                    HStack {
+                        Text("软件版本")
+                        Spacer()
+                        Text(AppInfo.versionText).foregroundColor(.secondary)
+                    }
+                    HStack {
+                        Text("核心版本")
+                        Spacer()
+                        Text("yamabiko \(TsuxrayTsubasaVersion())").foregroundColor(.secondary)
+                    }
+                    Button {
+                        Task { await updates.check(manual: true) }
+                    } label: {
+                        HStack {
+                            Text("检查更新")
+                            Spacer()
+                            if updates.checking {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Text(updates.statusText)
+                                    .foregroundColor(updates.hasUpdate ? .accentColor : .secondary)
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
+                    .disabled(updates.checking)
+                    if updates.hasUpdate, let latest = updates.latest {
+                        Button {
+                            UIApplication.shared.open(latest.url)
+                        } label: {
+                            HStack {
+                                Text("查看新版本 build \(latest.build)")
+                                Spacer()
+                                Image(systemName: "arrow.up.right.square")
+                            }
+                        }
+                    }
+                }
+                .onAppear {
+                    Task { await updates.autoCheck() }
                 }
             }
             .navigationTitle("设置")

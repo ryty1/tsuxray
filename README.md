@@ -13,8 +13,8 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 101` | `TsuBasa-0.4.7-build101.ipa` |
-| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 47` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 102` | `TsuBasa-0.4.7-build102.ipa` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 48` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.72 专用） | 核心 `314.72` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -42,17 +42,17 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build101.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 101`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`5b05d5350fad3dc80b1507b1fe0330760e48116b5b00d88eba5862e557390a73`
+- 文件：`TsuBasa-0.4.7-build102.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 102`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`b4c91471d1997ba9f6f6538946d597048d1d471eb977e0e56feae2dd09704a15`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
 
 - 文件：`TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`314.72-split1 / build 47`，核心 `yamabiko 314.72`，arm64，面板内嵌 v13 规则
-- SHA-256：`966e72b3dfc24d822a1dca1bc271d513bf5c714c6b0a8e8fd30cdc66da79c162`
+- 应用版本：`314.72-split1 / build 48`，核心 `yamabiko 314.72`，arm64，面板内嵌 v13 规则
+- SHA-256：`5ddbf28ea21b77538fe61c1dc7110b9d3e6c47bdb8acfface665af379923e3f9`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -97,7 +97,8 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 仅 **tsubasa 隧道**（yamabiko 核心直接驱动系统适配器）；build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`
 - **server-ports 与 443/8443（上游语义）**：443/8443 是常用 UDP 端口，不是 SNI/look 专用端口；客户端不再按 look/SNI 自动写入或删除 `server-ports`。配置文件中的 `server-ports` 原样保留并在面板「设置」页可选编辑；配置后客户端使用其中全部 UDP 端口，未配置时使用节点/服务端通告端口；节点链接不写 `ports=`；服务端脚本显式监听 443、8443 与原端口
 - **Mesh 组网（0.4.7 新增）**：在「组网」页粘贴服务端 `./install.sh mesh invite` 的邀请码或 `mesh share` 分享码即可加入自有机器/多 VPS 网络；可查看成员、把带 exit 权限的机器设为当前出口，成员名（如 `nas.internal`）由核心自动分流；需 TUN 模式且隧道运行中
-- 应用显示名统一 **TsuBasa**，使用土拨鼠新图标；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
+- 应用显示名统一 **TsuBasa**；build 102 起使用新蓝橙羽翼图标（iOS 扁平白底风格），设置页「关于」显示软件版本、核心版本与检查更新（GitHub Release 有新 iOS 构建时启动/回前台提示）；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
+- **Mesh 设备连接动态图**：加入组网后「组网」页展示本机与成员设备的连接图（出口标记、动态脉冲）
 - 在线分组分流：连接/更新时拉取远程分组规则并缓存，失败使用上次缓存；当前规则 v13（2026-12-29 去重）；分组页可为每组单独选择节点或直连
 - 多路径、`route.default-lane`、懒加载 lane、`cc=auto` 按实测丢包自动开关 Copa、`hello=browser`、`look=quic`、`streams.tcp`
 - 分流诊断（本地规则判定 + `/names` / `/names/try`）、测速、日志详情页一键复制全部日志
@@ -129,7 +130,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 多路径卡片：显示真实被选为承载的 `selected` 路径，流量占比按 selected 路径归一化
 - 面板字段模型保留 `names.at-once` 与 `route.default-lane`
 - **Mesh 组网（314.67-split1 新增）**：面板新增「组网」页，可创建网络、粘贴邀请码/分享码加入、离开网络、查看成员与公网地址，并把带 exit 权限的成员设为当前出口；需 TUN 全局模式（本地代理 SOCKS 不支持 Mesh）
-- 面板/窗口/菜单统一显示 **TsuBasa**，面板侧边栏使用土拨鼠应用图标 logo；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
+- 面板/窗口/菜单统一显示 **TsuBasa**；build 48 起使用新蓝橙羽翼图标（macOS 圆角风格），面板侧边栏 logo 同步更新；首页顶部新增动态联网图（本机 → 多路径隧道 → 出口，显示状态/路径数/延迟/丢包/出口信息），组网加入后显示设备连接动态图；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
 - **server-ports 与 443/8443（上游语义）**：443/8443 是常用 UDP 端口而非 SNI/look 专用端口；`server-ports` 与 look/SNI 无关，配置后使用列出的全部 UDP 端口，未配置时使用节点原端口/服务端通告端口；面板「设置」页可选编辑 `server-ports`，不再按 look/SNI 自动增删；服务端脚本显式监听 443、8443 与原端口；节点链接不写 `ports=`
 - 面板保留 314.72 新字段 `renew-flows`（同会话续流）、`route.default-lane`、`server-ports` 等；伪装 look / sni 仅在节点编辑中配置（设置页不重复），节点编辑 sni 下拉默认「自动」
 - 非官方 DMG 文件名含 `unofficial-changed-core`；应用与 DMG 内含上游 `LICENSE` / `NOTICE`
@@ -283,7 +284,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build101.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build102.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -323,7 +324,7 @@ bash -n server/install.sh
 - 核心同步 tsubasa / yamabiko **314.72**：修复持有密码者可结束服务端/耗尽内存、流编号与网络地址会话攻击；Mac fake-TCP 可与其他 VPN 共存；fake-TCP 上传性能大幅提升；面板控制 socket 回退修复；`server-ports` 新字段。
 - iOS/macOS 客户端新增 Mesh 组网支持（加入/创建/离开、成员与出口管理、切换 Mesh 出口，需 TUN 模式）。
 - IPA 已移除 Xray 核心、libXray、HevSocks5Tunnel 与相关节点 UI/配置，仅保留 tsubasa 隧道。
-- IPA 与 DMG 应用统一改名 **TsuBasa**，统一使用新图标（源图 `~/Desktop/1.png`）；DMG 产物为 `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg`。
+- IPA 与 DMG 应用统一改名 **TsuBasa**；build 102/48 起统一使用新蓝橙羽翼图标（iOS 扁平白底、macOS 圆角风格）；DMG 产物为 `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg`。
 
 ## 版本演进记录
 
@@ -331,6 +332,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.7 / build 102** | 新应用图标：iOS 扁平白底蓝橙羽翼 logo（`AppIcon-1024.png`）；设置页「关于」改为显示软件版本与核心版本，新增 GitHub Releases 检查更新（启动/回前台/手动检查，有新 build 弹窗提示并跳转 Release）；「组网」加入后新增 Mesh 设备连接动态图（本机/成员/出口标签、动态脉冲） |
 | **0.4.7 / build 101** | 首页动态连接图中央新增隧道状态徽标：显示隧道连接状态（已连接/连接中/无响应/未连接）及路径数、实时延迟与丢包率（未连接时显示对应状态） |
 | **0.4.7 / build 100** | 多路径行固定占位：序号、状态、延迟、占比/丢包固定宽度，数值或占位符长短变化不再导致行内抖动；首页连接图中的「节点出口」标签统一改为「出口」 |
 | **0.4.7 / build 99** | 首页布局整理：顶部出口卡片移除重复的节点名与状态（节点名与状态保留在下方「切换节点 / 状态」卡片中）；原下方面板中的流量、速率、延迟、估计带宽、丢包拆分为独立「实时信息」容器；保留节点出口动态连接图与全部功能 |
@@ -362,6 +364,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **314.72-split1 / build 48** | 新应用图标（macOS 圆角风格蓝橙羽翼 logo，面板侧栏 logo 同步）；面板首页顶部新增动态联网图（本机 → 多路径隧道 → 出口，显示连接状态、路径数、实时延迟/丢包、出口地区/城市/IP）；「组网」加入后新增 Mesh 设备连接动态图（成员/出口/动态脉冲） |
 | **314.72-split1 / build 47** | 修正 443/8443 语义误解：面板/启动不再按 look/SNI 增删 `server-ports`，已有配置原样保留；设置页新增可选 `server-ports` 输入；核心恢复上游 `server-ports` 多端口行为（撤销本地顺序 fallback 补丁）；文档/安装说明同步更正 |
 | **314.72-split1 / build 46** | 面板「设置」页移除与节点编辑重复的伪装 look / 伪装域名下拉，伪装统一在节点「编辑节点」中配置；保留核心 443 默认/失败切 8443 顺序故障切换及全部本地补丁（历史记录：其中 443/8443 语义已由 build 97 修正） |
 | **314.72-split1 / build 45** | 核心 443/8443 顺序故障切换：SNI/look 握手默认 443，443 失败才自动切换 8443，一次只使用一个端口；保留 SOCKS 多节点/TUN 策略组/Mesh/浅色面板等全部本地补丁（历史记录：其中 443/8443 语义已由 build 97 修正） |

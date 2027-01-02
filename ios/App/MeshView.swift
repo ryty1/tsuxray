@@ -48,6 +48,14 @@ struct MeshView: View {
                     Text("Mesh 组网（自有机器 / 多 VPS）")
                 }
 
+                if info?.state == "in", let nodes = info?.nodes, !nodes.isEmpty {
+                    Section {
+                        MeshGraphView(nodes: nodes, state: info?.state, selfId: info?.selfId)
+                    } header: {
+                        Text("设备连接")
+                    }
+                }
+
                 Section {
                     TextEditor(text: $line)
                         .frame(minHeight: 80)

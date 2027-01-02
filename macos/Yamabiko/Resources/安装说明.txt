@@ -1,4 +1,4 @@
-TsuBasa 314.72-split1（build 47）— macOS（Apple Silicon / M 系列芯片）
+TsuBasa 314.72-split1（build 48）— macOS（Apple Silicon / M 系列芯片）
 非官方构建（Unofficial build，core changed）：不是 AFK-in-RL 官方发布，yamabiko 核心含本地补丁；
 上游 LICENSE（PolyForm Noncommercial 1.0.0）与 NOTICE 随 DMG 根目录和 app 内 Resources 一并提供。
 ================================================================
@@ -88,6 +88,7 @@ TsuBasa 314.72-split1（build 47）— macOS（Apple Silicon / M 系列芯片）
      github.com/AFK-in-RL/yamabiko v314.72 + 本地 socks 分流/多节点 lanes 补丁；
      tsubasa 核心含本地稳定性 relay 补丁，server-ports 语义与上游一致，源码见 core-patch/）；
    • 本地面板 yamabiko-panel 314.72-split1（Go 源码在 panel/，
-     内嵌 dashboard 页面与 v13 分组规则回退，适配 unix 控制接口）。
+     内嵌 dashboard 页面与 v13 分组规则回退，适配 unix 控制接口；
+     首页含动态联网图，组网加入后含设备连接动态图）。
 
    项目主页：https://github.com/AFK-in-RL/yamabiko
