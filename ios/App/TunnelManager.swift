@@ -36,6 +36,8 @@ final class TunnelManager: ObservableObject {
     @Published private(set) var tunnelDelayMs: Int?
     /// 最近一次无感切换的结果提示（成功/失败的文字，界面显示一下）
     @Published var switchNotice: String?
+    /// 进度类提示的兜底清除任务（正常由连接成功/回执清除）
+    private var switchNoticeClearTask: Task<Void, Never>?
     /// 隧道此刻真正在用的节点 / 各分组用的节点（来自 /status，无感切换后跟着变）
     @Published private(set) var liveActive: String = ""
     @Published private(set) var liveExits: [String] = []
@@ -271,7 +273,12 @@ final class TunnelManager: ObservableObject {
         restartPoll()
         switch status {
         case .connected:
-            break
+            // 强制重启/切换完成后进度提示自动消失
+            if let notice = switchNotice, Self.isProgressNotice(notice) {
+                switchNotice = nil
+                switchNoticeClearTask?.cancel()
+                switchNoticeClearTask = nil
+            }
         case .disconnected, .invalid:
             // 连接刚试过就掉回 disconnected：把扩展留下的原因显示出来（此前这里什么都不显示）
             if let started = connectStartedAt {
@@ -868,6 +875,22 @@ final class TunnelManager: ObservableObject {
         }
     }
 
+    /// 进度类提示（正在切换/重启/切换分组），连接完成后应自动消失。
+    private static func isProgressNotice(_ text: String) -> Bool {
+        text.contains("正在重启隧道") || text.hasPrefix("正在切到") || text.hasPrefix("正在把分组")
+    }
+
+    /// 显示进度提示，并在 15 秒后兜底清除（防止异常路径一直留在界面上）。
+    private func showTransientNotice(_ text: String) {
+        switchNotice = text
+        switchNoticeClearTask?.cancel()
+        switchNoticeClearTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            guard !Task.isCancelled, let self, self.switchNotice == text else { return }
+            self.switchNotice = nil
+        }
+    }
+
     /// 扩展执行指令的回执：同一条只处理一次。失败且正是等着验证的那条
     /// 切换时，不等超时，立刻强制重启隧道按新节点重连。
     private func take(reply: CommandReply?) {
@@ -898,7 +921,7 @@ final class TunnelManager: ObservableObject {
         let groups = pending.groups
         Task { @MainActor in
             self.disconnect()
-            self.switchNotice = "\(why)，正在重启隧道切到 \(node.title)…"
+            self.showTransientNotice("\(why)，正在重启隧道切到 \(node.title)…")
             _ = await self.waitDisconnected()
             await self.connect(node: node, settings: settings, nodes: nodes, groups: groups)
         }
@@ -964,7 +987,7 @@ final class TunnelManager: ObservableObject {
             return true
         }
         pendingSwitch = pending
-        switchNotice = "正在切到 \(node.title)…"
+        showTransientNotice("正在切到 \(node.title)…")
         noteUserAction()   // 立刻刷新 + 2 秒一刷，赶在 6 秒验证窗口内看到落地
         // 验证：6 秒内实际节点没变成目标（扩展挂起/指令丢了/核心切了个寂寞），
         // 就强制重启，不再让 UI 选中新节点、实际一直停在旧节点还没网。
@@ -1001,7 +1024,7 @@ final class TunnelManager: ObservableObject {
             switchNotice = "切换指令没写进去"
             return true
         }
-        switchNotice = "正在把分组「\(groupName)」切到 \(node.title)…"
+        showTransientNotice("正在把分组「\(groupName)」切到 \(node.title)…")
         noteUserAction()
         return true
     }

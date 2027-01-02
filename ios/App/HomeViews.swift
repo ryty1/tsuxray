@@ -62,8 +62,15 @@ struct HomeView: View {
     @EnvironmentObject var tunnel: TunnelManager
     @State private var showLog = false
     @State private var switchedWhileConnected: Node?
-    @State private var speedTesting = false
-    @State private var speedResult = ""
+
+    private var hasStatusMessages: Bool {
+        if state.settings.ruleMode == 2 { return true }
+        if tunnel.connected, tunnel.problem != nil { return true }
+        if tunnel.switchNotice != nil { return true }
+        if tunnel.connected, !tunnel.channel.isEmpty, tunnel.channel != "ok" { return true }
+        if !tunnel.warnings.isEmpty { return true }
+        return false
+    }
 
     var body: some View {
         NavigationView {
@@ -111,11 +118,6 @@ struct HomeView: View {
                             .foregroundColor(tunnel.connected && tunnel.tunnelStale ? .red
                                              : (tunnel.connected ? .green : .secondary))
                     }
-                    Button(speedTesting ? "测速中…" : "测速（下载 10 MB）") { runSpeedTest() }
-                        .disabled(speedTesting || !tunnel.connected)
-                    if !speedResult.isEmpty {
-                        Text(speedResult).font(.footnote).foregroundColor(.secondary)
-                    }
                     Button(action: toggle) {
                         HStack {
                             Spacer()
@@ -125,23 +127,30 @@ struct HomeView: View {
                         }
                     }
                     .disabled(tunnel.busy || state.activeNode == nil || state.settings.ruleMode == 2)
-                    if state.settings.ruleMode == 2 {
-                        Text("「全局直连」不连 VPN，流量直接走本地网络。")
-                            .font(.caption).foregroundColor(.secondary)
-                    }
-                    if tunnel.connected, let problem = tunnel.problem {
-                        Text(problem).font(.footnote).foregroundColor(.red)
-                    }
-                    if let notice = tunnel.switchNotice {
-                        Text(notice).font(.footnote).foregroundColor(.secondary)
-                    }
-                    if tunnel.connected && !tunnel.channel.isEmpty && tunnel.channel != "ok" {
-                        Text(tunnel.channel)
-                            .font(.caption).foregroundColor(.secondary)
-                    }
-                    if !tunnel.warnings.isEmpty {
-                        Text(tunnel.warnings.joined(separator: "\n"))
-                            .font(.caption).foregroundColor(.orange)
+                    .listRowSeparator(.hidden, edges: .bottom)
+                    if hasStatusMessages {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if state.settings.ruleMode == 2 {
+                                Text("「全局直连」不连 VPN，流量直接走本地网络。")
+                                    .font(.caption).foregroundColor(.secondary)
+                            }
+                            if tunnel.connected, let problem = tunnel.problem {
+                                Text(problem).font(.footnote).foregroundColor(.red)
+                            }
+                            if let notice = tunnel.switchNotice {
+                                Text(notice).font(.footnote).foregroundColor(.secondary)
+                            }
+                            if tunnel.connected && !tunnel.channel.isEmpty && tunnel.channel != "ok" {
+                                Text(tunnel.channel)
+                                    .font(.caption).foregroundColor(.secondary)
+                            }
+                            if !tunnel.warnings.isEmpty {
+                                Text(tunnel.warnings.joined(separator: "\n"))
+                                    .font(.caption).foregroundColor(.orange)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .listRowSeparator(.hidden)
                     }
                 }
 
@@ -317,33 +326,6 @@ struct HomeView: View {
         Task { await tunnel.connect(node: node, settings: settings, nodes: state.nodes, groups: state.groups) }
     }
 
-
-    /// 走当前隧道下载 10MB 测真实速度（在 App 里跑，流量本来就过 VPN）。
-    private func runSpeedTest() {
-        speedTesting = true
-        speedResult = ""
-        guard let url = URL(string: "https://speed.cloudflare.com/__down?bytes=10000000") else {
-            speedTesting = false
-            return
-        }
-        var req = URLRequest(url: url)
-        req.timeoutInterval = 12
-        req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-        let start = Date()
-        URLSession.shared.dataTask(with: req) { data, _, err in
-            DispatchQueue.main.async {
-                let dt = Date().timeIntervalSince(start)
-                if let d = data, dt > 0 {
-                    speedResult = String(format: "实测 %.2f MB/s（%.1f Mbps）",
-                                         Double(d.count) / dt / 1_048_576,
-                                         Double(d.count) * 8 / dt / 1_000_000)
-                } else {
-                    speedResult = "测速失败：\(err?.localizedDescription ?? "超时")"
-                }
-                speedTesting = false
-            }
-        }.resume()
-    }
 
     private func rate(_ value: Int64) -> String { bytes(value) }
 

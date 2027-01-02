@@ -13,7 +13,7 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 105` | `TsuBasa-0.4.7-build105.ipa` |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 107` | `TsuBasa-0.4.7-build107.ipa` |
 | **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 49` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.72 专用） | 核心 `314.72` | [`server/install.sh`](server/install.sh) |
 
@@ -42,9 +42,9 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build105.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 105`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`7245f75600a230bea48669f1899ce25e12a7c56b6ad4b064b90fb02af3e1be75`
+- 文件：`TsuBasa-0.4.7-build107.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 107`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`9d485f1b9cdebba3ba0a53eec3b7cfa88cb435ac95ae92a3efd27ff9e37ac4e7`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
@@ -284,7 +284,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build105.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build107.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -332,6 +332,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.7 / build 107** | 首页整理：删除首页「测速（下载 10 MB）」按钮及其状态/下载测速相关代码（节点页的延迟探测保留）；隐藏「断开」按钮下方不和谐的半宽分隔线并将提示/警告合并为无分隔线文本块；切换/重启隧道的进度提示在连接完成后自动消失（并加 15 秒兜底清除），不再一直残留 |
 | **0.4.7 / build 105** | 修正「关于 → 核心版本」显示：Go 绑定只返回核心版本号，iOS 构建通过 `-ldflags -X github.com/AFK-in-RL/tsubasa/version.Version=314.72` 注入核心版本，设置页按实际核心版本显示为 `yamabiko V314.72`（随核心版本变化） |
 | **0.4.7 / build 104** | 应用启动过渡动画：白蓝渐变启动页 + 新 logo 丝带自左下向右上显现、高光扫过、橙色翼尖辉光、轻呼吸停留后放大淡出，主界面淡入上移（约 1.5s，遵循「减弱动态效果」）；设置页「关于」核心版本格式改为 `yamabiko V314.72` |
 | **0.4.7 / build 102** | 新应用图标：iOS 扁平白底蓝橙羽翼 logo（`AppIcon-1024.png`）；设置页「关于」改为显示软件版本与核心版本，新增 GitHub Releases 检查更新（启动/回前台/手动检查，有新 build 弹窗提示并跳转 Release）；「组网」加入后新增 Mesh 设备连接动态图（本机/成员/出口标签、动态脉冲） |

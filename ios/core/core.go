@@ -20,6 +20,7 @@ import (
 	"runtime"
 	"runtime/debug"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -40,8 +41,14 @@ func init() {
 // Version is this binding's version.
 func Version() string { return "0.4.7" }
 
-// TsubasaVersion is the tunnel core's version.
-func TsubasaVersion() string { return yam.Version() }
+// TsubasaVersion is the tunnel core's version (just the release number, e.g. 314.72).
+func TsubasaVersion() string {
+	fields := strings.Fields(yam.Version())
+	if len(fields) >= 2 {
+		return fields[1]
+	}
+	return yam.Version()
+}
 
 // PacketFlow is the system's adapter, as the VPN service holds it.
 type PacketFlow interface {

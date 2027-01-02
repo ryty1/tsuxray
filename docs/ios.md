@@ -3,11 +3,17 @@
 TsuBasa 的 iOS 客户端：仅 tsubasa 隧道（已移除 Xray 核心），iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build105.ipa`（SHA-256 `7245f75600a230bea48669f1899ce25e12a7c56b6ad4b064b90fb02af3e1be75`）。
+下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build107.ipa`（SHA-256 `9d485f1b9cdebba3ba0a53eec3b7cfa88cb435ac95ae92a3efd27ff9e37ac4e7`）。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `LICENSE`、`NOTICE` 分发。应用显示名为 **TsuBasa**（内部 target/bundle 文件名仍保留 `TsuXray` 以兼容升级）。
 
-当前版本 **0.4.7 / build 105**，隧道核心跟上上游 **yamabiko/tsubasa 314.72**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**；build 102 起 AppIcon 改为新蓝橙羽翼 logo（iOS 扁平白底风格，`AppIcon-1024.png`）。
+当前版本 **0.4.7 / build 107**，隧道核心跟上上游 **yamabiko/tsubasa 314.72**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**；build 102 起 AppIcon 改为新蓝橙羽翼 logo（iOS 扁平白底风格，`AppIcon-1024.png`）。
+
+## 0.4.7 / build 107（首页清理：去除测速、分隔线与残留提示）
+
+- 删除首页多余的「测速（下载 10 MB）」按钮及相关代码（`speedTesting` / `speedResult` / `runSpeedTest()` 与下载测速请求）；节点页的节点延迟探测保留。
+- 隐藏「断开」按钮下方不和谐的半宽分隔线；状态提示/警告合并为同一无分隔线文本块。
+- 切换节点或修改 paths/详细日志触发的强制重启完成后，进度提示（「正在重启隧道切到…」等）自动消失；并新增 15 秒兜底清除，避免异常路径下文字长期残留。
 
 ## 0.4.7 / build 105（修正「关于」核心版本显示）
 
