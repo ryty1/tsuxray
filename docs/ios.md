@@ -3,16 +3,22 @@
 TsuBasa 的 iOS 客户端：仅 tsubasa 隧道（已移除 Xray 核心），iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build104.ipa`（SHA-256 `1688e500b2aeb42d11b6f3bbd4e0ef260e18dc01f0d8e086b4e92c2dbf23c930`）。
+下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build105.ipa`（SHA-256 `7245f75600a230bea48669f1899ce25e12a7c56b6ad4b064b90fb02af3e1be75`）。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `LICENSE`、`NOTICE` 分发。应用显示名为 **TsuBasa**（内部 target/bundle 文件名仍保留 `TsuXray` 以兼容升级）。
 
-当前版本 **0.4.7 / build 104**，隧道核心跟上上游 **yamabiko/tsubasa 314.72**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**；build 102 起 AppIcon 改为新蓝橙羽翼 logo（iOS 扁平白底风格，`AppIcon-1024.png`）。
+当前版本 **0.4.7 / build 105**，隧道核心跟上上游 **yamabiko/tsubasa 314.72**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**；build 102 起 AppIcon 改为新蓝橙羽翼 logo（iOS 扁平白底风格，`AppIcon-1024.png`）。
+
+## 0.4.7 / build 105（修正「关于」核心版本显示）
+
+- Go 绑定 `TsubasaVersion()` 只返回核心版本号（如 `314.72`），不再把 `yamabiko ... (wire protocol ...)` 整段构建信息返回给界面。
+- iOS 的 `gomobile bind`（CI workflow 与本地构建脚本）通过 `-ldflags "-X github.com/AFK-in-RL/tsubasa/version.Version=314.72"` 注入核心版本；设置页「核心版本」按实际核心版本显示为 **`yamabiko V314.72`**，后续更新核心版本时同步变化。
+- 修正 build 104 中出现的 `yamabiko Vyamabiko 314-dev (...)` 重复前缀/调试信息问题。
 
 ## 0.4.7 / build 104（启动过渡动画 + 关于页核心版本格式）
 
 - 新增应用启动过渡动画：`SplashAnimation.swift` / `RootView` 包裹主界面；启动时显示白蓝渐变启动页与新 logo（`LaunchLogo` 透明 PNG），按「丝带自左下向右上编织显现 → 高光扫过 + 橙色翼尖辉光 → 轻微呼吸 → 放大淡出」播放，主界面同步淡入上移，总时长约 1.5 秒，不阻塞主界面加载；开启系统「减弱动态效果」时改为短暂停留后直接淡出。
-- 设置页「关于」的核心版本显示格式改为 `yamabiko V314.72`。
+- 设置页「关于」核心版本前加 `V`；当时核心版本原始字符串仍带完整构建信息，后续 build 105 已修正为只显示 `yamabiko V314.72`。
 
 ## 0.4.7 / build 102（新图标 / 关于页 / 更新提示 / Mesh 设备连接图）
 
