@@ -94,6 +94,7 @@ struct NodeEditorView: View {
                     Section { Text(shareText).font(.footnote).foregroundColor(.secondary) }
                 }
             }
+            .dismissKeyboardOnScroll()
             .navigationTitle(isNew ? "添加节点" : "编辑节点")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -103,6 +104,10 @@ struct NodeEditorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("保存") { save() }
                         .disabled(node.server.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") { Keyboard.dismiss() }
                 }
             }
         }
@@ -169,15 +174,6 @@ struct SettingsView: View {
                                 .foregroundColor(.secondary)
                         }
                     }
-                }
-
-                Section(header: Text("DNS（仅普通节点用）")) {
-                    TextField("国内 DNS", text: $state.settings.dnsDirect)
-                        .autocapitalization(.none)
-                        .disableAutocorrection(true)
-                    TextField("国外 DNS", text: $state.settings.dnsProxy)
-                        .autocapitalization(.none)
-                        .disableAutocorrection(true)
                 }
 
                 Section(header: Text("tsubasa FEC 残余丢包预算")) {
@@ -272,7 +268,14 @@ struct SettingsView: View {
                     Task { await updates.autoCheck() }
                 }
             }
+            .dismissKeyboardOnScroll()
             .navigationTitle("设置")
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") { Keyboard.dismiss() }
+                }
+            }
         }
         .navigationViewStyle(.stack)
         .onAppear { tunnel.refreshSharedGroups() }

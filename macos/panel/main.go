@@ -395,7 +395,6 @@ var ruleGroups = []struct {
 }{
 	{"global-reject", "REJECT", false},
 	{"app-purify", "REJECT", false},
-	{"honor-of-kings", "王者荣耀国际服", true},
 	{"global-direct", "DIRECT", false},
 	{"microsoft", "微软服务", true},
 	{"apple", "苹果服务", true},
@@ -563,15 +562,51 @@ func applyDefaults(raw *rawFields, remote bool) (rules int, groups int, fromRemo
 	return len(outRules), groupCount, fromRemote
 }
 
+// removeRetiredBuiltinGroups drops the retired game-split lane and its rules
+// from existing macOS configs (the group is no longer shipped with the DMG).
+func removeRetiredBuiltinGroups(raw *rawFields) bool {
+	changed := false
+	if raw.Lanes != nil {
+		if _, ok := raw.Lanes["honor-of-kings"]; ok {
+			delete(raw.Lanes, "honor-of-kings")
+			changed = true
+		}
+	}
+	if len(raw.RouteRules) > 0 {
+		out := make([]string, 0, len(raw.RouteRules))
+		for _, line := range raw.RouteRules {
+			parts := strings.SplitN(strings.TrimSpace(line), ",", 3)
+			if len(parts) == 3 && strings.EqualFold(strings.TrimSpace(parts[2]), "honor-of-kings") {
+				changed = true
+				continue
+			}
+			out = append(out, line)
+		}
+		raw.RouteRules = out
+	}
+	if strings.EqualFold(strings.TrimSpace(raw.RouteDefaultLane), "honor-of-kings") {
+		raw.RouteDefaultLane = ""
+		changed = true
+	}
+	return changed
+}
+
 func (p *panel) ensureDefaults() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	st := p.loadState()
-	if st.Seeded {
-		return
-	}
 	raw, online, err := p.loadRaw()
 	if err != nil {
+		return
+	}
+	if removeRetiredBuiltinGroups(&raw) {
+		if _, _, serr := p.saveRaw(raw, online); serr != nil {
+			log.Printf("yamabiko-panel: remove retired game lane: %v", serr)
+		} else {
+			log.Printf("yamabiko-panel: 已移除已下线的王者荣耀国际服策略组与分流规则")
+		}
+	}
+	if st.Seeded {
 		return
 	}
 	if len(raw.Nodes) == 0 {
@@ -1505,7 +1540,7 @@ func (p *panel) routes() http.Handler {
 		if remote {
 			src = "远程"
 		}
-		msg := fmt.Sprintf("%s规则已更新：内置远程分组 %d 个（10 个可选策略组，共 %d 条规则；已保留各组现有选择与自定义策略组/规则，苹果服务默认直连，未命中走首页节点）。", src, groups, n)
+		msg := fmt.Sprintf("%s规则已更新：内置远程分组 %d 个（9 个可选策略组，共 %d 条规则；已保留各组现有选择与自定义策略组/规则，苹果服务默认直连，未命中走首页节点）。", src, groups, n)
 		writeJSON(w, http.StatusOK, actionResult{OK: true, Message: msg})
 	}))
 	mux.HandleFunc("/api/names", p.guard(func(w http.ResponseWriter, r *http.Request) {

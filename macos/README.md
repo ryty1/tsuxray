@@ -1,4 +1,4 @@
-# TsuBasa macOS（314.72-split1 / build 49，非官方构建）
+# TsuBasa macOS（314.72-split1 / build 50，非官方构建）
 
 > **Unofficial build — changed core**：本目录与发布包不是 AFK-in-RL 官方 Yamabiko 构建，核心经过本地修改（`core-patch/`）。
 > 上游 yamabiko 按 PolyForm Noncommercial 1.0.0 许可发布：`LICENSE` 与 `NOTICE` 位于本目录，也会随 DMG 根目录及 `TsuBasa.app/Contents/Resources/` 一并分发。
@@ -14,10 +14,16 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 | `Yamabiko/Resources/yamabiko` | yamabiko 314.72 核心（darwin/arm64，官方 v314.72 + `core-patch/` 本地补丁） |
 | `core-patch/` | 核心补丁源码（`core.patch` + `socksroute.go`/`socksnodes.go` 及测试；`tsubasa-relay-local.patch` 为 vendored tsubasa relay/link 的本地稳定性补丁，不再改动 `server-ports` 语义）：本地代理模式按 `route.rules` / `route.direct` / `route.domestic` 分流，支持多节点 + `[lanes]`，并让 `/status` 返回多路径 `paths` |
 | `Yamabiko/Resources/yamabiko-helper`、`run-core.sh`、`yamabiko.example.toml`、`安装说明.txt`、`AppIcon.icns` | 运行时辅助脚本、示例配置、说明、图标 |
-| `panel/` | `yamabiko-panel` Go 源码 + `index.html` + `rules/groups/*.txt`（v13 规则回退，含王者荣耀国际服） |
+| `panel/` | `yamabiko-panel` Go 源码 + `index.html` + `rules/groups/*.txt`（v13 规则回退；不含王者荣耀国际服） |
 | `tools/trim_dwarf.py` | 移除 Go 二进制里 `strip(1)` 去不掉的压缩 `__DWARF` 段 |
 | `LICENSE`、`NOTICE` | 上游 yamabiko 的许可证（PolyForm Noncommercial 1.0.0）与版权声明；同时复制进 app 包和 DMG 根目录 |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
+
+## 首页紧凑布局与移除游戏分流（314.72-split1 / build 50）
+
+- **首页紧凑布局**：缩小顶栏、统计卡片、动态图、并发流量/多路径卡片、代理模式与快速切换卡片；多路径行与首页节点卡片同步收紧，默认 1180×800 窗口内全部模块无需下滑即可显示。
+- **动态联网图**：多路线条从本机汇聚进入中央「隧道」节点再发散到出口，中央胶囊只显示隧道状态；移除图内下方重复的路径/延迟/丢包文字（延迟丢包等仍在下方统计卡）。
+- **移除王者荣耀国际服分流**：macOS 面板不再内置 `honor-of-kings` 策略组、规则与文案；启动时自动从旧配置删除该 lane 以及指向它的规则（`route.default-lane` 同步清理），iOS/服务端规则不受影响。
 
 ## 启动过渡动画（314.72-split1 / build 49）
 
@@ -87,7 +93,7 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 - 面板移除 `obfs` 开关与 `obfs_prefix` 字段；传输选项只保留 `faketcp-auto` / `udp` / `faketcp`；`cc.mode` 标签去掉旧“节点链接 cc= 优先”。
 - 删除旧 `macfix` 预处理：314.72 已原生支持 macOS `route.rules` 的 `cidr` 规则，不再删除地址规则，也不再改写已废弃的 `apps.enabled`；`yamabiko-helper` 不再调用 `fix-macos`。
 - 移除状态接口旧扁平字段回退（只读 `stats`）；示例配置/安装说明链接改为 `?transport=faketcp-auto&look=quic&hello=browser#名字`，去掉 `fec/cc/streams/hop` 与 `[obfs]` 示例。
-- 核心/面板版本 `314.72-split1 / build 49`。
+- 核心/面板版本 `314.72-split1 / build 50`。
 
 ## 314.72 适配（314.72-split1 / build 47）
 
@@ -105,7 +111,7 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 - Swift 外壳通过面板 `/api/status` 读取状态（兼容嵌套 `stats` 与 offline），停止核心走面板
   `/api/quit` → unix `/quit`。
 - 节点/链接：隧道网段固定默认 `10.9.0.0/24`（客户端 `tun-addr 10.9.0.2/24`），节点链接不再逐个写 `ip=`（自定义网段才保留）；只接受 314.72 canonical 链接字段（拒绝旧 `x-transport`/`tcp`/`auto` 别名）；支持 `look=quic` 无 `sni`（自动从 29 个 Akamai 站点选站）；面板添加/订阅/切换/规则/模式/默认 v13
-  分组恢复（含王者荣耀国际服、苹果服务默认直连、保留现有策略组选择与自定义规则）。
+  分组恢复（苹果服务默认直连、保留现有策略组选择与自定义规则）。
 - 本地代理（SOCKS）模式：Swift 外壳生成的 `yamabiko-socks.toml` 保留主配置的 `nodes` / `active` /
   `[lanes]` / `route.rules`（只去掉 TUN 专用键并强制 `route.ipv6=block`），控制 socket 与主配置共用
   `yamabiko.sock`；面板在本地代理下仍读写主配置，切换节点/策略组保存后重启核心生效。
@@ -168,6 +174,6 @@ xattr -cr /Applications/TsuBasa.app
 
 ## 版本
 
-- 应用版本：`314.72-split1`，build `49`
+- 应用版本：`314.72-split1`，build `50`
 - 核心：`yamabiko 314.72 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.70/314.72：修复服务端被单数据报/伪造报告停止、内存大幅优化、规则引擎扩展与 macOS fake-TCP 等）
 - 面板：`yamabiko-panel 314.72-split1`

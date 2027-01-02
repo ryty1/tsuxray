@@ -107,6 +107,7 @@ enum ConnectionPhase {
 }
 
 /// 本机 → 加密隧道（多路）→ 节点出口 的动态连接图。
+/// 多路连线从本机一侧汇聚进入中央隧道节点，再从隧道发散到出口。
 struct NodeExitGraphic: View {
     let phase: ConnectionPhase
     let paths: Int
@@ -146,12 +147,8 @@ struct NodeExitGraphic: View {
             }
             .padding(.horizontal, 6)
             .padding(.top, 16)
-            VStack {
-                Spacer(minLength: 0)
-                tunnelBadge
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.bottom, 6)
+            tunnelNode
+                .padding(.top, 22)
         }
         .frame(height: 96)
         .background(
@@ -172,6 +169,10 @@ struct NodeExitGraphic: View {
 
     private var modifiedOpacity: Double {
         phase == .disconnected ? 0.02 : 0.07
+    }
+
+    private var tunnelTint: Color {
+        phase == .disconnected ? .secondary : phase.endpointTint
     }
 
     private var tunnelStatusText: String {
@@ -195,36 +196,31 @@ struct NodeExitGraphic: View {
         }
     }
 
-    /// 动态连接图中央的隧道状态：连接状态 + 路径数/延迟/丢包。
-    private var tunnelBadge: some View {
-        VStack(spacing: 2) {
-            HStack(spacing: 4) {
-                Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundColor(phase == .disconnected ? .secondary : phase.endpointTint)
-                Text("隧道")
-                    .font(.caption2.weight(.semibold))
-                Text(tunnelStatusText)
-                    .font(.caption2.weight(.medium))
-                    .foregroundColor(phase.endpointTint)
-            }
-            Text(tunnelDetailText)
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+    /// 动态连接图中央的隧道节点：多路连线在此汇聚；只显示隧道状态，避免与下方实时信息重复。
+    private var tunnelNode: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "lock.shield.fill")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(tunnelTint)
+            Text("隧道")
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(.primary)
+            Text(tunnelStatusText)
+                .font(.caption2.weight(.medium))
+                .foregroundColor(tunnelTint)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-        .frame(width: 168)
+        .padding(.horizontal, 11)
+        .padding(.vertical, 6)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(.systemBackground).opacity(0.94))
+            Capsule(style: .continuous)
+                .fill(Color(.systemBackground).opacity(0.96))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(phase.endpointTint.opacity(0.22), lineWidth: 0.8)
+            Capsule(style: .continuous)
+                .strokeBorder(tunnelTint.opacity(0.28), lineWidth: 1)
         )
+        .shadow(color: tunnelTint.opacity(phase == .disconnected ? 0 : 0.16), radius: 6, y: 2)
+        .accessibilityHidden(true)
     }
 
     private var accessibilityText: String {
@@ -252,11 +248,19 @@ struct NodeExitGraphic: View {
         }
     }
 
+    private func edgePoint(center: CGPoint, radius: CGFloat,
+                           yOffset: CGFloat, side: CGFloat) -> CGPoint {
+        let dy = min(abs(yOffset), radius - 1)
+        let dx = sqrt(max(0, radius * radius - dy * dy))
+        return CGPoint(x: center.x + side * dx, y: center.y + yOffset)
+    }
+
     private func draw(_ context: inout GraphicsContext, size: CGSize, time: Double) {
         let midY: CGFloat = 35 // HStack top 16 + 38/2
-        let startX: CGFloat = 25
-        let endX = max(startX + 20, size.width - 25)
-        let span = endX - startX
+        let radius: CGFloat = 19
+        let leftCenter = CGPoint(x: 25, y: midY)
+        let rightCenter = CGPoint(x: max(50, size.width - 25), y: midY)
+        let tunnelCenter = CGPoint(x: size.width / 2, y: midY)
         let count = max(1, min(4, paths))
         let lineColor = phase.lineColor
 
@@ -284,30 +288,57 @@ struct NodeExitGraphic: View {
             : Color(red: 1.0, green: 0.68, blue: 0.25)
 
         for i in 0..<count {
-            let frac = count == 1 ? 0.0 : Double(i) / Double(count - 1) - 0.5
-            let bend = CGFloat(frac) * 28
-            let p0 = CGPoint(x: startX, y: midY)
-            let p3 = CGPoint(x: endX, y: midY)
-            let c1 = CGPoint(x: startX + span * 0.34, y: midY + bend)
-            let c2 = CGPoint(x: startX + span * 0.66, y: midY - bend)
+            let offset: CGFloat
+            if count == 1 {
+                offset = 0
+            } else {
+                let frac = Double(i) / Double(count - 1) - 0.5
+                offset = CGFloat(frac) * 18 // 上下最多 ±9pt，汇聚到隧道
+            }
+            let start = edgePoint(center: leftCenter, radius: radius, yOffset: offset, side: 1)
+            let end = edgePoint(center: rightCenter, radius: radius, yOffset: offset, side: -1)
+            let spanL = max(1, tunnelCenter.x - start.x)
+            let spanR = max(1, end.x - tunnelCenter.x)
+
+            let lc1 = CGPoint(x: start.x + spanL * 0.38, y: start.y)
+            let lc2 = CGPoint(x: tunnelCenter.x - spanL * 0.36, y: midY)
+            let rc1 = CGPoint(x: tunnelCenter.x + spanR * 0.36, y: midY)
+            let rc2 = CGPoint(x: end.x - spanR * 0.38, y: end.y)
+
             var path = Path()
-            path.move(to: p0)
-            path.addCurve(to: p3, control1: c1, control2: c2)
+            path.move(to: start)
+            path.addCurve(to: tunnelCenter, control1: lc1, control2: lc2)
+            path.addCurve(to: end, control1: rc1, control2: rc2)
             context.stroke(path, with: .color(lineColor.opacity(baseOpacity)), style: style)
 
             guard speed > 0 else { continue }
-            let upT = (time * speed + Double(i) * 0.29).truncatingRemainder(dividingBy: 1.0)
-            let downT = 1.0 - ((time * speed * 0.82 + Double(i) * 0.31 + 0.37)
-                .truncatingRemainder(dividingBy: 1.0))
-            let upPoint = point(p0, c1, c2, p3, t: CGFloat(upT))
-            let downPoint = point(p0, c1, c2, p3, t: CGFloat(downT))
+            // 每路各一颗蓝色（本机→隧道→出口）与绿色（出口→隧道→本机）脉冲
+            let up = margin(time * speed + Double(i) * 0.29)
+            let upPoint: CGPoint
+            if up < 0.5 {
+                upPoint = cubicPoint(start, lc1, lc2, tunnelCenter, t: CGFloat(up * 2))
+            } else {
+                upPoint = cubicPoint(tunnelCenter, rc1, rc2, end, t: CGFloat((up - 0.5) * 2))
+            }
+            let down = margin(time * speed * 0.82 + Double(i) * 0.31 + 0.37)
+            let downPoint: CGPoint
+            if down < 0.5 {
+                downPoint = cubicPoint(tunnelCenter, rc1, rc2, end, t: CGFloat(1 - down * 2))
+            } else {
+                downPoint = cubicPoint(start, lc1, lc2, tunnelCenter, t: CGFloat(1 - (down - 0.5) * 2))
+            }
             drawPulse(&context, at: upPoint, color: upColor)
             drawPulse(&context, at: downPoint, color: downColor)
         }
     }
 
-    private func point(_ p0: CGPoint, _ c1: CGPoint, _ c2: CGPoint,
-                       _ p3: CGPoint, t: CGFloat) -> CGPoint {
+    private func margin(_ value: Double) -> Double {
+        let t = value.truncatingRemainder(dividingBy: 1.0)
+        return t < 0 ? t + 1 : t
+    }
+
+    private func cubicPoint(_ p0: CGPoint, _ c1: CGPoint, _ c2: CGPoint,
+                            _ p3: CGPoint, t: CGFloat) -> CGPoint {
         let mt = 1 - t
         let a = mt * mt * mt
         let b = 3 * mt * mt * t

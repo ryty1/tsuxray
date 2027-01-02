@@ -13,8 +13,8 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 108` | `TsuBasa-0.4.7-build108.ipa` |
-| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 49` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 109` | `TsuBasa-0.4.7-build109.ipa` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 50` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.72 专用） | 核心 `314.72` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
@@ -42,17 +42,17 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build108.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 108`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`090a85d11632a2384b1b19c99d66d2085fddc90ed8648af089a258f7a7de2a1f`
+- 文件：`TsuBasa-0.4.7-build109.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 109`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`cbac26594fca0b5d4557011d7685ba11db936d17a63c1015777ec964ed615fba`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
 
 - 文件：`TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`314.72-split1 / build 49`，核心 `yamabiko 314.72`，arm64，面板内嵌 v13 规则
-- SHA-256：`bf106874f574891cb2c1adf5ad28e5578012e98238d05069a17af60281d25e3d`
+- 应用版本：`314.72-split1 / build 50`，核心 `yamabiko 314.72`，arm64，面板内嵌 v13 规则
+- SHA-256：`76f5e5fb1e06f26e5b07eb42b9f692e07a34d466868d574220bfa7daa40acd97`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -130,7 +130,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 多路径卡片：显示真实被选为承载的 `selected` 路径，流量占比按 selected 路径归一化
 - 面板字段模型保留 `names.at-once` 与 `route.default-lane`
 - **Mesh 组网（314.67-split1 新增）**：面板新增「组网」页，可创建网络、粘贴邀请码/分享码加入、离开网络、查看成员与公网地址，并把带 exit 权限的成员设为当前出口；需 TUN 全局模式（本地代理 SOCKS 不支持 Mesh）
-- 面板/窗口/菜单统一显示 **TsuBasa**；build 48 起使用新蓝橙羽翼图标（macOS 圆角风格），面板侧边栏 logo 同步更新；首页顶部新增动态联网图（本机 → 多路径隧道 → 出口，显示状态/路径数/延迟/丢包/出口信息），组网加入后显示设备连接动态图；build 49 起加入应用启动过渡动画（同一套丝带显现 / 高光 / 翼尖辉光 / 淡出效果）；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
+- 面板/窗口/菜单统一显示 **TsuBasa**；build 48 起使用新蓝橙羽翼图标（macOS 圆角风格），面板侧边栏 logo 同步更新；首页顶部动态联网图（本机 → 多路汇聚进入中央隧道 → 出口，图内只显示隧道状态，不重复延迟/丢包文字），首页模块改为紧凑布局无需下滑；组网加入后显示设备连接动态图；build 49 起加入应用启动过渡动画（同一套丝带显现 / 高光 / 翼尖辉光 / 淡出效果）；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
 - **server-ports 与 443/8443（上游语义）**：443/8443 是常用 UDP 端口而非 SNI/look 专用端口；`server-ports` 与 look/SNI 无关，配置后使用列出的全部 UDP 端口，未配置时使用节点原端口/服务端通告端口；面板「设置」页可选编辑 `server-ports`，不再按 look/SNI 自动增删；服务端脚本显式监听 443、8443 与原端口；节点链接不写 `ports=`
 - 面板保留 314.72 新字段 `renew-flows`（同会话续流）、`route.default-lane`、`server-ports` 等；伪装 look / sni 仅在节点编辑中配置（设置页不重复），节点编辑 sni 下拉默认「自动」
 - 非官方 DMG 文件名含 `unofficial-changed-core`；应用与 DMG 内含上游 `LICENSE` / `NOTICE`
@@ -212,7 +212,7 @@ tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser
 规则源与说明：[`rules/README.md`](rules/README.md)。
 
 - 在线规则 **v13**（iOS 与 macOS 面板共用规则源；2026-12-29 去重，分组表 631 → 479 条）：
-  全球拦截 → 应用净化 → 王者荣耀国际服（`honor-of-kings`）→ 全球直连 → 微软服务 → 苹果服务 → 电报信息 → OpenAI → Antigravity → 油管视频 → 奈飞视频 → TikTok → 国外媒体
+  全球拦截 → 应用净化 → 王者荣耀国际服（`honor-of-kings`，macOS 面板不包含，iOS/服务端保留）→ 全球直连 → 微软服务 → 苹果服务 → 电报信息 → OpenAI → Antigravity → 油管视频 → 奈飞视频 → TikTok → 国外媒体
 - 规则去重：删除组内被父级 `DOMAIN-SUFFIX` / 同组 `DOMAIN-KEYWORD` 覆盖的重复项、跨组重复项（如 Antigravity/YouTube 的 `142.250.0.0/15`、重复的 `GEOIP,CN`），保留有意的更具体覆盖（App净化在 `qq.com/baidu.com` 中拦截追踪子域、微软更新直连等）；详见 `rules/README.md`
 - 苹果服务默认直连；分组页可为每组选节点 / 直连；未命中规则走首页当前节点
 - `route.rules` 名称规则、`cidr` 规则、`route.direct` / `route.domestic` 在 TUN 与本地代理补丁中均生效
@@ -284,7 +284,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build108.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build109.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -332,6 +332,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.7 / build 109** | 首页动态图改版：多路连线汇聚进入中央「隧道」节点再发散到出口，移除图内下方重复的路径/延迟/丢包文字（仍保留在实时信息）；全局 UI 优化：移除失效的 DNS（仅普通节点用）设置项、导入/节点编辑/设置/组网统一键盘「完成」与拖动收起键盘、多路径增加列说明、节点页取消重连时恢复原选中节点 |
 | **0.4.7 / build 108** | 修复「组网」页面无法退出编辑/键盘不收起导致无法切换底部导航：键盘上方新增「完成」按钮，iOS 16+ 支持拖动列表收起键盘；点击刷新/加入/创建/离开/设为出口及提交名称时自动收起键盘 |
 | **0.4.7 / build 107** | 首页整理：删除首页「测速（下载 10 MB）」按钮及其状态/下载测速相关代码（节点页的延迟探测保留）；隐藏「断开」按钮下方不和谐的半宽分隔线并将提示/警告合并为无分隔线文本块；切换/重启隧道的进度提示在连接完成后自动消失（并加 15 秒兜底清除），不再一直残留 |
 | **0.4.7 / build 105** | 修正「关于 → 核心版本」显示：Go 绑定只返回核心版本号，iOS 构建通过 `-ldflags -X github.com/AFK-in-RL/tsubasa/version.Version=314.72` 注入核心版本，设置页按实际核心版本显示为 `yamabiko V314.72`（随核心版本变化） |
@@ -368,6 +369,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **314.72-split1 / build 50** | DMG 首页模块紧凑布局：缩小顶栏/统计卡/动态图/并发流量与多路径卡片/模式与快速切换卡片，路径与代理卡更紧凑，默认窗口无需下滑；动态联网图改为多路汇聚进入中央隧道再发散到出口，去掉图内重复的延迟/丢包文字；macOS 面板移除王者荣耀国际服（honor-of-kings）内置策略组/规则/文案，并在启动时自动清理旧配置里的该组与规则 |
 | **314.72-split1 / build 49** | 应用启动过渡动画：白蓝渐变启动窗 + 新 logo 丝带显现、高光扫过、翼尖辉光、放大淡出，主界面淡入上移（约 1.5s，遵循「减弱动态效果」） |
 | **314.72-split1 / build 48** | 新应用图标（macOS 圆角风格蓝橙羽翼 logo，面板侧栏 logo 同步）；面板首页顶部新增动态联网图（本机 → 多路径隧道 → 出口，显示连接状态、路径数、实时延迟/丢包、出口地区/城市/IP）；「组网」加入后新增 Mesh 设备连接动态图（成员/出口/动态脉冲） |
 | **314.72-split1 / build 47** | 修正 443/8443 语义误解：面板/启动不再按 look/SNI 增删 `server-ports`，已有配置原样保留；设置页新增可选 `server-ports` 输入；核心恢复上游 `server-ports` 多端口行为（撤销本地顺序 fallback 补丁）；文档/安装说明同步更正 |

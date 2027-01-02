@@ -27,6 +27,53 @@
 .net-exit-row .ip{margin-left:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:var(--muted);white-space:nowrap;}
 .net-graph.mesh-graph{height:248px;}
 @media (max-width:860px){.net-exit-row .ip{display:none;}}
+
+/* ---- compact home layout (fit without scrolling) ---- */
+.topbar{height:56px;padding:0 24px;}
+.content{padding:0 24px 14px;}
+.stats{gap:10px;margin-bottom:10px;}
+.stat{padding:10px 14px;border-radius:16px;}
+.stat .lbl{font-size:11.5px;margin-bottom:3px;}
+.stat .v{font-size:20px;letter-spacing:-.4px;}
+.stat .v.sm{font-size:15px;}
+#homeActive{font-size:16px;}
+.stat .sub{font-size:11px;margin-top:2px;height:16px;line-height:16px;}
+#page-home > .card{margin-bottom:10px;}
+.net-card{padding:9px 14px;}
+.net-graph{height:100px;border-radius:14px;}
+.net-node{top:10px;gap:3px;}
+.net-icon{width:42px;height:42px;font-size:20px;}
+.net-node .nlabel{font-size:11px;}
+.net-tunnel{top:19px;bottom:auto;transform:translateX(-50%);padding:4px 10px;border-radius:10px;font-size:11px;}
+.net-exit-row{margin-top:5px;font-size:12px;gap:6px;}
+.net-exit-row .k{font-size:11.5px;}
+.net-exit-row b{font-size:12.5px;}
+.net-exit-row .ip{font-size:11px;}
+.home-split{height:236px;gap:10px;margin-bottom:10px;}
+.home-split > .card{height:236px;padding:12px 14px 10px;}
+.home-split canvas#trafficChart{height:184px;}
+#pathsBox{padding:12px 14px 10px;}
+.paths-head{margin-bottom:2px;}
+.paths-note{font-size:11px;margin-bottom:4px;line-height:1.45;}
+.path-row{padding:2px 0;font-size:11.5px;line-height:1.45;grid-template-columns:34px minmax(0,1fr) 42px 58px;gap:5px;}
+#page-home .home-mode-card{padding:9px 14px;margin-bottom:10px;}
+.home-mode-card .card-head{margin-bottom:0;}
+.home-mode-card .mode-row{padding:3px;}
+.home-mode-card .modeBtn{padding:6px 16px;}
+#page-home .home-switch-card{padding:12px 14px;}
+.home-switch-card .card-head{margin-bottom:8px;}
+#homeProxies{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));grid-auto-rows:84px;gap:8px;min-height:84px;}
+#homeProxies .proxy-card{height:84px;min-height:84px;padding:8px 10px 6px;border-radius:14px;}
+#homeProxies .proxy-name{font-size:13px;}
+#homeProxies .proxy-meta{font-size:10.5px;margin-top:2px;height:14px;line-height:14px;}
+#homeProxies .proxy-foot{margin-top:4px;}
+#homeProxies .lat{padding:1px 7px;font-size:10.5px;}
+@media (max-width:860px){
+  .home-split{height:auto;}
+  .home-split > .card{height:auto;}
+  .home-split canvas#trafficChart{height:160px;}
+  #homeProxies{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+}
 </style>
 </head>
 <body>
@@ -74,7 +121,7 @@
             <canvas id="netCanvas"></canvas>
             <div class="net-node left"><div class="net-icon">📱</div><div class="nlabel">本机</div></div>
             <div class="net-node right"><div class="net-icon" id="netFlag">🌐</div><div class="nlabel">出口</div></div>
-            <div class="net-tunnel" id="netTunnel"><span class="lock">🔒</span><b>隧道</b><span class="state" id="netState">未连接</span><span class="detail" id="netDetail">—</span></div>
+            <div class="net-tunnel" id="netTunnel"><span class="lock">🔒</span><b>隧道</b><span class="state" id="netState">未连接</span></div>
           </div>
           <div class="net-exit-row"><span class="k">出口</span><b id="netExitTitle">—</b><span class="ip" id="netExitIp"></span></div>
         </div>
@@ -95,10 +142,10 @@
           </div>
           <div class="card" id="pathsBox"></div>
         </div>
-        <div class="card">
+        <div class="card home-mode-card">
           <div class="card-head"><h3>代理模式</h3><div class="mode-row"><button class="modeBtn" data-mode="rule">规则</button><button class="modeBtn" data-mode="global">全局</button><button class="modeBtn" data-mode="direct">直连</button></div></div>
         </div>
-        <div class="card">
+        <div class="card home-switch-card">
           <div class="card-head"><h3>快速切换</h3><div class="row">
             <label class="check" title="每分钟探测一次；当前节点无响应或明显更慢时自动切换到最快节点"><input type="checkbox" id="autoSelect"> 自动选择最快节点</label>
             <button class="btn ghost sm" id="btnHomeRefresh">刷新节点</button></div></div>
@@ -182,7 +229,7 @@
             <button class="btn sm" id="btnLaneAdd">添加策略组</button>
           </div>
           <div id="lanesList"><div class="empty">加载中…</div></div>
-          <p class="hint">内置远程分组（全球拦截/应用净化/王者荣耀国际服/全球直连/微软服务/苹果服务/电报信息/OpenAI/Antigravity/油管视频/奈飞视频/TikTok/国外媒体；苹果服务默认直连，未命中走首页节点；iOS IPA v13 起已去掉 Antigravity，macOS 面板保留）。启动时自动拉取远程规则并缓存，拉取失败用内置 v12；各组现有选择、自定义策略组与自定义规则保留（自定义规则排在内置规则之后）。也可点「更新远程规则」立即更新。TUN 模式组内换节点立即生效，换到直连/拒绝/跟随首页、新建/删除策略组与规则修改需重启；本地代理模式切换节点/策略组后均需重启核心生效。</p>
+          <p class="hint">内置远程分组（全球拦截/应用净化/全球直连/微软服务/苹果服务/电报信息/OpenAI/Antigravity/油管视频/奈飞视频/TikTok/国外媒体；苹果服务默认直连，未命中走首页节点；iOS IPA v13 起已去掉 Antigravity，macOS 面板保留）。启动时自动拉取远程规则并缓存，拉取失败用内置 v12；各组现有选择、自定义策略组与自定义规则保留（自定义规则排在内置规则之后）。也可点「更新远程规则」立即更新。TUN 模式组内换节点立即生效，换到直连/拒绝/跟随首页、新建/删除策略组与规则修改需重启；本地代理模式切换节点/策略组后均需重启核心生效。</p>
           <div id="laneMsg" class="result hidden"></div>
         </div>
         <div class="card">
@@ -643,15 +690,6 @@ function syncNetGraphDom(s) {
   const flag = $('netFlag'); if (flag) flag.textContent = w ? flagOf(w.out || w.in) : '🌐';
   const tun = $('netTunnel'); if (tun) tun.className = 'net-tunnel' + (on ? ' ok' : '');
   if ($('netState')) $('netState').textContent = on ? '已连接' : '未连接';
-  if ($('netDetail')) {
-    if (on) {
-      const rtt = Number(st.rtt_ms || 0) > 0 ? (Math.round(Number(st.rtt_ms)) + ' ms') : '— ms';
-      const loss = (st.loss_pct !== undefined && st.loss_pct !== null) ? (Number(st.loss_pct).toFixed(1) + '%') : '—';
-      $('netDetail').textContent = paths + ' 路 · ' + rtt + ' · 丢包 ' + loss;
-    } else {
-      $('netDetail').textContent = paths + ' 路 · 未连接';
-    }
-  }
   if ($('netExitTitle')) $('netExitTitle').textContent = w ? exitWhereTitle(w) : (active || '—');
   if ($('netExitIp')) $('netExitIp').textContent = (w && w.address) ? w.address : '';
 }
@@ -666,52 +704,53 @@ function drawNetGraph(now) {
   const on = !!(state.connected && s && !s.offline);
   let paths = Number((state.fields && state.fields.paths) || (s && Array.isArray(s.paths) && s.paths.length) || 1);
   paths = Math.max(1, Math.min(4, paths));
-  const midY = 42, x0 = 50, x1 = Math.max(x0 + 40, w - 50), span = x1 - x0;
+  const midY = 31, radius = 21;
+  const leftCenterX = 16 + radius, rightCenterX = Math.max(leftCenterX + 60, w - 16 - radius);
+  const tunnel = { x: w / 2, y: midY };
+  const count = Math.max(1, Math.min(4, paths));
   const t = now / 1000;
   const tr = state.traffic || {};
   const load = Math.max(0, Math.min(1, (Number(tr.upRate || 0) + Number(tr.downRate || 0)) / 8000000));
   const speed = 0.55 + load * 0.95;
-  for (let i = 0; i < paths; i++) {
-    const frac = paths === 1 ? 0 : (i / (paths - 1) - 0.5);
-    const bend = frac * 32;
-    const c1 = { x: x0 + span * 0.34, y: midY + bend };
-    const c2 = { x: x0 + span * 0.66, y: midY - bend };
-    const p0 = { x: x0, y: midY }, p3 = { x: x1, y: midY };
-    ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y);
-    ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, p3.x, p3.y);
-    ctx.setLineDash(on ? [] : [4, 5]);
-    ctx.strokeStyle = on ? 'rgba(10,132,255,.30)' : 'rgba(110,110,115,.26)';
-    ctx.lineWidth = 1.5; ctx.lineCap = 'round';
-    ctx.stroke();
-    ctx.setLineDash([]);
-    if (!on || prefersReducedMotion) continue;
-    const bez = (u) => {
-      const v = 1 - u;
-      return {
-        x: v*v*v*p0.x + 3*v*v*u*c1.x + 3*v*u*u*c2.x + u*u*u*p3.x,
-        y: v*v*v*p0.y + 3*v*v*u*c1.y + 3*v*u*u*c2.y + u*u*u*p3.y,
-      };
+  const baseColor = on ? 'rgba(10,132,255,.30)' : 'rgba(110,110,115,.26)';
+  const bez = (p0, c1, c2, p3, u) => {
+    const v = 1 - u;
+    return {
+      x: v*v*v*p0.x + 3*v*v*u*c1.x + 3*v*u*u*c2.x + u*u*u*p3.x,
+      y: v*v*v*p0.y + 3*v*v*u*c1.y + 3*v*u*u*c2.y + u*u*u*p3.y,
     };
-    const upT = ((t * speed + i * 0.29) % 1 + 1) % 1;
-    const downT = 1 - (((t * speed * 0.82 + i * 0.31 + 0.37) % 1 + 1) % 1);
-    const pu = bez(upT), pd = bez(downT);
+  };
+  const margin = (v) => ((v % 1) + 1) % 1;
+  for (let i = 0; i < count; i++) {
+    const offset = count === 1 ? 0 : ((i / (count - 1)) - 0.5) * 18;
+    const dy = Math.min(Math.abs(offset), radius - 1);
+    const dx = Math.sqrt(Math.max(0, radius * radius - dy * dy));
+    const start = { x: leftCenterX + dx, y: midY + offset };
+    const end = { x: rightCenterX - dx, y: midY + offset };
+    const spanL = Math.max(1, tunnel.x - start.x), spanR = Math.max(1, end.x - tunnel.x);
+    const lc1 = { x: start.x + spanL * 0.38, y: start.y };
+    const lc2 = { x: tunnel.x - spanL * 0.36, y: midY };
+    const rc1 = { x: tunnel.x + spanR * 0.36, y: midY };
+    const rc2 = { x: end.x - spanR * 0.38, y: end.y };
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.bezierCurveTo(lc1.x, lc1.y, lc2.x, lc2.y, tunnel.x, tunnel.y);
+    ctx.bezierCurveTo(rc1.x, rc1.y, rc2.x, rc2.y, end.x, end.y);
+    ctx.setLineDash(on ? [] : [4, 5]);
+    ctx.strokeStyle = baseColor; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.stroke(); ctx.setLineDash([]);
+    if (!on || prefersReducedMotion) continue;
+    const up = margin(t * speed + i * 0.29);
+    const pu = up < 0.5
+      ? bez(start, lc1, lc2, tunnel, up * 2)
+      : bez(tunnel, rc1, rc2, end, (up - 0.5) * 2);
+    const down = margin(t * speed * 0.82 + i * 0.31 + 0.37);
+    const pd = down < 0.5
+      ? bez(tunnel, rc1, rc2, end, 1 - down * 2)
+      : bez(start, lc1, lc2, tunnel, 1 - (down - 0.5) * 2);
     drawPulse(ctx, pu.x, pu.y, '#1f86ff');
     drawPulse(ctx, pd.x, pd.y, '#1ab36b');
   }
-}
-function canvasRoundRect(ctx, x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
 }
 function drawDeviceGlyph(ctx, x, y, isSelf, color) {
   ctx.save();
@@ -1428,14 +1467,14 @@ async function saveFields(mutate, msgId, okMsg) {
   }
 }
 
-const LANE_LABELS = { 'honor-of-kings': '👑 王者荣耀国际服', microsoft: 'Ⓜ️ 微软服务', apple: '🍏 苹果服务', telegram: '📲 电报信息', openai: '🤖 OpenAI', antigravity: '🛰️ Antigravity', youtube: '📹 油管视频', netflix: '🎬 奈飞视频', tiktok: '🎵 TikTok', 'foreign-media': '🌐 国外媒体', ai: '💬 AI 服务', google: '🔍 谷歌服务', github: '🐱 Github', social: '🌐 社交媒体', streaming: '🎬 流媒体' };
+const LANE_LABELS = { microsoft: 'Ⓜ️ 微软服务', apple: '🍏 苹果服务', telegram: '📲 电报信息', openai: '🤖 OpenAI', antigravity: '🛰️ Antigravity', youtube: '📹 油管视频', netflix: '🎬 奈飞视频', tiktok: '🎵 TikTok', 'foreign-media': '🌐 国外媒体', ai: '💬 AI 服务', google: '🔍 谷歌服务', github: '🐱 Github', social: '🌐 社交媒体', streaming: '🎬 流媒体' };
 function laneLabel(lane) { return LANE_LABELS[lane] ? LANE_LABELS[lane] + '（' + lane + '）' : lane; }
 
 function renderRules(f) {
   if (!f) return;
   const direct = Array.isArray(f.direct) ? f.direct : [];
   const lanes = (f.lanes && typeof f.lanes === 'object') ? f.lanes : {};
-  const LANE_ORDER = ['honor-of-kings','microsoft','apple','telegram','openai','antigravity','youtube','netflix','tiktok','foreign-media']; const laneNames = Object.keys(lanes).sort((a,b)=>{const ia=LANE_ORDER.indexOf(a),ib=LANE_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});
+  const LANE_ORDER = ['microsoft','apple','telegram','openai','antigravity','youtube','netflix','tiktok','foreign-media']; const laneNames = Object.keys(lanes).sort((a,b)=>{const ia=LANE_ORDER.indexOf(a),ib=LANE_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b);});
   const summary = $('rulesSummary');
   const items = [
     ['国内直连', (f.domestic && f.domestic !== 'none') || f.china_direct ? '开启' : '关闭', ((f.domestic && f.domestic !== 'none') || f.china_direct) ? 'green' : ''],

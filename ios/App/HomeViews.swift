@@ -165,12 +165,16 @@ struct HomeView: View {
                     statRow("丢包", sessionActive ? String(format: "%.1f%%", tunnel.lossPct) : "—")
                 }
 
-                Section("多路径") {
+                Section {
                     // 行数始终按配置的 paths 固定：未连接时全部灰色「待命」，
                     // 连上后逐路更新为活跃/待命、延迟、占比与丢包。
                     ForEach(pathRows) { row in
                         pathRow(row)
                     }
+                } header: {
+                    Text("多路径")
+                } footer: {
+                    Text("右侧：流量占比 | 丢包率（%）；延迟为单路 RTT。")
                 }
                 Section {
                     Button("日志") { showLog = true }
@@ -385,13 +389,16 @@ struct NodesView: View {
     @State private var editing: Node?
     @State private var showNewMenu = false
     @State private var switchedWhileConnected: Node?
+    @State private var previousActiveID: UUID?
 
     /// 点卡片把这个节点设为当前节点。连着的时候：tsubasa 无感切换；普通节点才重连。
     private func select(_ node: Node) {
+        let previous = state.activeNodeID
         state.activeNodeID = node.id
         if tunnel.connected,
            !tunnel.switchLive(to: node, settings: state.settings,
                               nodes: state.nodes, groups: state.groups) {
+            previousActiveID = previous
             switchedWhileConnected = node
         }
     }
@@ -441,8 +448,8 @@ struct NodesView: View {
             }
             .alert(item: $switchedWhileConnected) { node in
                 Alert(
-                    title: Text("已切换到 \(node.title)"),
-                    message: Text("VPN 正在连接，断开并按新节点重连？"),
+                    title: Text("切换到 \(node.title)"),
+                    message: Text("需要断开 VPN 并按这个节点重新连接。"),
                     primaryButton: .default(Text("断开并重连")) {
                         tunnel.disconnect()
                         let settings = state.settings
@@ -451,7 +458,9 @@ struct NodesView: View {
                             await tunnel.connect(node: node, settings: settings, nodes: state.nodes, groups: state.groups)
                         }
                     },
-                    secondaryButton: .cancel(Text("稍后"))
+                    secondaryButton: .cancel(Text("取消")) {
+                        if let previous = previousActiveID { state.activeNodeID = previous }
+                    }
                 )
             }
             .toolbar {
@@ -572,6 +581,11 @@ struct ImportView: View {
                     TextField("https://…", text: $subscription)
                         .keyboardType(.URL)
                         .autocapitalization(.none)
+                        .submitLabel(.done)
+                        .onSubmit {
+                            Keyboard.dismiss()
+                            fetchSubscription()
+                        }
                     Button(fetching ? "拉取中…" : "拉取并导入") { fetchSubscription() }
                         .disabled(fetching || subscription.isEmpty)
                 }
@@ -583,16 +597,25 @@ struct ImportView: View {
                         .disabled(text.isEmpty)
                 }
             }
+            .dismissKeyboardOnScroll()
             .navigationTitle("导入节点")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("完成") { dismiss() }
+                    Button("完成") {
+                        Keyboard.dismiss()
+                        dismiss()
+                    }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") { Keyboard.dismiss() }
                 }
             }
         }
     }
 
     private func importText() {
+        Keyboard.dismiss()
         do {
             let nodes = try LinkCodec.parse(text)
             for node in nodes { state.add(node) }
@@ -604,6 +627,7 @@ struct ImportView: View {
     }
 
     private func fetchSubscription() {
+        Keyboard.dismiss()
         guard let url = URL(string: subscription.trimmingCharacters(in: .whitespaces)) else {
             message = "订阅链接不对"
             return
