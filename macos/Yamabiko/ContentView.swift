@@ -46,13 +46,10 @@ struct ContentView: View {
             Image(systemName: "antenna.radiowaves.left.and.right")
                 .font(.title2)
                 .foregroundStyle(manager.running ? Color.green : Color.secondary)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("TsuBasa")
-                    .font(.headline)
-                Text(manager.statusLine + (manager.running ? " · RTT \(manager.rttText)" : ""))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text(manager.statusLine + (manager.running ? " · RTT \(manager.rttText)" : ""))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
 
             Spacer()
 

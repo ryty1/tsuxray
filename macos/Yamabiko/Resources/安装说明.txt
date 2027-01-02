@@ -1,4 +1,4 @@
-TsuBasa 314.72-split1（build 50）— macOS（Apple Silicon / M 系列芯片）
+TsuBasa 314.75-split1（build 51）— macOS（Apple Silicon / M 系列芯片）
 非官方构建（Unofficial build，core changed）：不是 AFK-in-RL 官方发布，yamabiko 核心含本地补丁；
 上游 LICENSE（PolyForm Noncommercial 1.0.0）与 NOTICE 随 DMG 根目录和 app 内 Resources 一并提供。
 ================================================================
@@ -17,15 +17,15 @@ TsuBasa 314.72-split1（build 50）— macOS（Apple Silicon / M 系列芯片）
 
    DMG 根目录的 Open-damaged.txt 也保留了一键处理命令；LICENSE 与 NOTICE 也在 DMG 根目录。
 
-3. 配置（314.72 专用，不兼容旧版链接字段）
+3. 配置（314.75 专用，不兼容旧版链接字段）
    首次打开 TsuBasa 会在
    ~/Library/Application Support/Yamabiko/yamabiko.toml
    生成示例配置。把 nodes 里的示例链接换成服务端一键脚本输出的
    tsubasa:// 链接（或在面板「添加节点」粘贴），保存后再启动。
 
-   314.72 一键脚本输出链接形如：
+   314.75 一键脚本输出链接形如：
    tsubasa://密码@服务器:15300?transport=faketcp-auto&look=quic&hello=browser#名字
-   • 只使用 314.72 核心实际解析的字段：transport/look/sni/hello/via/ip/also。
+   • 只使用 314.75 核心实际解析的字段：transport/look/sni/hello/via/ip/also。
      旧链接里的 x-transport、transport=tcp/auto、obfs=tls、fec/cc/streams/hop/max-rate 不再解析。
    • look=quic 且没有 sni：客户端按密码+服务器自动从 29 个 Akamai HTTP/3 站点选站，
      域名被切断时自动换站/换端口（需 nftables 防火墙开着且云安全组放行备用 UDP 端口）。
@@ -52,7 +52,7 @@ TsuBasa 314.72-split1（build 50）— macOS（Apple Silicon / M 系列芯片）
      不接管系统流量，在应用或系统网络设置里手动填代理。
      本地代理模式同样按主配置的分流规则/直连网段处理，并支持多节点 +
      策略组（lanes）：各策略组选的节点分别建独立会话，direct 直连、block
-     拒绝、proxy/当前节点走默认出口（内置核心补丁，上游 314.72 的 socks
+     拒绝、proxy/当前节点走默认出口（内置核心补丁，上游 314.75 的 socks
      模式原本不支持 nodes/lanes）。面板保留完整节点列表；切节点/策略组后
      重启核心生效。
    • 「组网」页（Mesh，仅 TUN 全局模式）：粘贴服务端 ./install.sh mesh invite 的邀请码或
@@ -84,10 +84,10 @@ TsuBasa 314.72-split1（build 50）— macOS（Apple Silicon / M 系列芯片）
    TsuBasa.app 由以下部分组成：
    • 原生 SwiftUI 外壳（主窗口 + 菜单栏图标 + 设置），
      由本机 Xcode 编译；
-   • yamabiko 核心 314.72（darwin/arm64，官方
-     github.com/AFK-in-RL/yamabiko v314.72 + 本地 socks 分流/多节点 lanes 补丁；
+   • yamabiko 核心 314.75（darwin/arm64，官方
+     github.com/AFK-in-RL/yamabiko v314.75 + 本地 socks 分流/多节点 lanes 补丁；
      tsubasa 核心含本地稳定性 relay 补丁，server-ports 语义与上游一致，源码见 core-patch/）；
-   • 本地面板 yamabiko-panel 314.72-split1（Go 源码在 panel/，
+   • 本地面板 yamabiko-panel 314.75-split1（Go 源码在 panel/，
      内嵌 dashboard 页面与 v13 分组规则回退，适配 unix 控制接口；
      首页含动态联网图，组网加入后含设备连接动态图）；
    • 启动过渡动画：白蓝渐变启动页 + 新 logo 丝带显现/高光扫过/翼尖辉光/淡出。

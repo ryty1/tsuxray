@@ -1,4 +1,4 @@
-// Command yamabiko-panel is the local dashboard for the yamabiko 314.72 core.
+// Command yamabiko-panel is the local dashboard for the yamabiko 314.75 core.
 //
 // It serves the single-page UI on 127.0.0.1:9377 and talks to yamabiko over
 // its unix control socket (the full API in 313.71+; the TCP control address is
@@ -31,7 +31,7 @@ import (
 //go:embed index.html rules/groups/*.txt
 var assets embed.FS
 
-const panelVersion = "314.72-split1"
+const panelVersion = "314.75-split1"
 
 type ctlResult struct {
 	code int
@@ -1656,7 +1656,7 @@ func main() {
 	flag.Parse()
 
 	if *showVersion {
-		fmt.Printf("yamabiko-panel %s (macOS launcher companion, yamabiko 314.72)\n", panelVersion)
+		fmt.Printf("yamabiko-panel %s (macOS launcher companion, yamabiko 314.75)\n", panelVersion)
 		return
 	}
 	p := newPanel(*control, *cfg)

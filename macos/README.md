@@ -1,23 +1,29 @@
-# TsuBasa macOS（314.72-split1 / build 50，非官方构建）
+# TsuBasa macOS（314.75-split1 / build 51，非官方构建）
 
 > **Unofficial build — changed core**：本目录与发布包不是 AFK-in-RL 官方 Yamabiko 构建，核心经过本地修改（`core-patch/`）。
 > 上游 yamabiko 按 PolyForm Noncommercial 1.0.0 许可发布：`LICENSE` 与 `NOTICE` 位于本目录，也会随 DMG 根目录及 `TsuBasa.app/Contents/Resources/` 一并分发。
 
-TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
-源码在本目录，非官方发布包为 `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg`（核心经过修改）。
+TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.75 核心（arm64，含本地 socks 分流转发补丁）+ 本地 Go 面板。
+源码在本目录，非官方发布包为 `TsuBasa-314.75-macOS-arm64-unofficial-changed-core.dmg`（核心经过修改）。
 
 ## 目录
 
 | 路径 | 说明 |
 | --- | --- |
 | `Yamabiko/` | SwiftUI 源码（窗口、核心进程管理、设置、内嵌 WebView 面板） |
-| `Yamabiko/Resources/yamabiko` | yamabiko 314.72 核心（darwin/arm64，官方 v314.72 + `core-patch/` 本地补丁） |
+| `Yamabiko/Resources/yamabiko` | yamabiko 314.75 核心（darwin/arm64，官方 v314.75 + `core-patch/` 本地补丁） |
 | `core-patch/` | 核心补丁源码（`core.patch` + `socksroute.go`/`socksnodes.go` 及测试；`tsubasa-relay-local.patch` 为 vendored tsubasa relay/link 的本地稳定性补丁，不再改动 `server-ports` 语义）：本地代理模式按 `route.rules` / `route.direct` / `route.domestic` 分流，支持多节点 + `[lanes]`，并让 `/status` 返回多路径 `paths` |
 | `Yamabiko/Resources/yamabiko-helper`、`run-core.sh`、`yamabiko.example.toml`、`安装说明.txt`、`AppIcon.icns` | 运行时辅助脚本、示例配置、说明、图标 |
 | `panel/` | `yamabiko-panel` Go 源码 + `index.html` + `rules/groups/*.txt`（v13 规则回退；不含王者荣耀国际服） |
 | `tools/trim_dwarf.py` | 移除 Go 二进制里 `strip(1)` 去不掉的压缩 `__DWARF` 段 |
 | `LICENSE`、`NOTICE` | 上游 yamabiko 的许可证（PolyForm Noncommercial 1.0.0）与版权声明；同时复制进 app 包和 DMG 根目录 |
 | `Yamabiko.xcodeproj`、`build-dmg.sh` | Xcode 工程与一键构建脚本 |
+
+## 314.75 核心与界面清理（314.75-split1 / build 51）
+
+- 核心同步上游 **yamabiko / tsubasa 314.75**：连接被网络切断时的端口轮换/休息恢复、帮助切割的站点一次成功后不再被持续缠住、短暂断线不误判、服务端发起连接立即重试、checksum offload 多端口吞吐、长包受限链路吞吐与 CPU 开销优化。
+- `core.patch` 与 `tsubasa-relay-local.patch` 基于 314.75 重新生成；SOCKS 多节点/策略组、TUN 策略组、`route.default-lane`、`selected` 路径、`ask-where`、`server-ports` 上游语义等全部本地补丁保留。
+- 界面清理：去掉应用头部与面板侧栏重复的「TsuBasa」显示名（仅保留原生窗口标题）；订阅页「Y」占位图标改为新应用 logo。
 
 ## 首页紧凑布局与移除游戏分流（314.72-split1 / build 50）
 
@@ -93,7 +99,7 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 - 面板移除 `obfs` 开关与 `obfs_prefix` 字段；传输选项只保留 `faketcp-auto` / `udp` / `faketcp`；`cc.mode` 标签去掉旧“节点链接 cc= 优先”。
 - 删除旧 `macfix` 预处理：314.72 已原生支持 macOS `route.rules` 的 `cidr` 规则，不再删除地址规则，也不再改写已废弃的 `apps.enabled`；`yamabiko-helper` 不再调用 `fix-macos`。
 - 移除状态接口旧扁平字段回退（只读 `stats`）；示例配置/安装说明链接改为 `?transport=faketcp-auto&look=quic&hello=browser#名字`，去掉 `fec/cc/streams/hop` 与 `[obfs]` 示例。
-- 核心/面板版本 `314.72-split1 / build 50`。
+- 核心/面板版本 `314.75-split1 / build 51`。
 
 ## 314.72 适配（314.72-split1 / build 47）
 
@@ -147,7 +153,7 @@ TsuBasa 的 macOS 桌面客户端：SwiftUI 外壳 + yamabiko 314.72 核心（ar
 ```bash
 cd macos
 bash build-dmg.sh
-# 默认输出：~/Desktop/TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg
+# 默认输出：~/Desktop/TsuBasa-314.75-macOS-arm64-unofficial-changed-core.dmg
 # 也可以指定路径：bash build-dmg.sh /path/to/out.dmg
 ```
 
@@ -174,6 +180,6 @@ xattr -cr /Applications/TsuBasa.app
 
 ## 版本
 
-- 应用版本：`314.72-split1`，build `50`
-- 核心：`yamabiko 314.72 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（313.70/314.72：修复服务端被单数据报/伪造报告停止、内存大幅优化、规则引擎扩展与 macOS fake-TCP 等）
-- 面板：`yamabiko-panel 314.72-split1`
+- 应用版本：`314.75-split1`，build `51`
+- 核心：`yamabiko 314.75 (wire protocol 2; go1.27.5 darwin/arm64; fec amx)`（314.75：连接切割恢复、端口轮换、checksum offload 吞吐、长包受限链路与 CPU 开销优化）
+- 面板：`yamabiko-panel 314.75-split1`

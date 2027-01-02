@@ -872,20 +872,20 @@ func newControl(cli relay.Transport, exits []string, cfgPath string, apps *appsR
 						continue
 					}
 					pcfg := probeConfig(n, password)
+					at, err := serverAddr(n.Server) // as the client finds it: the exit that names are asked for by may be gone
+					if err != nil {
+						continue
+					}
 					for range times {
 						var rtt time.Duration
-						var err error
 						if n.Via != "" {
 							// Through its chain, as the client goes: the first relay
 							// under the chain's key, the server under its own.
-							var first *net.UDPAddr
-							if first, err = net.ResolveUDPAddr("udp", n.Server); err == nil {
-								hop := pcfg
-								hop.PSK = pskFor(n.Via)
-								rtt, err = relay.ProbeVia(ctx, first, hop, pcfg)
-							}
+							hop := pcfg
+							hop.PSK = pskFor(n.Via)
+							rtt, err = relay.ProbeVia(ctx, at, hop, pcfg)
 						} else {
-							rtt, err = relay.Probe(ctx, n.Server, pcfg)
+							rtt, err = relay.Probe(ctx, at.String(), pcfg)
 						}
 						if err != nil {
 							break

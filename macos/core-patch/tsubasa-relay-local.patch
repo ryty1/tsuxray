@@ -1,3 +1,4 @@
+diff -ruN a/link/paths.go b/link/paths.go
 --- a/link/paths.go
 +++ b/link/paths.go
 @@ -93,7 +93,13 @@
@@ -15,7 +16,7 @@
  	probeDead = time.Second
  	// A path not measured yet is sent them faster, so that it is, in a second or
  	// two rather than ten.
-@@ -1618,13 +1624,24 @@
+@@ -1623,13 +1629,24 @@
  	l.By(time.Now())
  }
  
@@ -46,6 +47,7 @@
  }
  
  // PathMoved says that a path's flow has been exchanged for another -- other
+diff -ruN a/relay/explore.go b/relay/explore.go
 --- a/relay/explore.go
 +++ b/relay/explore.go
 @@ -65,6 +65,13 @@
@@ -77,11 +79,10 @@
  			}
  		}
  		if ok && c.cfg().straight != nil {
-@@ -208,9 +219,41 @@
- 	}
+@@ -209,8 +220,40 @@
  	if len(said.ports) < 2 {
  		c.tellCarry(l, mw, link.CarryFew, true)
-+	}
+ 	}
 +	if c.cfg().paths() > 1 && !l.Busy() {
 +		// Local patch: idle collapse to 1 keeper, recycle extra sockets after 60s.
 +		// Only with several paths: a single-path config (and mesh, whose paths
@@ -113,7 +114,7 @@
 +		c.mu.Unlock()
 +		go c.openFurther(l, mw, &net.UDPAddr{IP: began.Addr().AsSlice(), Port: int(began.Port())}, false)
 +		c.cfg().logf("paths: traffic again, reopening to %d", c.cfg().paths())
- 	}
++	}
  	l.Carry(c.cfg().paths())
 -	if !l.Busy() || l.Silent() {
 +	if l.Silent() {
@@ -193,9 +194,10 @@
  		path, ok := l.SparePath()
  		if !ok {
  			if path, ok = e.lost(l); !ok {
+diff -ruN a/relay/multiwire.go b/relay/multiwire.go
 --- a/relay/multiwire.go
 +++ b/relay/multiwire.go
-@@ -200,6 +200,17 @@
+@@ -207,6 +207,17 @@
  	return ok && f.over()
  }
  
@@ -213,9 +215,10 @@
  // drop closes one wire and forgets it.
  func (m *multiWire) drop(pw *pathWire) {
  	pw.gone.Store(true)
+diff -ruN a/relay/relay.go b/relay/relay.go
 --- a/relay/relay.go
 +++ b/relay/relay.go
-@@ -3975,8 +3975,12 @@
+@@ -3993,8 +3993,12 @@
  	c.mu.Lock()
  	p := c.dial[c.sessionOf]
  	c.mu.Unlock()
@@ -230,12 +233,13 @@
  }
  
  // answerSilence asks the server of a session found silent for a new one,
+diff -ruN a/relay/tend.go b/relay/tend.go
 --- a/relay/tend.go
 +++ b/relay/tend.go
-@@ -123,15 +123,21 @@
- 		var due <-chan time.Time
+@@ -124,15 +124,21 @@
  		var paths <-chan struct{}
  		if l != nil {
+ 			paths = l.PathNews() // before they are looked at: of what came first it says nothing
 +			wakeAckTicks.Add(1) // TsuXray local patch: tend round
  			now := time.Now()
  			if l != on { // the session is told first what is asked of it
@@ -255,7 +259,8 @@
  			if of, longest := l.Vanished(), l.Reached(); of > 0 || longest > 0 {
  				if longest > 0 {
  					c.cfg().logf("nothing longer than %d bytes arrives at the server", longest)
---- /dev/null
+diff -ruN a/relay/wakestats.go b/relay/wakestats.go
+--- a/relay/wakestats.go
 +++ b/relay/wakestats.go
 @@ -0,0 +1,37 @@
 +// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0

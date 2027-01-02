@@ -13,9 +13,9 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 110` | `TsuBasa-0.4.7-build110.ipa` |
-| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 50` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
-| **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.72 专用） | 核心 `314.72` | [`server/install.sh`](server/install.sh) |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 111` | `TsuBasa-0.4.7-build111.ipa` |
+| **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.75 核心（含本地修改）+ 本地 Go 面板 | `314.75-split1 / build 51` | `TsuBasa-314.75-macOS-arm64-unofficial-changed-core.dmg` |
+| **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.75 专用） | 核心 `314.75` | [`server/install.sh`](server/install.sh) |
 
 - 发布页：<https://github.com/ryty1/tsuxray/releases/tag/ios-v0.4.6>
 - 上游项目：[AFK-in-RL/tsubasa](https://github.com/AFK-in-RL/tsubasa) · [AFK-in-RL/yamabiko](https://github.com/AFK-in-RL/yamabiko)
@@ -25,7 +25,7 @@
 ## 目录
 
 - [快速下载与校验](#快速下载与校验)
-- [核心 314.72 能力与兼容性](#核心-31390-能力与兼容性)
+- [核心 314.75 能力与兼容性](#核心-31390-能力与兼容性)
 - [iOS TsuBasa](#ios-tsubasa)
 - [macOS TsuBasa](#macos-tsubasa)
 - [服务端一键脚本](#服务端一键脚本)
@@ -42,17 +42,17 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build110.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 110`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`82780ea1d79b760d48ddd84df56b71eb7c733923871a429fa316627c5d4998d9`
+- 文件：`TsuBasa-0.4.7-build111.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 111`，核心 `314.75`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`f8d58f828b0c918d03df30e641ce8140ad97cfba0938c2018146f554cd70cc9f`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
 
-- 文件：`TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg`
+- 文件：`TsuBasa-314.75-macOS-arm64-unofficial-changed-core.dmg`
   （**非官方构建，核心经过修改**）
-- 应用版本：`314.72-split1 / build 50`，核心 `yamabiko 314.72`，arm64，面板内嵌 v13 规则
-- SHA-256：`76f5e5fb1e06f26e5b07eb42b9f692e07a34d466868d574220bfa7daa40acd97`
+- 应用版本：`314.75-split1 / build 51`，核心 `yamabiko 314.75`，arm64，面板内嵌 v13 规则
+- SHA-256：`648b0e13f94ba072687afb0b8a943d18838ccb01781b7b7e614a5b80f4e03851`
 - 包内包含 `LICENSE` / `NOTICE`（DMG 根目录与 `TsuBasa.app/Contents/Resources/`）
 - 详细说明与构建方法：[`macos/README.md`](macos/README.md)
 - 首次打开提示“已损坏”：
@@ -66,25 +66,27 @@
 bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/install.sh)
 ```
 
-- 固定核心 `314.72`（314.72 专用，不兼容旧核心/旧链接字段），下载官方 `tsubasa-314.72-linux-{amd64,arm64}.tar.gz` 并用 `SHA256SUMS-314.72` 校验
+- 固定核心 `314.75`（314.75 专用，不兼容旧核心/旧链接字段），下载官方 `tsubasa-314.75-linux-{amd64,arm64}.tar.gz` 并用 `SHA256SUMS-314.75` 校验
 - **安全更新**：313.44+ 修复 313.43 及更早服务端可被持有密码者/单个数据报/伪造报告停止的问题，旧服务端请尽快升级
-- 节点链接只输出 314.72 核心实际解析的字段：`transport=faketcp-auto&look=quic[&sni=域名]&hello=browser#节点名`；不再输出 `fec/cc/streams/hop/obfs/ip` 等旧版或应用侧干扰参数
+- 节点链接只输出 314.75 核心实际解析的字段：`transport=faketcp-auto&look=quic[&sni=域名]&hello=browser#节点名`；不再输出 `fec/cc/streams/hop/obfs/ip` 等旧版或应用侧干扰参数
 - 详细说明：[`server/README.md`](server/README.md)
 
 > 需要 root；云安全组和本机防火墙需放行所选 UDP/TCP 端口（段），使用 QUIC look 换端口容错时建议放行完整端口段及 nftables 备用端口。
 
 ---
 
-## 核心 314.72 能力与兼容性
+## 核心 314.75 能力与兼容性
 
-当前 iOS 与 macOS 核心同步上游 **tsubasa / yamabiko 314.72**（wire protocol 2），与 310 / 312 / 313 客户端可互通。
+当前 iOS 与 macOS 核心同步上游 **tsubasa / yamabiko 314.75**（wire protocol 2），与 310 / 312 / 313 / 314 客户端可互通。
+
+- **314.75 更新**：网络在几包后切断连接时下载/长连接更稳（端口轮换与休息）；帮助切割连接的站点在一次成功后被立即放弃的问题修复；短暂断线不再被误判为持续切割；服务端发起连接被切断后可立即重试；服务端网卡 checksum offload 下多端口吞吐恢复；长包受限链路吞吐提升；CPU 加解密/修复开销降低。
 
 - **安全修复（务必更新服务端）**：313.44+ 修复 312.25–313.43 服务端可被持有密码者用单个短数据报/伪造报告停止的问题；`-out` 越权、fake-TCP 无会话段、`-carry-listen` + `-mesh` 等问题一并修复。
 - **iPhone 内存大幅优化**：313.70/314.67 减少乱序包缓存与队列占用，按系统可用内存动态限流；多下载并发更快、更不容易被系统因 50MB 限制结束 VPN（iOS 已接入 `os_proc_available_memory` → `PacketFlow.MemoryLeft`）。
 - **规则引擎扩展**：`route.rules` 支持 `port/tcp/udp/device/country/geosite/lua`、`ask` 询问、`tree`、脚本、多出口 lane（最近者）等；名称/网络规则仍按最接近匹配；我们的 iOS/macOS 面板继续使用原有域名/CIDR/lane 配置并保持兼容。
 - **传输与性能**：QUIC look 数据报不超过浏览器长度（1250），默认站点换为 29 个 Akamai 站点；Mac 支持 `transport=faketcp`/`faketcp-auto`（BPF，无需驱动）；`via=`/`-streams` 上传下载提速、低丢包握手更快、`-streams` 尾包问题修复。
 - **修复**：UDP 被限速时 `faketcp-auto` 数秒内切换；丢包后乱序队列不再翻倍占内存；规则关于程序/网络的首个连接正确生效；服务重启后旧连接立即重置；Mac/Windows/Linux 多项稳定性修复。
-- **兼容性与 server-ports（443/8443）**：新增特性需两端 314.72+（部分 313.70+）；443/8443 只是常用 UDP 端口，**不是 SNI/look 专用端口**。上游 `server-ports` / 节点 `ports=` 是独立的客户端 UDP 端口限制（与 look/SNI 无关）：配置后使用列出的全部端口，未配置时使用节点/服务端通告端口；faketcp 下使用节点原端口。Mesh 需 313.34+ 全成员，建议全部统一到 314.72。
+- **兼容性与 server-ports（443/8443）**：新增特性需两端 314.75+（部分 313.70+）；443/8443 只是常用 UDP 端口，**不是 SNI/look 专用端口**。上游 `server-ports` / 节点 `ports=` 是独立的客户端 UDP 端口限制（与 look/SNI 无关）：配置后使用列出的全部端口，未配置时使用节点/服务端通告端口；faketcp 下使用节点原端口。Mesh 需 313.34+ 全成员，建议全部统一到 314.75。
 
 ---
 
@@ -94,10 +96,10 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 
 ### 功能
 
-- 仅 **tsubasa 隧道**（yamabiko 核心直接驱动系统适配器）；build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`
+- 仅 **tsubasa 隧道**（yamabiko 核心直接驱动系统适配器）；build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`；build 111 起核心同步 314.75
 - **server-ports 与 443/8443（上游语义）**：443/8443 是常用 UDP 端口，不是 SNI/look 专用端口；客户端不再按 look/SNI 自动写入或删除 `server-ports`。配置文件中的 `server-ports` 原样保留并在面板「设置」页可选编辑；配置后客户端使用其中全部 UDP 端口，未配置时使用节点/服务端通告端口；节点链接不写 `ports=`；服务端脚本显式监听 443、8443 与原端口
 - **Mesh 组网（0.4.7 新增）**：在「组网」页粘贴服务端 `./install.sh mesh invite` 的邀请码或 `mesh share` 分享码即可加入自有机器/多 VPS 网络；可查看成员、把带 exit 权限的机器设为当前出口，成员名（如 `nas.internal`）由核心自动分流；需 TUN 模式且隧道运行中
-- 应用显示名统一 **TsuBasa**；build 102 起使用新蓝橙羽翼图标（iOS 扁平白底风格），设置页「关于」显示软件版本、核心版本（`yamabiko V314.72`）与检查更新（GitHub Release 有新 iOS 构建时启动/回前台提示）；build 104 起加入启动过渡动画（丝带显现 / 高光扫过 / 翼尖辉光 / 放大淡出）；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
+- 应用显示名统一 **TsuBasa**；build 102 起使用新蓝橙羽翼图标（iOS 扁平白底风格），设置页「关于」显示软件版本、核心版本（`yamabiko V314.75`）与检查更新（GitHub Release 有新 iOS 构建时启动/回前台提示）；build 104 起加入启动过渡动画（丝带显现 / 高光扫过 / 翼尖辉光 / 放大淡出）；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
 - **Mesh 设备连接动态图**：加入组网后「组网」页展示本机与成员设备的连接图（出口标记、动态脉冲）
 - 在线分组分流：连接/更新时拉取远程分组规则并缓存，失败使用上次缓存；当前规则 v13（2026-12-29 去重）；分组页可为每组单独选择节点或直连
 - 多路径、`route.default-lane`、懒加载 lane、`cc=auto` 按实测丢包自动开关 Copa、`hello=browser`、`look=quic`、`streams.tcp`
@@ -130,14 +132,14 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 多路径卡片：显示真实被选为承载的 `selected` 路径，流量占比按 selected 路径归一化
 - 面板字段模型保留 `names.at-once` 与 `route.default-lane`
 - **Mesh 组网（314.67-split1 新增）**：面板新增「组网」页，可创建网络、粘贴邀请码/分享码加入、离开网络、查看成员与公网地址，并把带 exit 权限的成员设为当前出口；需 TUN 全局模式（本地代理 SOCKS 不支持 Mesh）
-- 面板/窗口/菜单统一显示 **TsuBasa**；build 48 起使用新蓝橙羽翼图标（macOS 圆角风格），面板侧边栏 logo 同步更新；首页顶部动态联网图（本机 → 多路汇聚进入中央隧道 → 出口，图内只显示隧道状态，不重复延迟/丢包文字），首页模块改为紧凑布局无需下滑；组网加入后显示设备连接动态图；build 49 起加入应用启动过渡动画（同一套丝带显现 / 高光 / 翼尖辉光 / 淡出效果）；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
+- 面板/窗口/菜单统一显示 **TsuBasa**；build 48 起使用新蓝橙羽翼图标（macOS 圆角风格），面板侧边栏 logo 同步更新；首页顶部动态联网图（本机 → 多路汇聚进入中央隧道 → 出口，图内只显示隧道状态，不重复延迟/丢包文字），首页模块改为紧凑布局无需下滑；组网加入后显示设备连接动态图；build 49 起加入应用启动过渡动画（同一套丝带显现 / 高光 / 翼尖辉光 / 淡出效果）；build 51 起核心同步 314.75，去掉窗口/头部/侧栏重复的 TsuBasa 显示名（只保留窗口标题），订阅页图标改为新应用 logo；「代理」页节点卡片不显示延迟（首页保留延迟统计、路径 RTT 与节点延迟）
 - **server-ports 与 443/8443（上游语义）**：443/8443 是常用 UDP 端口而非 SNI/look 专用端口；`server-ports` 与 look/SNI 无关，配置后使用列出的全部 UDP 端口，未配置时使用节点原端口/服务端通告端口；面板「设置」页可选编辑 `server-ports`，不再按 look/SNI 自动增删；服务端脚本显式监听 443、8443 与原端口；节点链接不写 `ports=`
-- 面板保留 314.72 新字段 `renew-flows`（同会话续流）、`route.default-lane`、`server-ports` 等；伪装 look / sni 仅在节点编辑中配置（设置页不重复），节点编辑 sni 下拉默认「自动」
+- 面板保留 314.72+ 新字段 `renew-flows`（同会话续流）、`route.default-lane`、`server-ports` 等；伪装 look / sni 仅在节点编辑中配置（设置页不重复），节点编辑 sni 下拉默认「自动」
 - 非官方 DMG 文件名含 `unofficial-changed-core`；应用与 DMG 内含上游 `LICENSE` / `NOTICE`
 
 ### 注意
 
-- 不要与 Loon / Clash / FlowZ 等其他 TUN/VPN 同时运行；`198.19.0.0/16` 同时被上游 314.72 用作 DNS 代表地址段，会被其他 TUN 占用冲突。
+- 不要与 Loon / Clash / FlowZ 等其他 TUN/VPN 同时运行；`198.19.0.0/16` 同时被上游 314.75 用作 DNS 代表地址段，会被其他 TUN 占用冲突。
 - `transport=faketcp-auto` 在 macOS 313.70+ 已支持 fake-TCP（BPF 抓包，无需驱动/防火墙规则）；仍以 UDP 优先，UDP 被限速时自动切换。
 - 主配置中 `verbose = true` 会记录每条代理连接，建议长期使用时关闭以降低日志量。
 - 多设备同时连接同一 `-multi` 服务端时，Mac 默认 `10.9.0.2/24,fd09::2/64`，iOS 自动落在 `.64-.250`；不要手工把多台设备设成同一个地址。
@@ -157,7 +159,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 支持子命令：`install | update | status | link | password | port | restart | logs | config | uninstall | mesh`
 
 - 1) 安装/重装　2) 更新核心　3) 状态　4) 节点链接　5) 改密码　6) 改端口　7) 重启　8) 日志　9) 修改配置　10) 卸载　11) Mesh 组网
-- 更新核心保留端口/密码/look-name/节点名/streams/Mesh 配置并自动校验、失败回滚；自动把 `config.env` 重写为干净的 314.72 配置
+- 更新核心保留端口/密码/look-name/节点名/streams/Mesh 配置并自动校验、失败回滚；自动把 `config.env` 重写为干净的 314.75 配置
 - 默认服务端参数：
   `-mode server -listen :443,8443,端口[-端口] -tun-addr 10.9.0.1/24,fd09::1/64 -gateway -fec -streams -multi -transport auto`
 - 443/8443 是脚本显式监听的常用 UDP 端口，不是 SNI/look 专用端口；客户端 `server-ports` 是独立于 look/SNI 的上游 UDP 端口限制（配置后使用全部列出端口，未配置时走节点/服务端通告端口）；节点链接不写 `ports=`；服务端同时保留原端口
@@ -179,13 +181,13 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 
 ### 节点链接格式
 
-与官方 314.72 `tsubasa-tun -link` 对齐：
+与官方 314.75 `tsubasa-tun -link` 对齐：
 
 ```text
 tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser#节点名
 ```
 
-- **314.72 专用**：链接只包含核心实际解析的字段 `transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#节点名`
+- **314.75 专用**：链接只包含核心实际解析的字段 `transport` / `look` / `sni` / `hello` / `via` / `ip` / `also` + `#节点名`
 - 不再输出或解析 `fec/cc/streams/hop/max-rate/obfs` 等应用侧旧参数，也不接受 `x-transport`、`transport=tcp/auto`、`look=tls(udp)` 等旧别名
 - `look=quic` 时 `sni` 可留空（客户端自动从 29 个 Akamai HTTP/3 站点选站）；建议在自动选站不稳的网络固定 `www.fastly.com`
 - 需要指定伪装域名时加 `&sni=你的域名`（不要用 google/youtube/facebook）
@@ -253,7 +255,7 @@ tsubasa://密码@服务器:端口?transport=faketcp-auto&look=quic&hello=browser
 <summary><b>4. 服务端 streams / 首访提前建连</b></summary>
 
 - 服务端 `-streams`（脚本默认带；`config.env` `STREAMS=1`），客户端 `[streams] tcp = true`（默认），客户端日志应出现 `the exit takes streams`。
-- 首访提前建连需两端 314.72 且 `names.at-once` 未关闭；默认开启。
+- 首访提前建连需两端 314.75 且 `names.at-once` 未关闭；默认开启。
 
 </details>
 
@@ -284,7 +286,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build110.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build111.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -293,7 +295,7 @@ bash install.sh mesh off
   ```bash
   cd macos
   bash build-dmg.sh
-  # 输出：~/Desktop/TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg
+  # 输出：~/Desktop/TsuBasa-314.75-macOS-arm64-unofficial-changed-core.dmg
   ```
 - 脚本会重建 `yamabiko-panel`、编译并裁剪 `TsuBasa.app`、复制 `LICENSE`/`NOTICE` 进 app 与 DMG 根目录、ad-hoc 签名并校验
 
@@ -305,6 +307,12 @@ bash -n server/install.sh
 
 - 更新核心通过官方 release tarball + `SHA256SUMS-<VERSION>` 校验，失败自动回滚
 ---
+
+## 314.75 更新
+
+- **核心同步上游 tsubasa / yamabiko 314.75**：网络在几包后切断连接时下载更稳（端口轮换/休息）；帮助切割的站点一次成功后不再被持续缠住；短暂断线不再误判为持续切割；服务端发起连接被切断后可立即重试；服务端 checksum offload 下多端口吞吐恢复；长包受限链路吞吐提升；加解密/修复 CPU 开销降低。
+- iOS build111 与 macOS build51 继续保留全部本地补丁：`paths` 上限 4、懒加载 lane、`route.default-lane`、wake 统计、`hello=browser` 探测一致、relay 本地稳定性补丁、macOS SOCKS 多节点 lanes / TUN 策略组 / `selected` 路径 / `ask-where`、`server-ports` 上游语义；服务端脚本固定 314.75 并继续显式监听 443、8443 与原端口。
+- macOS build51 额外清理 3 处重复的 TsuBasa 显示名（仅保留窗口标题），订阅页 Y 占位图标改为新应用 logo。
 
 ## 314.72 客户端 + 服务端说明
 
@@ -324,7 +332,7 @@ bash -n server/install.sh
 - 核心同步 tsubasa / yamabiko **314.72**：修复持有密码者可结束服务端/耗尽内存、流编号与网络地址会话攻击；Mac fake-TCP 可与其他 VPN 共存；fake-TCP 上传性能大幅提升；面板控制 socket 回退修复；`server-ports` 新字段。
 - iOS/macOS 客户端新增 Mesh 组网支持（加入/创建/离开、成员与出口管理、切换 Mesh 出口，需 TUN 模式）。
 - IPA 已移除 Xray 核心、libXray、HevSocks5Tunnel 与相关节点 UI/配置，仅保留 tsubasa 隧道。
-- IPA 与 DMG 应用统一改名 **TsuBasa**；build 102/48 起统一使用新蓝橙羽翼图标（iOS 扁平白底、macOS 圆角风格）；DMG 产物为 `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg`。
+- IPA 与 DMG 应用统一改名 **TsuBasa**；build 102/48 起统一使用新蓝橙羽翼图标（iOS 扁平白底、macOS 圆角风格）；DMG 产物为 `TsuBasa-314.75-macOS-arm64-unofficial-changed-core.dmg`。
 
 ## 版本演进记录
 
@@ -332,6 +340,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.7 / build 111** | 核心同步上游 tsubasa / yamabiko **314.75**（保留全部本地补丁：paths 上限 4、懒加载 lane、route.default-lane、wake、hello=browser 探测一致、relay 稳定性补丁等）；App 版本仍 0.4.7，核心版本显示 `yamabiko V314.75`；服务端脚本同步 314.75 |
 | **0.4.7 / build 110** | 节点页单行固定高度：每行固定 40pt，移除上下多余空白与隐藏占位行；勾选图标固定 24×24、右侧延迟固定 66pt 列宽，未测速占位/延迟/超时切换时行高与列位置不再弹跳 |
 | **0.4.7 / build 109** | 首页动态图改版：多路连线汇聚进入中央「隧道」节点再发散到出口，移除图内下方重复的路径/延迟/丢包文字（仍保留在实时信息）；全局 UI 优化：移除失效的 DNS（仅普通节点用）设置项、导入/节点编辑/设置/组网统一键盘「完成」与拖动收起键盘、多路径增加列说明、节点页取消重连时恢复原选中节点 |
 | **0.4.7 / build 108** | 修复「组网」页面无法退出编辑/键盘不收起导致无法切换底部导航：键盘上方新增「完成」按钮，iOS 16+ 支持拖动列表收起键盘；点击刷新/加入/创建/离开/设为出口及提交名称时自动收起键盘 |
@@ -370,6 +379,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **314.75-split1 / build 51** | 核心同步 yamabiko/tsubasa **314.75**（重新生成 `core.patch` 与 `tsubasa-relay-local.patch`，保留全部本地补丁）；去掉窗口/应用头部/面板侧栏重复的 TsuBasa 显示名（仅保留窗口标题）；订阅页「Y」占位图标改为新应用 logo |
 | **314.72-split1 / build 50** | DMG 首页模块紧凑布局：缩小顶栏/统计卡/动态图/并发流量与多路径卡片/模式与快速切换卡片，路径与代理卡更紧凑，默认窗口无需下滑；动态联网图改为多路汇聚进入中央隧道再发散到出口，去掉图内重复的延迟/丢包文字；macOS 面板移除王者荣耀国际服（honor-of-kings）内置策略组/规则/文案，并在启动时自动清理旧配置里的该组与规则 |
 | **314.72-split1 / build 49** | 应用启动过渡动画：白蓝渐变启动窗 + 新 logo 丝带显现、高光扫过、翼尖辉光、放大淡出，主界面淡入上移（约 1.5s，遵循「减弱动态效果」） |
 | **314.72-split1 / build 48** | 新应用图标（macOS 圆角风格蓝橙羽翼 logo，面板侧栏 logo 同步）；面板首页顶部新增动态联网图（本机 → 多路径隧道 → 出口，显示连接状态、路径数、实时延迟/丢包、出口地区/城市/IP）；「组网」加入后新增 Mesh 设备连接动态图（成员/出口/动态脉冲） |
@@ -395,6 +405,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **314.75（专用）** | 固定核心 314.75（连接切割恢复、端口轮换、服务端 checksum offload 吞吐、长包受限链路与 CPU 开销优化）；显式监听 443、8443 + 原端口；`server-ports` 上游通用 UDP 端口限制（与 look/SNI 无关）；保留 Mesh 等全部功能 |
 | **314.72（专用）** | 固定核心 314.72；显式监听 443、8443 + 原端口；`server-ports` 为上游通用 UDP 端口限制（与 look/SNI 无关，配置后使用全部列出端口），节点链接不体现；安全修复与 fake-TCP/多端口改进；保留 Mesh 等全部功能 |
 | **314.67（专用）** | 固定核心 314.67（安全修复 313.44+：旧服务端可被单数据报/伪造报告停止；内存优化、新规则引擎、Mac fake-TCP 等）；节点链接只保留 `transport=faketcp-auto&look=quic[&sni=]&hello=browser#名字`，去掉 `fec/cc/streams/hop/obfs` 等旧干扰参数；固定 look=quic；`STREAMS=1/0` 可调；look-name 校验拒绝 google/youtube/facebook；`config.env` 去掉 `LOOK/CC/PATHS` 旧字段；多 VPS Mesh（菜单 11 / `mesh` 子命令） |
 | 313.43 | 默认核心 313.43；nftables `-gateway` 修复、防火墙重载恢复、首访提前建连 |

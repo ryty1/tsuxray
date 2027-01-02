@@ -84,7 +84,7 @@ jobs:
               "$GOBIN/gomobile" init
               mkdir -p ../Frameworks
               "$GOBIN/gomobile" bind -target=ios -iosversion=15.0 \
-                -ldflags "-X github.com/AFK-in-RL/tsubasa/version.Version=314.72" \
+                -ldflags "-X github.com/AFK-in-RL/tsubasa/version.Version=314.75" \
                 -o ../Frameworks/TsuxrayCore.xcframework .
             ); then ok=1; break; fi
             echo "gomobile bind 第 ${attempt} 次失败，20 秒后重试"
