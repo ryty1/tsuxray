@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Mesh 组网：通过扩展控制面调用 yamabiko 314.03 的 /mesh、/mesh/join、/mesh/leave、/mesh/new。
 /// 仅在隧道运行（TUN 适配器模式）时可用；成员信息保存在扩展的 Application Support/yamabiko/mesh。
@@ -39,6 +40,7 @@ struct MeshView: View {
                         Text(err).font(.footnote).foregroundStyle(.red)
                     }
                     Button {
+                        hideKeyboard()
                         Task { await refresh() }
                     } label: {
                         if loading { ProgressView() } else { Text("刷新 Mesh 状态") }
@@ -65,19 +67,24 @@ struct MeshView: View {
                     TextField("本机名称（可选，如 iphone）", text: $machineName)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
+                        .submitLabel(.done)
+                        .onSubmit { hideKeyboard() }
                     Button("加入组网") {
+                        hideKeyboard()
                         let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !trimmed.isEmpty else { show("请粘贴邀请码 / 分享码。", true); return }
                         Task { await post("/mesh/join", body: ["line": trimmed, "name": machineName.trimmingCharacters(in: .whitespaces)]) }
                     }
                     .disabled(!running || busy)
                     Button("创建新网络") {
+                        hideKeyboard()
                         let name = machineName.trimmingCharacters(in: .whitespaces)
                         guard !name.isEmpty else { show("创建新网络需要填写本机名称。", true); return }
                         Task { await post("/mesh/new", body: ["name": name]) }
                     }
                     .disabled(!running || busy)
                     Button(role: .destructive) {
+                        hideKeyboard()
                         Task { await post("/mesh/leave", body: [:]) }
                     } label: { Text("离开当前网络") }
                     .disabled(!running || busy)
@@ -128,10 +135,18 @@ struct MeshView: View {
                     }
                 }
             }
+            .meshKeyboardDismissOnScroll()
             .navigationTitle("组网")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("刷新") { Task { await refresh() } }
+                    Button("刷新") {
+                        hideKeyboard()
+                        Task { await refresh() }
+                    }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("完成") { hideKeyboard() }
                 }
             }
             .task { await refresh() }
@@ -156,6 +171,12 @@ struct MeshView: View {
         isError = err
     }
 
+    /// 收起键盘（TextEditor / TextField 焦点）。
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                        to: nil, from: nil, for: nil)
+    }
+
     private func refresh() async {
         guard running else { info = nil; return }
         loading = true
@@ -177,6 +198,7 @@ struct MeshView: View {
     }
 
     private func post(_ path: String, body: [String: String]) async {
+        hideKeyboard()
         busy = true
         defer { busy = false }
         let data = (try? JSONSerialization.data(withJSONObject: body)) ?? Data("{}".utf8)
@@ -205,6 +227,7 @@ struct MeshView: View {
 
     private func switchExit(_ name: String) async {
         guard !name.isEmpty else { return }
+        hideKeyboard()
         busy = true
         defer { busy = false }
         let encoded = name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? name
@@ -217,6 +240,18 @@ struct MeshView: View {
             await refresh()
         } else {
             show("切换出口失败：\(answer.body)", true)
+        }
+    }
+}
+
+private extension View {
+    /// iOS 16+ 支持拖动列表收起键盘；iOS 15 用键盘工具栏「完成」收起。
+    @ViewBuilder
+    func meshKeyboardDismissOnScroll() -> some View {
+        if #available(iOS 16.0, *) {
+            self.scrollDismissesKeyboard(.interactively)
+        } else {
+            self
         }
     }
 }
