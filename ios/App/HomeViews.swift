@@ -436,7 +436,7 @@ struct NodesView: View {
                             Button { editing = node } label: { Label("编辑", systemImage: "pencil") }
                                 .tint(.blue)
                         }
-                        .padding(.vertical, 4)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 }
             }
             .navigationTitle("节点")
@@ -529,35 +529,35 @@ struct NodeCard: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: isActive ? "checkmark.circle.fill" : "circle")
-                .font(.title2)
+                .font(.system(size: 22, weight: .regular))
                 .foregroundColor(isActive ? .accentColor : .secondary)
+                .frame(width: 24, height: 24)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(node.title)
-                    .font(.headline)
-                    .foregroundColor(.primary)
-                    .lineLimit(1)
-            }
+            Text(node.title)
+                .font(.headline)
+                .foregroundColor(.primary)
+                .lineLimit(1)
+
             Spacer(minLength: 8)
 
-            VStack(alignment: .trailing, spacing: 3) {
+            // 单行固定宽度：延迟 / 未测速 / 超时切换不改变行高与列位置
+            Group {
                 if let latencyText {
                     Text(latencyText)
                         .font(.system(.subheadline, design: .monospaced).weight(.semibold))
                         .foregroundColor(latencyColor)
-                    Text("")
-                        .font(.caption2)
-                        .foregroundColor(.accentColor)
                 } else {
-                    Text(isActive ? "" : "未测速")
+                    Text(isActive ? "—" : "未测速")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
             }
+            .lineLimit(1)
+            .frame(width: 66, alignment: .trailing)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 4)
-
+        .frame(height: 40)
+        .padding(.horizontal, 16)
+        .contentShape(Rectangle())
     }
 }
 

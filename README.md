@@ -13,7 +13,7 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 109` | `TsuBasa-0.4.7-build109.ipa` |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 110` | `TsuBasa-0.4.7-build110.ipa` |
 | **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.72 核心（含本地修改）+ 本地 Go 面板 | `314.72-split1 / build 50` | `TsuBasa-314.72-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.72 专用） | 核心 `314.72` | [`server/install.sh`](server/install.sh) |
 
@@ -42,9 +42,9 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build109.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 109`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`cbac26594fca0b5d4557011d7685ba11db936d17a63c1015777ec964ed615fba`
+- 文件：`TsuBasa-0.4.7-build110.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 110`，核心 `314.72`，在线规则 v13，iOS 15.0+，arm64
+- SHA-256：`82780ea1d79b760d48ddd84df56b71eb7c733923871a429fa316627c5d4998d9`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
@@ -284,7 +284,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build109.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build110.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -332,6 +332,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.7 / build 110** | 节点页单行固定高度：每行固定 40pt，移除上下多余空白与隐藏占位行；勾选图标固定 24×24、右侧延迟固定 66pt 列宽，未测速占位/延迟/超时切换时行高与列位置不再弹跳 |
 | **0.4.7 / build 109** | 首页动态图改版：多路连线汇聚进入中央「隧道」节点再发散到出口，移除图内下方重复的路径/延迟/丢包文字（仍保留在实时信息）；全局 UI 优化：移除失效的 DNS（仅普通节点用）设置项、导入/节点编辑/设置/组网统一键盘「完成」与拖动收起键盘、多路径增加列说明、节点页取消重连时恢复原选中节点 |
 | **0.4.7 / build 108** | 修复「组网」页面无法退出编辑/键盘不收起导致无法切换底部导航：键盘上方新增「完成」按钮，iOS 16+ 支持拖动列表收起键盘；点击刷新/加入/创建/离开/设为出口及提交名称时自动收起键盘 |
 | **0.4.7 / build 107** | 首页整理：删除首页「测速（下载 10 MB）」按钮及其状态/下载测速相关代码（节点页的延迟探测保留）；隐藏「断开」按钮下方不和谐的半宽分隔线并将提示/警告合并为无分隔线文本块；切换/重启隧道的进度提示在连接完成后自动消失（并加 15 秒兜底清除），不再一直残留 |
