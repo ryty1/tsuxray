@@ -213,7 +213,11 @@ struct NodeExitGraphic: View {
         .padding(.vertical, 6)
         .background(
             Capsule(style: .continuous)
-                .fill(Color(.systemBackground).opacity(0.96))
+                .fill(.ultraThinMaterial)
+                .overlay(
+                    Capsule(style: .continuous)
+                        .fill(Color(.systemBackground).opacity(0.18))
+                )
         )
         .overlay(
             Capsule(style: .continuous)

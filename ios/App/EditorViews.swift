@@ -39,6 +39,7 @@ struct NodeEditorView: View {
                         ForEach(types, id: \.self) { Text($0.uppercased()).tag($0) }
                     }
                 }
+                .listRowBackground(GlassRowFill())
 
                 if node.isTsubasa {
                     Section(header: Text("tsubasa 隧道")) {
@@ -49,6 +50,7 @@ struct NodeEditorView: View {
                             ForEach(transports, id: \.self) { Text($0).tag($0) }
                         }
                     }
+                    .listRowBackground(GlassRowFill())
                     Section(
                         header: Text("look 伪装 / 313 服务端"),
                         footer: Text("""
@@ -82,6 +84,7 @@ struct NodeEditorView: View {
                                 .autocapitalization(.none).disableAutocorrection(true)
                         }
                     }
+                    .listRowBackground(GlassRowFill())
                 }
 
                 Section {
@@ -90,10 +93,13 @@ struct NodeEditorView: View {
                         shareText = "已复制"
                     }
                 }
+                .listRowBackground(GlassRowFill())
                 if let shareText {
                     Section { Text(shareText).font(.footnote).foregroundColor(.secondary) }
+                    .listRowBackground(GlassRowFill())
                 }
             }
+            .glassScrollBackground()
             .dismissKeyboardOnScroll()
             .navigationTitle(isNew ? "添加节点" : "编辑节点")
             .navigationBarTitleDisplayMode(.inline)
@@ -143,6 +149,7 @@ struct SettingsView: View {
                     Text("分流规则下一级：手动规则优先于规则模式。")
                         .font(.caption).foregroundColor(.secondary)
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section(header: Text("多路径并发")) {
                     Stepper("paths: \(state.settings.paths)", value: $state.settings.paths, in: 1...4)
@@ -156,6 +163,7 @@ struct SettingsView: View {
                     Text("全局设置，所有节点共用；连接中修改会自动重连生效。")
                         .font(.caption).foregroundColor(.secondary)
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section(header: Text("IPv6")) {
                     Picker("IPv6", selection: $state.settings.ipv6Mode) {
@@ -164,6 +172,7 @@ struct SettingsView: View {
                         }
                     }
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section(header: Text("分流规则（Clash 语法 / 在线规则）")) {
                     NavigationLink(destination: RulesView()) {
@@ -175,11 +184,13 @@ struct SettingsView: View {
                         }
                     }
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section(header: Text("tsubasa FEC 残余丢包预算")) {
                     TextField("0.0005", text: $state.settings.fecTarget)
                         .keyboardType(.decimalPad)
                 }
+                .listRowBackground(GlassRowFill())
 
 
                 Section(header: Text("分流诊断")) {
@@ -187,6 +198,7 @@ struct SettingsView: View {
                         DiagnosticsView()
                     }
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section(
                     header: Text("调试"),
@@ -200,6 +212,7 @@ struct SettingsView: View {
                             }
                         }
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section(header: Text("共享目录（自签证书排查）")) {
                     if tunnel.sharedGroups.isEmpty {
@@ -224,6 +237,7 @@ struct SettingsView: View {
                     Text(SharedDirectory.diagnosis)
                         .font(.caption).foregroundColor(.secondary)
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section(header: Text("关于")) {
                     HStack {
@@ -264,10 +278,12 @@ struct SettingsView: View {
                         }
                     }
                 }
+                .listRowBackground(GlassRowFill())
                 .onAppear {
                     Task { await updates.autoCheck() }
                 }
             }
+            .glassScrollBackground()
             .dismissKeyboardOnScroll()
             .navigationTitle("设置")
             .toolbar {

@@ -13,7 +13,7 @@
 
 | 组件 | 说明 | 当前版本 | 发布文件 |
 | --- | --- | --- | --- |
-| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 111` | `TsuBasa-0.4.7-build111.ipa` |
+| **iOS 客户端 TsuBasa** | tsubasa 隧道（已移除 Xray 核心/HevSocks5Tunnel） | `0.4.7 / build 112` | `TsuBasa-0.4.7-build112.ipa` |
 | **macOS 客户端 TsuBasa** | SwiftUI 外壳 + yamabiko 314.75 核心（含本地修改）+ 本地 Go 面板 | `314.75-split1 / build 51` | `TsuBasa-314.75-macOS-arm64-unofficial-changed-core.dmg` |
 | **服务端一键脚本** | `tsubasa-tun -mode server` 安装/管理/更新 + 多 VPS Mesh（314.75 专用） | 核心 `314.75` | [`server/install.sh`](server/install.sh) |
 
@@ -42,9 +42,9 @@
 
 ### iOS IPA
 
-- 文件：`TsuBasa-0.4.7-build111.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
-- 版本：`0.4.7 / build 111`，核心 `314.75`，在线规则 v13，iOS 15.0+，arm64
-- SHA-256：`f8d58f828b0c918d03df30e641ce8140ad97cfba0938c2018146f554cd70cc9f`
+- 文件：`TsuBasa-0.4.7-build112.ipa`（无签名，适用于 TrollStore / 越狱自签 / 自签工具）
+- 版本：`0.4.7 / build 112`，核心 `314.75`，在线规则 v13，iOS 15.0+（含 iOS 26.7），arm64
+- SHA-256：`a42f58c201fd039e37bb75b5cf9041dcdb07f22cfb1a464ef4830184bd95fb15`
 - 详细说明：[`docs/ios.md`](docs/ios.md)
 
 ### macOS DMG
@@ -99,7 +99,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/ryty1/tsuxray/main/server/in
 - 仅 **tsubasa 隧道**（yamabiko 核心直接驱动系统适配器）；build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`；build 111 起核心同步 314.75
 - **server-ports 与 443/8443（上游语义）**：443/8443 是常用 UDP 端口，不是 SNI/look 专用端口；客户端不再按 look/SNI 自动写入或删除 `server-ports`。配置文件中的 `server-ports` 原样保留并在面板「设置」页可选编辑；配置后客户端使用其中全部 UDP 端口，未配置时使用节点/服务端通告端口；节点链接不写 `ports=`；服务端脚本显式监听 443、8443 与原端口
 - **Mesh 组网（0.4.7 新增）**：在「组网」页粘贴服务端 `./install.sh mesh invite` 的邀请码或 `mesh share` 分享码即可加入自有机器/多 VPS 网络；可查看成员、把带 exit 权限的机器设为当前出口，成员名（如 `nas.internal`）由核心自动分流；需 TUN 模式且隧道运行中
-- 应用显示名统一 **TsuBasa**；build 102 起使用新蓝橙羽翼图标（iOS 扁平白底风格），设置页「关于」显示软件版本、核心版本（`yamabiko V314.75`）与检查更新（GitHub Release 有新 iOS 构建时启动/回前台提示）；build 104 起加入启动过渡动画（丝带显现 / 高光扫过 / 翼尖辉光 / 放大淡出）；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
+- 应用显示名统一 **TsuBasa**；build 112 起适配毛玻璃效果：iOS 26+ 原生 Liquid Glass（卡片/胶囊 `glassEffect`）与旧系统 `ultraThinMaterial` 回退、全局渐变背景、列表/表单玻璃分组卡片；支持 iOS 15.0–26.7（设备 arm64，iOS 26.4 SDK 构建）；build 102 起使用新蓝橙羽翼图标（iOS 扁平白底风格），设置页「关于」显示软件版本、核心版本（`yamabiko V314.75`）与检查更新（GitHub Release 有新 iOS 构建时启动/回前台提示）；build 104 起加入启动过渡动画（丝带显现 / 高光扫过 / 翼尖辉光 / 放大淡出）；节点编辑只保留密码 / FEC / Streams / 传输 / 伪装 look / 伪装域名 sni 下拉
 - **Mesh 设备连接动态图**：加入组网后「组网」页展示本机与成员设备的连接图（出口标记、动态脉冲）
 - 在线分组分流：连接/更新时拉取远程分组规则并缓存，失败使用上次缓存；当前规则 v13（2026-12-29 去重）；分组页可为每组单独选择节点或直连
 - 多路径、`route.default-lane`、懒加载 lane、`cc=auto` 按实测丢包自动开关 Copa、`hello=browser`、`look=quic`、`streams.tcp`
@@ -286,7 +286,7 @@ bash install.sh mesh off
 - 目录：[`ios/`](ios/)，XcodeGen 工程描述：`ios/project.yml`，核心 vendored：`ios/core/{tsubasa,yamabiko}`
 - 依赖：macOS + Xcode（iOS SDK）、Go 1.27.5、XcodeGen 2.49.1、`gomobile`/`gobind`、`ldid`（不再依赖 HevSocks5Tunnel 与 Xray geo 数据）
 - CI：`.github/workflows/ios.yml`（push 到 `main` 且 `ios/**` 变化时验证构建；手动 `workflow_dispatch` 发布 IPA 到 Releases）
-- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build111.ipa`（应用显示名 TsuBasa）
+- 本地构建脚本参考 `build-ipa.sh` 流程：`xcodegen generate` → `xcodebuild`（Release，不签名）→ `strip -x` → `ldid` 伪签名 → 打包为 `TsuBasa-0.4.7-build112.ipa`（应用显示名 TsuBasa）
 
 ### macOS
 
@@ -340,6 +340,7 @@ bash -n server/install.sh
 
 | 版本 | 主要内容 |
 | --- | --- |
+| **0.4.7 / build 112** | 全局毛玻璃 UI：iOS 26+ 原生 Liquid Glass（`glassEffect`）适配，旧系统回退 `ultraThinMaterial`；全局柔和蓝/青/橙渐变背景、所有 List/Form 分组卡片与行背景改为半透明毛玻璃、顶部出口卡与 Mesh 设备图原生玻璃容器、隧道胶囊毛玻璃；支持 iOS 26.7 运行（部署目标 iOS 15.0，arm64） |
 | **0.4.7 / build 111** | 核心同步上游 tsubasa / yamabiko **314.75**（保留全部本地补丁：paths 上限 4、懒加载 lane、route.default-lane、wake、hello=browser 探测一致、relay 稳定性补丁等）；App 版本仍 0.4.7，核心版本显示 `yamabiko V314.75`；服务端脚本同步 314.75 |
 | **0.4.7 / build 110** | 节点页单行固定高度：每行固定 40pt，移除上下多余空白与隐藏占位行；勾选图标固定 24×24、右侧延迟固定 66pt 列宽，未测速占位/延迟/超时切换时行高与列位置不再弹跳 |
 | **0.4.7 / build 109** | 首页动态图改版：多路连线汇聚进入中央「隧道」节点再发散到出口，移除图内下方重复的路径/延迟/丢包文字（仍保留在实时信息）；全局 UI 优化：移除失效的 DNS（仅普通节点用）设置项、导入/节点编辑/设置/组网统一键盘「完成」与拖动收起键盘、多路径增加列说明、节点页取消重连时恢复原选中节点 |

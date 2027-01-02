@@ -48,10 +48,16 @@ struct MeshView: View {
                 } header: {
                     Text("Mesh 组网（自有机器 / 多 VPS）")
                 }
+                .listRowBackground(GlassRowFill())
 
                 if info?.state == "in", let nodes = info?.nodes, !nodes.isEmpty {
                     Section {
                         MeshGraphView(nodes: nodes, state: info?.state, selfId: info?.selfId)
+                            .padding(10)
+                            .glassSurface(cornerRadius: 20, tint: Color.green.opacity(0.08))
+                            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     } header: {
                         Text("设备连接")
                     }
@@ -92,6 +98,7 @@ struct MeshView: View {
                 } footer: {
                     Text("邀请码来自服务端：./install.sh mesh invite；分享码来自：./install.sh mesh share。加入后重启隧道仍保持。")
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section {
                     if let msg = info?.message, !msg.isEmpty {
@@ -127,13 +134,16 @@ struct MeshView: View {
                 } header: {
                     Text("网络成员 / 出口")
                 }
+                .listRowBackground(GlassRowFill())
 
                 if !message.isEmpty {
                     Section {
                         Text(message).font(.footnote).foregroundStyle(isError ? Color.red : Color.secondary)
                     }
+                    .listRowBackground(GlassRowFill())
                 }
             }
+            .glassScrollBackground()
             .dismissKeyboardOnScroll()
             .navigationTitle("组网")
             .toolbar {

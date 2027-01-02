@@ -33,6 +33,7 @@ struct RulesView: View {
                     .autocapitalization(.none)
                     .disableAutocorrection(true)
             }
+            .listRowBackground(GlassRowFill())
 
             Section(
                 header: Text("在线规则（Clash rule-providers）"),
@@ -68,16 +69,20 @@ struct RulesView: View {
                     editing = RuleProvider(name: "", url: "", behavior: "domain")
                 }
             }
+            .listRowBackground(GlassRowFill())
 
             Section(header: Text("预设")) {
                 Button("套用在线分组规则（推荐）") { applyPreset() }
                 Button("清空规则") { state.settings.manualRules = "" }
             }
+            .listRowBackground(GlassRowFill())
 
             if let message {
                 Section { Text(message).font(.footnote).foregroundColor(.secondary) }
+                .listRowBackground(GlassRowFill())
             }
         }
+        .glassScrollBackground()
         .navigationTitle("分流规则")
         .sheet(item: $editing) { provider in
             ProviderEditor(provider: provider).environmentObject(state)
@@ -179,10 +184,13 @@ struct ProviderEditor: View {
                         ForEach(behaviors, id: \.self) { Text($0).tag($0) }
                     }
                 }
+                .listRowBackground(GlassRowFill())
                 Section(footer: Text("domain: 每行一个域名（+.example.com = 后缀，example.com = 域名本身）；ipcidr: 每行一个 CIDR；classical: 每行一条 Clash 规则（DOMAIN-SUFFIX,xxx 这类，带不带最后一栏策略都行，策略用 RULE-SET 里写的那个）。")) {
                     EmptyView()
                 }
+                .listRowBackground(GlassRowFill())
             }
+            .glassScrollBackground()
             .navigationTitle(isNew ? "添加在线规则" : "编辑在线规则")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

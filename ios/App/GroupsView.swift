@@ -24,6 +24,7 @@ struct GroupsView: View {
                         Text("还没有分组").foregroundColor(.secondary)
                     }
                 }
+                .listRowBackground(GlassRowFill())
 
                 ForEach(state.groups) { group in
                     NavigationLink(destination: GroupEditor(group: group)) {
@@ -45,12 +46,17 @@ struct GroupsView: View {
                     newGroup = NodeGroup()
                 }
             }
+            .glassScrollBackground()
             .navigationTitle("分组")
             .overlay(alignment: .bottom) {
                 if let notice = tunnel.switchNotice {
                     Text(notice)
-                        .font(.footnote).padding(8)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
+                        .font(.footnote).padding(.horizontal, 12).padding(.vertical, 8)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(Color.white.opacity(0.35), lineWidth: 0.8)
+                        )
                         .padding(.bottom, 8)
                 }
             }
@@ -100,6 +106,7 @@ struct GroupEditor: View {
                     .autocapitalization(.none)
                     .disableAutocorrection(true)
             }
+            .listRowBackground(GlassRowFill())
 
             Section(header: Text("组里的节点")) {
                 if state.nodes.isEmpty {
@@ -119,6 +126,7 @@ struct GroupEditor: View {
                     }
                 }
             }
+            .listRowBackground(GlassRowFill())
 
             Section(header: Text("这个组用哪个节点")) {
                 let members = state.nodes.filter { group.nodeIDs.contains($0.id) }
@@ -155,7 +163,9 @@ struct GroupEditor: View {
                     }
                 }
             }
+            .listRowBackground(GlassRowFill())
         }
+        .glassScrollBackground()
         .navigationTitle(isNew ? "新建分组" : "编辑分组")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

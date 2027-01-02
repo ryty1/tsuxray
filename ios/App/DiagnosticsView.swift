@@ -31,9 +31,11 @@ struct DiagnosticsView: View {
                     Text(tried).font(.footnote).foregroundColor(.secondary)
                 }
             }
+            .listRowBackground(GlassRowFill())
 
             if !enabled {
                 Section { Text("核心没开名字 DNS（names desk off）").foregroundColor(.secondary) }
+                .listRowBackground(GlassRowFill())
             }
 
             Section(header: Text("最近的域名（\(recent.count) 条）"), footer: Text("手动拉取核心实际问过 DNS 的域名；查域名不会新增。")) {
@@ -64,6 +66,7 @@ struct DiagnosticsView: View {
                         }
                     }
             }
+            .listRowBackground(GlassRowFill())
 
             if !stats.isEmpty {
                 Section(header: Text("计数器")) {
@@ -75,12 +78,15 @@ struct DiagnosticsView: View {
                         }
                     }
                 }
+                .listRowBackground(GlassRowFill())
             }
 
             if let failure {
                 Section { Text(failure).font(.footnote).foregroundColor(.secondary) }
+                .listRowBackground(GlassRowFill())
             }
         }
+        .glassScrollBackground()
         .navigationTitle("分流诊断")
         
         .toolbar {

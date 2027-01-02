@@ -3,11 +3,18 @@
 TsuBasa 的 iOS 客户端：仅 tsubasa 隧道（已移除 Xray 核心），iOS 15.0+，arm64。
 CI 编出来的是**无签名 IPA**，给 TrollStore / 越狱自签安装（未签名包手机不认）。
 
-下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build111.ipa`（SHA-256 `f8d58f828b0c918d03df30e641ce8140ad97cfba0938c2018146f554cd70cc9f`）。
+下载：Releases 里的 `ios-v0.4.6` → `TsuBasa-0.4.7-build112.ipa`（SHA-256 `a42f58c201fd039e37bb75b5cf9041dcdb07f22cfb1a464ef4830184bd95fb15`）。
 
 非官方构建（Unofficial build，changed core）：本项目不是 AFK-in-RL 官方发布，安装包内的 yamabiko / tsubasa 核心包含本地修改；上游 `LICENSE`（PolyForm Noncommercial 1.0.0）与 `NOTICE` 已放在 `ios/core/yamabiko/` 并随 IPA 内的 `LICENSE`、`NOTICE` 分发。应用显示名为 **TsuBasa**（内部 target/bundle 文件名仍保留 `TsuXray` 以兼容升级）。
 
-当前版本 **0.4.7 / build 111**，隧道核心跟上上游 **yamabiko/tsubasa 314.75**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**；build 102 起 AppIcon 改为新蓝橙羽翼 logo（iOS 扁平白底风格，`AppIcon-1024.png`）。
+当前版本 **0.4.7 / build 112**，隧道核心跟上上游 **yamabiko/tsubasa 314.75**（vendored 在 `ios/core/yamabiko` 与 `ios/core/tsubasa`，本地补丁见下）；在线规则 **v13**（2026-12-29 去重）。build 86 起已移除 Xray 核心、libXray、HevSocks5Tunnel 与 Xray 节点 UI/配置，节点类型只有 `tsubasa`，应用显示名改为 **TsuBasa**；build 102 起 AppIcon 改为新蓝橙羽翼 logo（iOS 扁平白底风格，`AppIcon-1024.png`）。
+
+## 0.4.7 / build 112（iOS 26.7 支持 + 毛玻璃 UI）
+
+- 兼容 iOS **15.0–26.7**（arm64，部署目标仍为 iOS 15.0，使用 Xcode 26.4.1 / iPhoneOS 26.4 SDK 构建；已在 iOS 26.4 与 iOS 18.5 模拟器验证 UI）。
+- 原生 Liquid Glass 适配：iOS 26+ 顶部出口卡/Mesh 设备图使用 SwiftUI `glassEffect(_:in:)`；旧系统回退 `ultraThinMaterial` + 白色描边/阴影。
+- 全局毛玻璃视觉：所有页面铺柔和蓝/青/橙渐变与色晕背景，List/Form 透明化，所有分组卡片、状态行、设置/规则/诊断/组网/导入/节点编辑等 Section 使用半透明毛玻璃行背景（保持原生分组圆角与分隔线）。
+- 顶部出口卡独立悬浮玻璃容器（圆角 22）、Mesh 设备图玻璃容器、隧道状态胶囊毛玻璃；保留 iOS 26 原生悬浮 Liquid Glass 标签栏。
 
 ## 0.4.7 / build 111（核心同步 314.75）
 

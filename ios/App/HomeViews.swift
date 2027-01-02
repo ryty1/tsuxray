@@ -78,9 +78,15 @@ struct HomeView: View {
                 Section {
                     if let node = state.activeNode {
                         NodeExitCard(node: node, paths: state.settings.paths)
+                            .padding(12)
+                            .glassSurface(cornerRadius: 22, tint: Color.accentColor.opacity(0.10))
+                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     } else {
                         Text("还没有节点，去「节点」页粘贴 tsubasa:// 链接")
                             .foregroundColor(.secondary)
+                            .listRowBackground(GlassRowFill())
                     }
                 }
 
@@ -153,6 +159,7 @@ struct HomeView: View {
                         .listRowSeparator(.hidden)
                     }
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section("实时信息") {
                     // 固定显示：不随采样值/连接状态增删行，没数据时显示占位，
@@ -164,6 +171,7 @@ struct HomeView: View {
                             ? String(format: "%.1f Mbps", tunnel.btlbwMbps) : "—")
                     statRow("丢包", sessionActive ? String(format: "%.1f%%", tunnel.lossPct) : "—")
                 }
+                .listRowBackground(GlassRowFill())
 
                 Section {
                     // 行数始终按配置的 paths 固定：未连接时全部灰色「待命」，
@@ -176,6 +184,7 @@ struct HomeView: View {
                 } footer: {
                     Text("右侧：流量占比 | 丢包率（%）；延迟为单路 RTT。")
                 }
+                .listRowBackground(GlassRowFill())
                 Section {
                     Button("日志") { showLog = true }
                     let recent = Array(tunnel.log.suffix(3).reversed())
@@ -186,7 +195,9 @@ struct HomeView: View {
                             .lineLimit(4)
                     }
                 }
+                .listRowBackground(GlassRowFill())
             }
+            .glassScrollBackground()
             .navigationTitle("TsuBasa")
             .sheet(isPresented: $showLog) {
                 LogView().environmentObject(tunnel)
@@ -302,7 +313,9 @@ struct HomeView: View {
             Circle().fill(color).frame(width: 8, height: 8)
             Text(label)
                 .foregroundColor(row.active ? .primary : .secondary)
-                .frame(width: 30, alignment: .leading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(width: 34, alignment: .leading)
             ProgressView(value: share)
                 .tint(color)
                 .frame(maxWidth: .infinity)
@@ -360,6 +373,7 @@ struct LogView: View {
             List(Array(tunnel.log.reversed()), id: \.self) { line in
                 Text(line).font(.system(.caption, design: .monospaced))
             }
+            .glassScrollBackground()
             .navigationTitle("日志")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -439,6 +453,7 @@ struct NodesView: View {
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 }
             }
+            .glassScrollBackground()
             .navigationTitle("节点")
             .task {
                 // 进页面时还没测过就自动测一次，省得手动找按钮
@@ -577,6 +592,7 @@ struct ImportView: View {
                         .frame(minHeight: 140)
                         .font(.system(.footnote, design: .monospaced))
                 }
+                .listRowBackground(GlassRowFill())
                 Section(header: Text("订阅链接（http/https）")) {
                     TextField("https://…", text: $subscription)
                         .keyboardType(.URL)
@@ -589,14 +605,18 @@ struct ImportView: View {
                     Button(fetching ? "拉取中…" : "拉取并导入") { fetchSubscription() }
                         .disabled(fetching || subscription.isEmpty)
                 }
+                .listRowBackground(GlassRowFill())
                 if let message {
                     Section { Text(message).font(.footnote).foregroundColor(.secondary) }
+                    .listRowBackground(GlassRowFill())
                 }
                 Section {
                     Button("导入上面的文本") { importText() }
                         .disabled(text.isEmpty)
                 }
+                .listRowBackground(GlassRowFill())
             }
+            .glassScrollBackground()
             .dismissKeyboardOnScroll()
             .navigationTitle("导入节点")
             .toolbar {
